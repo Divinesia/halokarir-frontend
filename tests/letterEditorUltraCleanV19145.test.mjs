@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
+const page=read('pages/LokerDocuments.jsx'),layout=read('components/LetterEditorLayout.jsx'),css=read('styles/LetterEditorUltraClean.css'),dialog=read('components/LokerFormDialog.jsx');
+test('all letters and CV share one staged editor; admin remains separate',()=>{
+ for(const type of ['COVER_LETTER','RESIGN','LEAVE','PERMISSION','INTERNSHIP'])assert.ok(page.includes(type));
+ assert.match(page, /editor\.type==='CV'\?<LetterEditorLayout key="CV" cv/);
+ assert.match(page,/customSteps=\{cvSteps\}/);
+ assert.match(page,/settings=\{cvSettings\}/);
+ assert.match(page, /<LetterEditorLayout key=\{editor\.type\}/);
+ for(const key of ['sender','recipient','content','signing'])assert.ok(layout.includes('body:'+key));
+ assert.match(page,/letterFieldGroup\(\['recipient','recipientPosition','company','companyAddress'\]\)/);
+ assert.match(page,/letterFieldGroup\(\['location','date','subject'\]\)/);
+ assert.match(page,/letterFieldGroup\(\['body'\]\)/);
+ assert.match(page,/letterFieldGroup\(\['closing'\]\)/);
+ assert.match(page,/editor\.type==='LEAVE'&&d\.letterFormat!=='EMAIL'/);
+ assert.match(page,/export function AdminDocuments/);
+});
+test('existing document save, dirty state, profile, signatures, examples and private attachment preview are connected',()=>{
+ assert.match(page,/onSave=\{save\} onSync=\{importBiodata\}/);
+ assert.match(page,/onTitle=\{title=>update/);
+ assert.match(page,/onChange=\{attachmentIds=>update/);
+ assert.match(page,/attachments=\{attachmentControl\}/);
+ assert.match(page,/letterFormat:example\.format\|\|'FORMAL'/);
+ assert.match(page,/preview=\{<DocumentPreviewPages doc=\{editor\}/);
+ assert.match(page,/useSavedSignature/);
+ assert.match(layout,/disabled=\{busy\|\|!dirty\}/);
+ assert.match(layout,/onClick=\{onSave\}/);
+ assert.match(layout,/aria-current=\{step===i\?'step':undefined\}/);
+ assert.match(layout,/setDrawer\('settings'\)/);
+ assert.match(layout,/setDrawer\('attachments'\)/);
+});
+test('container width drives responsive split and one shared preview; drawer opt-in retains modal accessibility',()=>{
+ assert.match(css,/container:hk-letter \/ inline-size/);
+ assert.match(css,/@container hk-letter \(min-width: 860px\)/);
+ assert.match(css,/@container hk-letter \(max-width: 460px\)/);
+ assert.match(css,/grid-template-columns:minmax\(0,1\.22fr\) minmax\(0,1fr\)/);
+ assert.match(css,/data-view=edit\]>\.hk-letter-preview-pane/);
+ assert.match(css,/data-view=preview\]>\.hk-letter-editor-pane/);
+ assert.equal((layout.match(/\{preview\}/g)||[]).length,1);
+ assert.match(layout,/presentation="drawer"/);
+ assert.match(dialog,/presentation="dialog"/);
+ assert.match(dialog,/useModalA11y\(true,close\)/);
+ assert.match(dialog,/aria-modal="true"/);
+ assert.match(css,/var\(--lb-surface\)/);
+ assert.doesNotMatch(css,/\.lb-workspace-sidebar|\.lb-workspace-header/);
+});

@@ -1,0 +1,21 @@
+// Registration intent is only a UI convenience, never an authorization decision.
+const safeSlug=/^[\p{L}\p{N}_-]{1,191}$/u;
+export function onboardingDestination(raw){
+ if(typeof raw!=='string'||raw.length>600||!raw.startsWith('/')||raw.startsWith('//')||/[\\\u0000-\u0020]/.test(raw))return '/dashboard';
+ let u;try{u=new URL(raw,'https://local.invalid');}catch{return '/dashboard';}
+ if(u.origin!=='https://local.invalid'||u.hash)return '/dashboard';
+ const p=u.pathname;
+ if(['/dashboard','/dashboard/dokumen','/dashboard/biodata','/dashboard/lowongan','/dashboard/lowongan/baru','/dashboard/perusahaan','/dashboard/pasang-lowongan','/dashboard/kuota','/dashboard/pembelian'].includes(p)){
+  if(p==='/dashboard/dokumen'){const type=u.searchParams.get('create');return ['CV','COVER_LETTER','RESIGN','LEAVE','PERMISSION','INTERNSHIP'].includes(type)?p+'?create='+type:p;}
+  if(p==='/dashboard/pasang-lowongan'){
+   const q=new URLSearchParams();const id=u.searchParams.get('package');if(id&&/^[1-9]\d{0,9}$/.test(id))q.set('package',id);if(u.searchParams.get('buy')==='credits')q.set('buy','credits');return p+(q.size?'?'+q:'');
+  }return p;
+ }
+ const m=p.match(/^\/dashboard\/lamaran\/baru\/([^/]+)$/);if(m){try{const slug=decodeURIComponent(m[1]);if(safeSlug.test(slug))return '/dashboard/lamaran/baru/'+encodeURIComponent(slug);}catch{}}
+ return '/dashboard';
+}
+export function accountDestination(raw,accountType){const dest=onboardingDestination(raw);if(accountType==='COMPANY'&&/^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(dest))return '/dashboard';if(accountType!=='COMPANY'&&dest==='/dashboard/perusahaan')return '/dashboard';return dest;}
+export function registerPath(next,type){const p=new URLSearchParams();const dest=onboardingDestination(next);if(dest!=='/dashboard')p.set('next',dest);if(type==='PERSONAL'||type==='COMPANY')p.set('type',type.toLowerCase());return '/register'+(p.size?'?'+p:'');}
+export function suggestedAccount(next){const p=onboardingDestination(next);return /^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(p)?'PERSONAL':p==='/dashboard/perusahaan'?'COMPANY':undefined;}
+export const employmentLabels={FULL_TIME:['Penuh waktu','Full-time'],PART_TIME:['Paruh waktu','Part-time'],CONTRACT:['Kontrak','Contract'],INTERNSHIP:['Magang','Internship'],FREELANCE:['Freelance','Freelance'],ON_SITE:['Di lokasi','On-site'],HYBRID:['Hybrid','Hybrid'],REMOTE:['Jarak jauh','Remote']};
+export function jobLabel(value,en=false){return employmentLabels[value]?.[en?1:0]||String(value||'').replaceAll('_',' ');}

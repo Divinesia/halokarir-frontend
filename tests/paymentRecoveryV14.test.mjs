@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
+test('admin job approval recovery is actionable and links to transaction filter',()=>{const s=read('pages/LokerDashboard.jsx');assert.match(s,/WITHDRAW_APPROVAL/);assert.match(s,/CANCEL_APPROVAL/);assert.match(s,/admin\/transaksi\?job=/);assert.match(read('pages/HaloPortalAdmin.jsx'),/Kembalikan untuk revisi/);});
+test('transaction recovery invokes dedicated admin action with explicit verification',()=>{const s=read('pages/LokerPublication.jsx');assert.match(s,/Cek Midtrans/);assert.match(s,/RESOLVE_UNKNOWN/);assert.match(s,/RECORD_MANUAL_REFUND/);assert.match(s,/jobId:jobFilter/);assert.match(s,/confirmed:action!=='REFRESH'/);});

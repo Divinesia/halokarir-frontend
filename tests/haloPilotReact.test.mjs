@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('public React entry uses scoped server model, sanitizes rich content, and keeps applications on origin',()=>{const source=read('src/pilot-content/main.jsx');assert.match(source,/data\.dataset\.model/);assert.match(source,/DOMPurify\.sanitize/);assert.match(source,/ALLOWED_ATTR:\[\]/);assert.match(source,/href=\{d\.applyUrl\}/);assert.doesNotMatch(source,/fetch\(|localStorage|\/api\/admin/);assert.match(JSON.parse(read('package.json')).scripts.build,/vite\.pilot-content\.config\.mjs/);});

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {settingsScopes} from '../src/utils/adminSettingsScope.mjs';
+const read=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
+test('social settings use selected portal and are excluded from shared menu',()=>{assert.equal(settingsScopes.social.group,'portal');assert.match(read('components/AdminPortalSettings.jsx'),/dialog==='social'.*HaloSocialDialog key=\{site.id\}/);const d=read('components/HaloSocialDialog.jsx');assert.match(d,/\/admin\/network\/sites\/\$\{site.id\}\/social/);assert.match(d,/\[endpoint,retry\]/);assert.match(d,/if\(busy\|\|!form\)return/);assert.match(d,/api.put\(endpoint,form\)/);});

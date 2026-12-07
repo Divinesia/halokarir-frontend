@@ -1,0 +1,31 @@
+/* Shared mobile safeguards. Do not hide document overflow or modify editor canvases. */
+.hk-public-marketing, .hk-catalyst-shell, .lb-form-dialog{min-width:0;}
+.hk-public-marketing :is(.lb-panel,.lb-job,.lb-article,.hk-local-card,.hk-v7-portal-card),
+.hk-catalyst-shell :is(.hk-cat-content,.lb-main,.lb-panel,.lb-form,.lb-fields,.lb-table-toolbar),
+.lb-form-dialog :is(header,.lb-form-dialog-body,.lb-form,.lb-fields){min-width:0;}
+.hk-public-marketing :is(h1,h2,h3,p,dd,.lb-job-title),.hk-catalyst-shell :is(h1,h2,h3,p,dd,.lb-error),.lb-form-dialog :is(h2,p,dd){overflow-wrap:anywhere;}
+.hk-public-marketing :is(img,video),.hk-catalyst-shell .lb-panel :is(img,video),.lb-form-dialog :is(img,video){max-width:100%;}
+.hk-public-marketing .lb-rich :is(pre,table),.hk-catalyst-shell .lb-rich :is(pre,table){max-width:100%;overflow-x:auto;}
+.hk-public-marketing .lb-rich table,.hk-catalyst-shell .lb-rich table{display:block;}
+.hk-public-marketing .lb-rich iframe{max-width:100%;}
+.hk-public-marketing :is(.lb-table-wrap,.lb-document-price .lb-table-wrap),.hk-catalyst-shell :is(.lb-table-wrap,.pm-admin-table-scroll){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+.hk-public-marketing :is(.lb-row,.lb-table-toolbar,.lb-market-actions),.hk-catalyst-shell :is(.lb-row,.lb-table-toolbar,.lb-table-tabs,.lb-table-pager),.lb-form-dialog .lb-row{flex-wrap:wrap;min-width:0;}
+.hk-catalyst-shell .lb-table-toolbar>*{min-width:0;max-width:100%;}
+.hk-public-marketing :is(input,select,textarea),.hk-catalyst-shell :is(input,select,textarea),.lb-form-dialog :is(input,select,textarea){min-width:0;max-width:100%;}
+.hk-public-marketing .lb-job>*,.hk-public-marketing .hk-local-card>*,.hk-catalyst-shell .lb-fields>*{min-width:0;}
+.hk-public-marketing :is(.lb-button,.hk-inline-link),.hk-catalyst-shell :is(.lb-button,.lb-admin-nav),.lb-form-dialog :is(.lb-button,.lb-form-dialog-close){min-height:44px;}
+.lb-form-dialog-close{min-width:44px;}
+/* Mobile defaults; avoid automatic input zoom on iOS. Wider screens preserve the Catalyst grid. */
+@media(max-width:639px){
+ .hk-public-marketing :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.hk-catalyst-shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.lb-form-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;}
+ .hk-public-marketing :is(.lb-market-directory-search,.lb-search-form),.hk-catalyst-shell .lb-search-form{display:flex;flex-wrap:wrap;gap:8px;}
+ .hk-public-marketing :is(.lb-market-directory-search,.lb-search-form)>input,.hk-catalyst-shell .lb-search-form>input{flex:1 1 100%;width:100%;}
+ .hk-catalyst-shell .lb-fields,.lb-form-dialog .lb-fields{grid-template-columns:minmax(0,1fr);}
+ .hk-catalyst-shell .lb-table-toolbar>*{flex:1 1 100%;}
+ .hk-catalyst-shell .lb-table-tabs button{white-space:normal;}
+ .hk-public-marketing .hk-local-card{padding:16px;}
+ .hk-public-marketing .lb-job-title{line-height:1.4;}
+ .lb-form-dialog-overlay{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+ .lb-form-dialog{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));}
+}
+@media(prefers-reduced-motion:reduce){.hk-public-marketing :is(.lb-button,.hk-inline-link),.hk-catalyst-shell :is(.lb-button,.lb-admin-nav){transition:none;}}

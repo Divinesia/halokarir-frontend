@@ -1,0 +1,3 @@
+export function freeTemplate(template,mode){return !!template&&template.active!==false&&(mode==='FREE'||template.downloadPrice===0);}
+export function freeDocument(catalog,document){return freeTemplate(catalog?.templates?.find(t=>t.key===document?.templateKey),catalog?.downloadMode);}
+export function templatePriceLabel(template,mode,en=false){if(!template||template.active===false)return en?'Unavailable':'Nonaktif';if(freeTemplate(template,mode))return en?'Free':'Gratis';return Number.isSafeInteger(template.downloadPrice)&&template.downloadPrice>=1000?new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(template.downloadPrice):(en?'Unavailable':'Belum tersedia');}

@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
+test('V13 public marketing scope excludes authenticated workspaces and admin embeds',()=>{const s=src('pages/LokerPortal.jsx');assert.match(s,/embedded\|\|workspace\?"lb-page":"lb-page hk-public-marketing"/);assert.match(s,/return workspace\?<LokerWorkspace/);assert.match(src('main.jsx'),/HaloCatalystUI\.css[\s\S]*HaloPublicMarketingV13\.css/);});
+test('V13 prices and promo data remain dynamic with dedicated redemption region',()=>{const s=src('pages/LokerDiscovery.jsx');assert.match(s,/hk-v13-promo-redeem/);assert.match(s,/\{p\.code\}/);assert.match(s,/PromoCopy code=\{p\.code\}/);assert.match(s,/p\.audience===filter/);assert.match(s,/\/loker\/pricing/);});
+test('V13 moderation UI has scoped paths, server-provided capabilities, cancel and distinct close/delete actions',()=>{const s=src('pages/HaloPortalAdmin.jsx');assert.match(s,/r\.canDelete&&/);assert.match(s,/r\.canClose&&/);const dialog=src('components/LokerJobModerationDialog.jsx');assert.match(dialog,/api\.delete\(path\+'\/'\+job\.id\)/);assert.match(dialog,/api\.patch\(path\+'\/'\+job\.id\+'\/close'/);assert.match(dialog,/data-autofocus="true" disabled=\{busy\}/);assert.match(s,/jobAction\.action==='delete'/);assert.match(dialog,/setError\(errorText\(e\)\)/);assert.match(src('pages/LokerDashboard.jsx'),/admin&&j.canDelete===true/);});

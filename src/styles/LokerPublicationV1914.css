@@ -1,0 +1,4 @@
+.hk-quota-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.hk-credit-pick{margin-top:18px;border-top:1px solid var(--lb-line);padding-top:16px;display:grid;gap:10px}.hk-credit-pick select{width:100%;max-width:100%;min-width:0}.hk-credit-pick p{margin:0}.hk-credit-pick .lb-button{justify-self:start}@media(max-width:640px){.hk-quota-grid{grid-template-columns:1fr}.hk-credit-pick .lb-button{justify-self:stretch}}
+.hk-approved-job{justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--lb-line);flex-wrap:wrap}.hk-approved-job strong{overflow-wrap:anywhere}
+/* Neutral quota cards must not inherit the white amount used on the navy credit hero. */
+.hk-quota-grid > .lb-panel > .lb-credit-amount{color:var(--lb-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

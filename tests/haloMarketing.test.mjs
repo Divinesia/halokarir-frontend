@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+test('network admin uses site-specific marketing endpoint and reloads pilot config',()=>{const dialog=read('../src/components/HaloMarketingDialog.jsx'),page=read('../src/pages/HaloNetwork.jsx');assert.match(dialog,/sites\/\$\{site.id\}\/marketing/);assert.match(dialog,/api\.put\(endpoint,form\)/);assert.match(dialog,/load\(\{force:true\}\)/);assert.match(page,/setMarketing\(r\)/);});
+test('GA4 manual events include non-PII site code and retain explicit destinations',()=>{const s=read('../src/utils/marketingTracking.js');assert.match(s,/site_code:siteCode/);assert.match(s,/send_to: trackingDestination.gaId/);assert.match(s,/choice.analytics && trackingDestination.gaEnabled/);assert.match(s,/choice.ads && trackingDestination.adsEnabled/);});

@@ -1,0 +1,17 @@
+{
+  "name": "HaloKarir Network",
+  "short_name": "HaloKarir",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#08076d",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/brand/network-neutral.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

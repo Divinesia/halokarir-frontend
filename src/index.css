@@ -1,0 +1,552 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   LOKERBUMIAYU — BRAND SYSTEM
+   Primary identity aligned to the supplied LokerBumiayu logo:
+   cyan #03C0FB -> royal blue #0241FB.
+   ========================================================= */
+:root {
+  --pm-cyan: #08c9ca;
+  --pm-cyan-hover: #00a9aa;
+  --pm-cyan-soft: rgba(8, 201, 202, 0.12);
+  --pm-cyan-softer: rgba(8, 201, 202, 0.06);
+  --pm-blue: #08076d;
+  --pm-blue-hover: #24228d;
+  --pm-blue-soft: rgba(8, 7, 109, 0.12);
+  --pm-brand-gradient: linear-gradient(135deg, #08c9ca 0%, #08698b 48%, #08076d 100%);
+  --pm-brand-gradient-hover: linear-gradient(135deg, #23d9d4 0%, #0c808a 46%, #24228d 100%);
+  --pm-focus: rgba(8, 201, 202, 0.34);
+
+  --pm-bg: #f5fbff;
+  --pm-bg-subtle: #eef7fc;
+  --pm-surface: #ffffff;
+  --pm-surface-2: #f8fcff;
+  --pm-surface-3: #edf7fd;
+  --pm-border: #d8e8f4;
+  --pm-border-strong: #bdd8ea;
+  --pm-text: #0b1b2b;
+  --pm-text-soft: #334e68;
+  --pm-muted: #667f96;
+  --pm-shadow: 0 18px 48px rgba(15, 69, 105, 0.10);
+}
+
+html[data-theme='dark'] {
+  --pm-bg: #07111f;
+  --pm-bg-subtle: #091827;
+  --pm-surface: #0d1a2b;
+  --pm-surface-2: #102138;
+  --pm-surface-3: #122843;
+  --pm-border: #1e3855;
+  --pm-border-strong: #285071;
+  --pm-text: #f4fbff;
+  --pm-text-soft: #c3d7e7;
+  --pm-muted: #8ea8bd;
+  --pm-shadow: 0 20px 56px rgba(0, 0, 0, 0.30);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  background: var(--pm-bg);
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--pm-text);
+  background:
+    radial-gradient(circle at 12% -8%, rgba(8, 201, 202, 0.10), transparent 28rem),
+    radial-gradient(circle at 92% 0%, rgba(8, 7, 109, 0.08), transparent 30rem),
+    var(--pm-bg);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+::selection {
+  color: #ffffff;
+  background: rgba(8, 7, 109, 0.82);
+}
+
+* {
+  scrollbar-color: rgba(8, 201, 202, 0.42) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(8, 201, 202, 0.55), rgba(8, 7, 109, 0.55));
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(8, 201, 202, 0.82), rgba(8, 7, 109, 0.82));
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--pm-cyan);
+  outline-offset: 2px;
+}
+
+/* Reusable semantic brand helpers for future screens. */
+.pm-brand-gradient {
+  background-image: var(--pm-brand-gradient);
+}
+
+.pm-brand-gradient-text {
+  color: transparent;
+  background-image: var(--pm-brand-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.pm-surface {
+  background: var(--pm-surface);
+  border-color: var(--pm-border);
+  box-shadow: var(--pm-shadow);
+}
+
+.pm-glass {
+  background: color-mix(in srgb, var(--pm-surface) 88%, transparent);
+  border-color: color-mix(in srgb, var(--pm-border) 86%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* ---------------------------------------------------------
+   Brand palette remap.
+   Existing components keep their Tailwind class names, but
+   cyan/blue UI accents now render using the actual logo tone.
+   Semantic red/green/amber colors remain untouched.
+   --------------------------------------------------------- */
+.text-cyan-200 { color: #a1f0e9 !important; }
+.text-cyan-300 { color: #61e2dc !important; }
+.text-cyan-400 { color: #20d5d0 !important; }
+.text-cyan-500 { color: #08c9ca !important; }
+.text-cyan-600 { color: #007f82 !important; }
+.text-cyan-700 { color: #00666d !important; }
+.text-blue-300 { color: #a5a2ee !important; }
+.text-blue-400 { color: #7672de !important; }
+.text-blue-500 { color: #32309c !important; }
+.text-blue-600 { color: #08076d !important; }
+.text-blue-700 { color: #201d83 !important; }
+
+.bg-cyan-50 { background-color: #effcff !important; }
+.bg-cyan-100 { background-color: #d9f7ff !important; }
+.bg-cyan-400 { background-color: #20d5d0 !important; }
+.bg-cyan-500 { background-color: #08c9ca !important; }
+.bg-blue-50 { background-color: #f0f5ff !important; }
+.bg-blue-100 { background-color: #dfe8ff !important; }
+.bg-blue-500 { background-color: #32309c !important; }
+.bg-blue-600 { background-color: #08076d !important; }
+
+.bg-cyan-500\/5 { background-color: rgba(8,201,202,.05) !important; }
+.bg-cyan-500\/10 { background-color: rgba(8,201,202,.10) !important; }
+.bg-cyan-500\/15 { background-color: rgba(8,201,202,.15) !important; }
+.bg-cyan-500\/20 { background-color: rgba(8,201,202,.20) !important; }
+.bg-cyan-500\/30 { background-color: rgba(8,201,202,.30) !important; }
+.bg-blue-500\/5 { background-color: rgba(8,7,109,.05) !important; }
+.bg-blue-500\/10 { background-color: rgba(8,7,109,.10) !important; }
+.bg-blue-500\/15 { background-color: rgba(8,7,109,.15) !important; }
+.bg-blue-500\/20 { background-color: rgba(8,7,109,.20) !important; }
+
+.border-cyan-100 { border-color: #c6f3ff !important; }
+.border-cyan-200 { border-color: #a1f0e9 !important; }
+.border-cyan-300 { border-color: #61e2dc !important; }
+.border-cyan-400 { border-color: #20d5d0 !important; }
+.border-cyan-500 { border-color: #08c9ca !important; }
+.border-blue-200 { border-color: #c6d4ff !important; }
+.border-blue-400 { border-color: #7672de !important; }
+.border-blue-500 { border-color: #32309c !important; }
+.border-blue-600 { border-color: #08076d !important; }
+.border-cyan-500\/20 { border-color: rgba(8,201,202,.20) !important; }
+.border-cyan-500\/25 { border-color: rgba(8,201,202,.25) !important; }
+.border-cyan-500\/30 { border-color: rgba(8,201,202,.30) !important; }
+.border-cyan-500\/35 { border-color: rgba(8,201,202,.35) !important; }
+.border-cyan-500\/50 { border-color: rgba(8,201,202,.50) !important; }
+.border-blue-500\/20 { border-color: rgba(8,7,109,.20) !important; }
+.border-blue-500\/30 { border-color: rgba(8,7,109,.30) !important; }
+.border-blue-500\/40 { border-color: rgba(8,7,109,.40) !important; }
+
+.ring-cyan-500 { --tw-ring-color: #08c9ca !important; }
+.ring-cyan-500\/10 { --tw-ring-color: rgba(8,201,202,.10) !important; }
+.ring-cyan-500\/20 { --tw-ring-color: rgba(8,201,202,.20) !important; }
+.ring-blue-500 { --tw-ring-color: #08076d !important; }
+.ring-blue-500\/15 { --tw-ring-color: rgba(8,7,109,.15) !important; }
+
+.shadow-cyan-500\/10 { --tw-shadow-color: rgba(8,201,202,.10) !important; }
+.shadow-cyan-500\/20 { --tw-shadow-color: rgba(8,201,202,.20) !important; }
+.shadow-cyan-500\/25 { --tw-shadow-color: rgba(8,201,202,.25) !important; }
+.shadow-cyan-500\/30 { --tw-shadow-color: rgba(8,201,202,.30) !important; }
+.shadow-blue-500\/10 { --tw-shadow-color: rgba(8,7,109,.10) !important; }
+.shadow-blue-500\/20 { --tw-shadow-color: rgba(8,7,109,.20) !important; }
+
+/* Existing cyan gradients become the LokerBumiayu turquoise -> blue logo gradient. */
+.from-cyan-400 {
+  --tw-gradient-from: #08c9ca var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(8,201,202,0) var(--tw-gradient-to-position) !important;
+}
+.from-cyan-500 {
+  --tw-gradient-from: #00a9aa var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(0,169,170,0) var(--tw-gradient-to-position) !important;
+}
+.to-cyan-500 {
+  --tw-gradient-to: #08076d var(--tw-gradient-to-position) !important;
+}
+.to-cyan-600 {
+  --tw-gradient-to: #24228d var(--tw-gradient-to-position) !important;
+}
+.to-blue-500 {
+  --tw-gradient-to: #32309c var(--tw-gradient-to-position) !important;
+}
+.to-blue-600 {
+  --tw-gradient-to: #08076d var(--tw-gradient-to-position) !important;
+}
+.from-blue-500 {
+  --tw-gradient-from: #32309c var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(50,48,156,0) var(--tw-gradient-to-position) !important;
+}
+.via-blue-500 {
+  --tw-gradient-to: rgba(50,48,156,0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #32309c var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+.hover\:bg-cyan-500:hover { background-color: #08c9ca !important; }
+.hover\:bg-cyan-600:hover { background-color: #00a9aa !important; }
+.hover\:bg-cyan-500\/10:hover { background-color: rgba(8,201,202,.10) !important; }
+.hover\:bg-cyan-500\/20:hover { background-color: rgba(8,201,202,.20) !important; }
+.hover\:bg-blue-500:hover { background-color: #32309c !important; }
+.hover\:bg-blue-600:hover { background-color: #08076d !important; }
+.hover\:text-cyan-400:hover { color: #20d5d0 !important; }
+.hover\:text-cyan-500:hover { color: #08c9ca !important; }
+.hover\:text-cyan-600:hover { color: #007f82 !important; }
+.hover\:text-blue-400:hover { color: #7672de !important; }
+.hover\:text-blue-500:hover { color: #32309c !important; }
+.hover\:text-blue-600:hover { color: #08076d !important; }
+.hover\:border-cyan-400:hover { border-color: #20d5d0 !important; }
+.hover\:border-cyan-500:hover { border-color: #08c9ca !important; }
+.hover\:border-blue-400:hover { border-color: #7672de !important; }
+.hover\:border-blue-500:hover { border-color: #32309c !important; }
+
+.focus\:border-cyan-300:focus { border-color: #61e2dc !important; }
+.focus\:border-cyan-500:focus { border-color: #08c9ca !important; }
+.focus\:ring-cyan-500:focus { --tw-ring-color: #08c9ca !important; }
+.focus\:ring-cyan-500\/10:focus { --tw-ring-color: rgba(8,201,202,.10) !important; }
+.focus\:ring-cyan-500\/20:focus { --tw-ring-color: rgba(8,201,202,.20) !important; }
+.focus\:ring-cyan-500\/40:focus { --tw-ring-color: rgba(8,201,202,.40) !important; }
+.focus\:ring-cyan-500\/50:focus { --tw-ring-color: rgba(8,201,202,.50) !important; }
+
+/* ---------------------------------------------------------
+   Neutral surfaces are slightly blue-tinted to match branding.
+   These selectors only act inside the active theme.
+   --------------------------------------------------------- */
+html[data-theme='dark'] .bg-\[\#07111f\] { background-color: var(--pm-bg) !important; }
+html[data-theme='dark'] .bg-\[\#0d1a2b\] { background-color: var(--pm-surface) !important; }
+html[data-theme='dark'] .bg-\[\#122238\] { background-color: var(--pm-surface-2) !important; }
+html[data-theme='dark'] .border-\[\#1e3855\] { border-color: var(--pm-border) !important; }
+
+html[data-theme='light'] .bg-gray-50 { background-color: var(--pm-bg) !important; }
+html[data-theme='light'] .bg-gray-100 { background-color: var(--pm-bg-subtle) !important; }
+html[data-theme='light'] .border-gray-200 { border-color: var(--pm-border) !important; }
+html[data-theme='light'] .border-gray-300 { border-color: var(--pm-border-strong) !important; }
+html[data-theme='light'] .text-gray-900 { color: var(--pm-text) !important; }
+html[data-theme='light'] .text-gray-800 { color: #163149 !important; }
+html[data-theme='light'] .text-gray-700 { color: var(--pm-text-soft) !important; }
+html[data-theme='light'] .text-gray-600 { color: #536f87 !important; }
+html[data-theme='light'] .text-gray-500 { color: var(--pm-muted) !important; }
+
+html[data-theme='dark'] .text-gray-100,
+html[data-theme='dark'] .text-white { color: var(--pm-text); }
+html[data-theme='dark'] .text-gray-300 { color: var(--pm-text-soft) !important; }
+html[data-theme='dark'] .text-gray-400 { color: var(--pm-muted) !important; }
+html[data-theme='dark'] .border-gray-700 { border-color: var(--pm-border) !important; }
+html[data-theme='dark'] .border-gray-800 { border-color: #142d47 !important; }
+
+/* Glassy nav/header surfaces become coherent with the logo palette. */
+header[class*='backdrop-blur'],
+nav[class*='backdrop-blur'] {
+  box-shadow: 0 1px 0 rgba(8, 201, 202, 0.06);
+}
+
+html[data-theme='dark'] header[class*='backdrop-blur'],
+html[data-theme='dark'] nav[class*='backdrop-blur'] {
+  background-color: rgba(7, 17, 31, 0.88) !important;
+}
+
+/* Forms */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+textarea,
+select {
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 3px var(--pm-focus);
+}
+
+/* SweetAlert follows app branding without changing alert semantics. */
+.swal2-popup {
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 1rem !important;
+  background: var(--pm-surface) !important;
+  color: var(--pm-text) !important;
+  box-shadow: var(--pm-shadow) !important;
+}
+
+.swal2-title,
+.swal2-html-container {
+  color: var(--pm-text) !important;
+}
+
+.swal2-confirm:not(.swal2-styled[style*='background-color']) {
+  background-image: var(--pm-brand-gradient) !important;
+}
+
+/* Preserve document signature and crop canvas colors. */
+canvas {
+  color-scheme: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* =========================================================
+   PAPERMOБ BRAND V2 — GLOBAL CONSISTENCY LAYER
+   The uploaded Papermob logo is cyan -> electric/royal blue. Existing
+   semantic status colors (red/amber/green) are intentionally preserved.
+   ========================================================= */
+:root {
+  --pm-brand-primary: #08c9ca;
+  --pm-brand-primary-hover: #00a9aa;
+  --pm-brand-secondary: #08076d;
+  --pm-brand-secondary-hover: #24228d;
+}
+
+.pm-button-primary {
+  color: #fff;
+  background-image: var(--pm-brand-gradient);
+  box-shadow: 0 10px 24px rgba(8, 201, 202, 0.20);
+}
+.pm-button-primary:hover { background-image: var(--pm-brand-gradient-hover); }
+.pm-link-brand { color: var(--pm-brand-primary); }
+.pm-link-brand:hover { color: var(--pm-brand-primary-hover); }
+
+/* Normalize legacy neutral shells used by older pages without forcing a
+   component-by-component rewrite. Canvas artwork itself is excluded above. */
+html[data-theme='dark'] .bg-\[\#151619\],
+html[data-theme='dark'] .bg-\[\#161b22\],
+html[data-theme='dark'] .bg-\[\#202126\] {
+  background-color: var(--pm-surface) !important;
+}
+html[data-theme='dark'] .bg-\[\#111827\],
+html[data-theme='dark'] .bg-\[\#1f2937\] {
+  background-color: var(--pm-surface-2) !important;
+}
+html[data-theme='dark'] .border-\[\#34363d\],
+html[data-theme='dark'] .border-\[\#334155\] {
+  border-color: var(--pm-border) !important;
+}
+
+/* Common legacy Tailwind cyan shades are visually aligned to LokerBumiayu. */
+.bg-cyan-600 { background-color: var(--pm-brand-primary-hover) !important; }
+.text-cyan-800 { color: #08719a !important; }
+.border-cyan-600 { border-color: var(--pm-brand-primary-hover) !important; }
+.hover\:bg-cyan-400:hover { background-color: #20d5d0 !important; }
+.hover\:bg-cyan-600:hover { background-color: var(--pm-brand-primary-hover) !important; }
+.focus-visible\:ring-cyan-500:focus-visible { --tw-ring-color: var(--pm-brand-primary) !important; }
+
+/* Brand-aware native controls. */
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--pm-brand-primary);
+}
+
+/* =========================================================
+   PHASE 4 — ACCESSIBILITY / UX BASELINE
+   ========================================================= */
+:where(a[href], button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--pm-cyan) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--pm-focus);
+}
+
+.pm-touch-target {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.pm-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (pointer: coarse) {
+  .pm-touch-target {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping {
+    animation: none !important;
+  }
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (pointer: coarse) {
+  button[class*='min-w-8'][class*='min-h-8'],
+  a[class*='min-w-8'][class*='min-h-8'] {
+    min-width: 2.75rem !important;
+    min-height: 2.75rem !important;
+  }
+}
+
+
+/* ============================================================
+   PHASE 3 — Responsive readability and accessibility (2026-10)
+   Scoped to UI components; do not recolor editor artwork/canvas.
+   ============================================================ */
+/* LokerBumiayu turquoise #08c9ca is 2.11:1 on white, insufficient for copy.
+   Preserve bright cyan for surfaces/icons but use a contrast-safe text tone
+   for UI copy and links when the light theme is active (5.28:1 on white). */
+html[data-theme='light'] :is(a, p, span, label, h1, h2, h3, h4, small, strong).text-cyan-500 {
+  color: #00676c !important;
+}
+html[data-theme='light'] :is(a, p, span, label, h1, h2, h3, h4, small, strong).text-cyan-400 {
+  color: #00676c !important;
+}
+/* Keep the text white/dark when it's part of a solid-colored primary button. */
+html[data-theme='light'] .bg-cyan-500 :is(span, strong).text-cyan-500,
+html[data-theme='light'] .bg-blue-600 :is(span, strong).text-cyan-500 {
+  color: #ffffff !important;
+}
+/* Admin microcopy: 9–10px helpers are difficult to read on mobile.
+   Scope this to Admin, not Editor's density-sensitive canvas toolbars. */
+.pm-admin .text-\[9px\] { font-size: 11px !important; line-height: 1.45 !important; }
+.pm-admin .text-\[10px\] { font-size: 12px !important; line-height: 1.45 !important; }
+.pm-admin .pm-admin-table-scroll {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+.pm-admin .pm-admin-table-scroll:focus-visible {
+  outline: 2px solid var(--pm-brand-primary);
+  outline-offset: 2px;
+}
+.pm-admin .pm-admin-table-scroll table { border-collapse: collapse; }
+.pm-admin .pm-admin-table-scroll :is(th, td) { vertical-align: middle; }
+
+
+/* iOS Safari auto-zooms when focusing form controls with text below 16px.
+   Leave checkboxes/radio/range controls and canvas touch surfaces untouched. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  .pm-admin .pm-admin-table-scroll button {
+    min-height: 42px;
+  }
+  .pm-admin .pm-admin-scroll-hint { white-space: normal; }
+  .pm-admin aside { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (hover: none) {
+
+}
+
+/* Selected/hovered UI: keep background and foreground paired. Exact solid
+   classes only (no translucent surfaces, design swatches or canvas drawing). */
+html[data-theme] :is(button,a,[role="button"],[role="tab"],span,div,label,th,td).bg-cyan-400,
+html[data-theme] :is(button,a,[role="button"],[role="tab"],span,div,label,th,td).bg-cyan-500,
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-400:hover,
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-500:hover,
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-600:hover {
+  color:#071827 !important;
+}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-400:hover { background-color:#20d5d0 !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-500:hover { background-color:#08c9ca !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]).hover\:bg-cyan-600:hover { background-color:#00a9aa !important; }
+/* Recolor label/icon text, not arbitrary nested cards or SVG artwork. */
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-400,.bg-cyan-500,.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover) :is(span,strong,small,svg):is(.text-white,.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600,.text-gray-400,.text-slate-400) { color:#071827 !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"],span,div,label,th,td):is(.bg-blue-500,.bg-blue-600,.bg-blue-700),
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-blue-500:hover,.hover\:bg-blue-600:hover,.hover\:bg-blue-700:hover) { color:#fff !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-blue-500,.bg-blue-600,.bg-blue-700,.hover\:bg-blue-500:hover,.hover\:bg-blue-600:hover,.hover\:bg-blue-700:hover) :is(span,strong,small,svg):is(.text-cyan-400,.text-cyan-500,.text-blue-400,.text-blue-500,.text-blue-600,.text-gray-400,.text-slate-400) { color:#fff !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"],span,div,label):is(.bg-green-500,.bg-emerald-500,.bg-yellow-400,.bg-yellow-500,.bg-amber-400,.bg-amber-500,.bg-orange-400,.bg-orange-500),
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-green-500:hover,.hover\:bg-emerald-500:hover,.hover\:bg-yellow-500:hover,.hover\:bg-amber-500:hover,.hover\:bg-orange-400:hover,.hover\:bg-orange-500:hover) { color:#101820 !important; }
+/* Explicit pairs for homepage rules which intentionally use a deeper blue. */
+html[data-theme] .hm-home .pm-home-price-card a.bg-cyan-500,
+html[data-theme] .hm-home .pm-home-price-card a.bg-cyan-500:hover,
+html[data-theme] .hm-home .pm-home-billing-toggle button.bg-cyan-500 { background:#08076d !important; color:#fff !important; }
+html[data-theme] .hm-home .pm-home-price-card > .absolute.bg-cyan-500 { background:#08c9ca !important; color:#071827 !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):focus-visible { outline:2px solid var(--pm-focus,#0879cc); outline-offset:3px; }
+/* Selected text must not inherit the brand foreground on a brand background. */
+::selection { color:#fff !important; background:#03418e !important; }
+/* Tinted active controls retain readable brand text in both themes. */
+html[data-theme='light'] :is(button,a,[role="button"],[role="tab"],span,label,div):is(.bg-cyan-50,.bg-cyan-100,.bg-cyan-500\/5,.bg-cyan-500\/10,.bg-cyan-500\/15,.bg-cyan-500\/20,.bg-cyan-500\/30,.bg-cyan-400\/10,.bg-cyan-400\/20):is(.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600) { color:#075c7c !important; }
+html[data-theme='dark'] :is(button,a,[role="button"],[role="tab"],span,label,div):is(.bg-cyan-500\/5,.bg-cyan-500\/10,.bg-cyan-500\/15,.bg-cyan-500\/20,.bg-cyan-500\/30,.bg-cyan-400\/10,.bg-cyan-400\/20):is(.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600) { color:#a1e2ff !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover) { color:#071827 !important; }
+html[data-theme] .hm-home .pm-home-price-card a.bg-cyan-500:hover { color:#fff !important; background:#03418e !important; }
+html[data-theme] .group:hover :is(span,svg).group-hover\:bg-cyan-500 { background-color:#08c9ca !important; color:#071827 !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"],span,div,label):is(.bg-red-500,.bg-red-600),
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-red-500:hover,.hover\:bg-red-600:hover) { color:#fff !important; background-color:#b91c1c !important; }
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover) { color:#071827 !important; }

@@ -1,0 +1,39 @@
+/* Shared action palette: navy primary in both themes, outlined secondary, danger remains red. */
+:root{--lb-action:#08076d;--lb-action-hover:#24228d;--lb-action-outline:#08076d;--lb-action-border:#08076d;--lb-action-subtle:#eeeffa;}
+html[data-theme=dark]{--lb-action-outline:#dce3ff;--lb-action-border:#6577b3;--lb-action-subtle:#242d53;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-400,.bg-cyan-500,.bg-cyan-600,.bg-teal-500,.bg-teal-600,.pm-brand-gradient),
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover,.hover\:bg-teal-500:hover,.hover\:bg-teal-600:hover),
+html[data-theme] :is(button,a).lb-button:not(.lb-outline),html[data-theme] :is(button,a).lb-auth-primary,
+html[data-theme] :is(button,a).lb-dash-hero-button,html[data-theme] .lb-credit-summary .lb-button:not(.lb-outline),
+html[data-theme] .lb-consent-primary,html[data-theme] .lb-editor-dialog button.lb-editor-dialog-primary,
+html[data-theme] .lb-fm button.lb-fm-primary,html[data-theme] .lb-formula-actions button:last-child,
+html[data-theme] .lb-account-tabs button.is-active,html[data-theme] .swal2-confirm:not([style*="background-color"]){background:var(--lb-action)!important;border-color:var(--lb-action-border)!important;color:#fff!important;background-image:none!important;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-400,.bg-cyan-500,.bg-cyan-600,.bg-teal-500,.bg-teal-600,.pm-brand-gradient) :is(span,strong,small,svg),
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover) :is(span,strong,small,svg){color:inherit!important;}
+html[data-theme] :is(button,a).lb-button:not(.lb-outline):hover:not(:disabled),html[data-theme] :is(button,a).lb-auth-primary:hover:not(:disabled),html[data-theme] .lb-editor-dialog button.lb-editor-dialog-primary:hover:not(:disabled),html[data-theme] .lb-fm button.lb-fm-primary:hover:not(:disabled){background:var(--lb-action-hover)!important;}
+html[data-theme] :is(button,a).lb-button.lb-outline,html[data-theme] .lb-auth-secondary{color:var(--lb-action-outline)!important;background:transparent!important;border-color:var(--lb-action-border)!important;}
+html[data-theme] :is(button,a).lb-button.lb-outline:hover:not(:disabled),html[data-theme] .lb-auth-secondary:hover:not(:disabled){background:var(--lb-action-subtle)!important;}
+html[data-theme] :is(button,a).lb-danger-action{color:#b91c1c!important;border-color:var(--lb-line)!important;}
+html[data-theme=dark] :is(button,a).lb-danger-action{color:#fca5a5!important;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600):not(.bg-cyan-400):not(.bg-cyan-500):not(.bg-cyan-600):not(:hover){color:var(--lb-action-outline)!important;}
+html[data-theme] .lb-tiptap-toolbar button[aria-pressed=true],html[data-theme] .lb-tiptap-toolbar button:hover:not(:disabled),html[data-theme] .lb-fm button[aria-current=true],html[data-theme] .lb-fm button[aria-pressed=true],html[data-theme] .lb-fm button:hover:not(.lb-fm-primary):not(:disabled){background:var(--lb-action-subtle)!important;color:var(--lb-action-outline)!important;border-color:var(--lb-action-border)!important;}
+html[data-theme] .pm-admin aside :is(button,a)[aria-current=page],html[data-theme] .pm-admin aside :is(button,a)[aria-current=page]:hover,html[data-theme] .lb-admin-nav-active{background:var(--lb-action)!important;color:#fff!important;border-left-color:var(--lb-action-border)!important;}
+html[data-theme] .pm-admin aside :is(button,a)[aria-current=page] :is(span,svg,strong,small),html[data-theme] .lb-admin-nav-active :is(span,svg){color:#fff!important;}
+/* FAQ uses a body portal to avoid sidebar/overflow clipping. */
+.lb-faq-modal-overlay{position:fixed;inset:0;z-index:100000;background:#02061799;display:flex;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(2px);}
+.lb-faq-modal{width:min(680px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:var(--lb-surface);color:var(--lb-ink);border:1px solid var(--lb-line);box-shadow:0 20px 60px #0005;outline:none;}
+.lb-faq-modal header,.lb-faq-modal footer{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--lb-line);flex-shrink:0;}
+.lb-faq-modal header>div{flex:1;min-width:0;}.lb-faq-modal header h2{font-size:20px;font-weight:750;margin:0;}.lb-faq-modal header p{font-size:13px;color:var(--lb-muted);margin:4px 0 0;}.lb-faq-modal .lb-faq-close{padding:8px;display:grid;place-items:center;border:1px solid var(--lb-line);border-radius:8px;color:var(--lb-ink);}
+.lb-faq-modal form{display:flex;flex-direction:column;min-height:0;}.lb-faq-modal-body{overflow:auto;overscroll-behavior:contain;padding:20px;display:grid;gap:14px;}.lb-faq-modal-body label{display:grid;gap:6px;font-weight:600;font-size:14px;}.lb-faq-modal-body :is(input:not([type=checkbox]),textarea){width:100%;min-width:0;background:var(--lb-surface);color:var(--lb-ink);border:1px solid var(--lb-line);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:400;}.lb-faq-modal-body textarea{resize:vertical;}.lb-faq-modal-body :is(input,textarea):focus-visible,.lb-faq-modal button:focus-visible{outline:2px solid var(--lb-action-border);outline-offset:2px;}.lb-faq-modal-options{display:grid;grid-template-columns:minmax(100px,160px) 1fr;gap:12px;align-items:end;}.lb-faq-modal-options .lb-faq-modal-check{display:flex;align-items:center;gap:8px;min-height:40px;}.lb-faq-modal-check input{accent-color:var(--lb-action);width:16px;height:16px;}.lb-faq-modal footer{justify-content:flex-end;border-top:1px solid var(--lb-line);border-bottom:0;}.lb-faq-modal button:disabled{opacity:.55;cursor:not-allowed;}
+@media(max-width:520px){.lb-faq-modal-overlay{padding:8px}.lb-faq-modal{max-height:calc(100dvh - 16px)}.lb-faq-modal header,.lb-faq-modal footer,.lb-faq-modal-body{padding:12px}.lb-faq-modal-body :is(input,textarea){font-size:16px}.lb-faq-modal-options{grid-template-columns:1fr}.lb-faq-modal footer button{flex:1;}}
+
+/* Legacy utility-based outline buttons, including toolbar and admin table actions. */
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.text-cyan-300,.text-cyan-400,.text-cyan-500,.text-cyan-600):not(.bg-cyan-400):not(.bg-cyan-500):not(.bg-cyan-600):hover{color:var(--lb-action-outline)!important;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-500\/10:hover,.hover\:bg-cyan-500\/20:hover,.hover\:bg-cyan-400\/10:hover){background-color:var(--lb-action-subtle)!important;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.border-cyan-500,.border-cyan-500\/40,.border-cyan-500\/50){border-color:var(--lb-action-border)!important;}
+html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-500\/10,.bg-cyan-500\/20,.bg-cyan-500\/5,.bg-cyan-50){background-color:var(--lb-action-subtle)!important;color:var(--lb-action-outline)!important;}
+html[data-theme=dark] .lb-fm button.lb-fm-primary,html[data-theme=dark] .lb-auth-primary{border-color:var(--lb-action-border)!important;}
+html[data-theme=dark] .lb-fm button:focus-visible,html[data-theme=dark] .lb-fm :is(select,input):focus-visible{outline-color:var(--lb-action-outline);}
+.lb-post-steps{border-top:1px solid var(--lb-line);margin:14px 0;padding-top:12px;}.lb-post-steps summary{cursor:pointer;font-weight:650;color:var(--lb-ink);}.lb-post-intro .lb-actions{margin-top:14px;flex-wrap:wrap;}.lb-post-intro .lb-section-title h2{font-size:24px;}
+
+html[data-theme] .lb-dashboard-welcome .lb-dash-hero-button,html[data-theme] .lb-credit-summary .lb-button{border:1px solid #b7c7f0!important;}

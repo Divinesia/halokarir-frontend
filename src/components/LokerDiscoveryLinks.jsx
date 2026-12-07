@@ -1,0 +1,5 @@
+import {useState} from 'react';
+import {Link} from './LokerPublicNavigation';
+import {useLang,useData} from '../pages/LokerPortal';
+import {groups} from '../utils/lokerDiscovery';
+export function DiscoveryLinks(){const en=useLang(),s=useData('/loker/discovery');const [open,setOpen]=useState({});if(s.loading||s.error||!s.data?.length)return null;return <section className="lb-panel lb-discovery"><h2>{en?'Explore jobs by category and location':'Jelajahi lowongan berdasarkan kategori dan lokasi'}</h2><div className="lb-discovery-grid">{Object.entries(groups).map(([key,t])=>{const rows=s.data.filter(x=>x.group===key);return rows.length>0&&<div key={key}><h3>{t[en?1:0]}</h3><div className="lb-discovery-links">{rows.slice(0,open[key]?rows.length:8).map(f=><Link key={f.path} to={f.path}>{en?f.nameEn:f.name} <small>{f.count}</small></Link>)}</div>{rows.length>8&&<button type="button" className="lb-button lb-outline" onClick={()=>setOpen(v=>({...v,[key]:!v[key]}))}>{open[key]?(en?'Show less':'Ringkas'):(en?'Show all':'Lihat semua')}</button>}</div>})}</div></section>}

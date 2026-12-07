@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('final release preserves all compatibility markers and adds V19.10',()=>{const s=readFileSync(new URL('../index.html',import.meta.url),'utf8');for(const [n,v] of [['halo-universal-build','19.6'],['halo-portal-management','19.7'],['halo-universal-marketing','19.8'],['halo-security-release','19.9'],['halo-final-release','19.10']])assert(s.includes(`name="${n}" content="${v}"`));});

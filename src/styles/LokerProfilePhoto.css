@@ -1,0 +1,16 @@
+.lb-workspace-identity.lb-workspace-profile{display:flex;align-items:center;gap:12px;min-width:0}
+.lb-workspace-profile-text{min-width:0;display:flex;flex-direction:column;gap:4px}
+.lb-workspace-profile-text strong,.lb-workspace-profile-text span{overflow-wrap:anywhere}
+.lb-profile-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--lb-line);background:var(--lb-soft);color:var(--lb-accent);padding:0;cursor:pointer}
+.lb-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.lb-profile-avatar:disabled{cursor:default;opacity:.65}
+.lb-profile-avatar:focus-visible{outline:2px solid var(--lb-accent);outline-offset:3px}
+.lb-profile-avatar-camera{position:absolute;bottom:-2px;right:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--lb-surface,#fff);color:var(--lb-accent);border:1px solid var(--lb-line)}
+.lb-profile-avatar-large{width:84px;height:84px}
+.lb-account-photo-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lb-account-photo-main>div{flex:1 1 180px;min-width:0}
+.lb-account-photo-main h2{margin:0 0 4px}
+.lb-account-photo-main p{margin:0 0 4px}
+.lb-account-photo{margin-bottom:16px}
+@media(min-width:901px){.lb-workspace-collapsed .lb-workspace-identity.lb-workspace-profile{display:none}}
+@media(max-width:480px){.lb-account-photo-main>.lb-button{width:100%;justify-content:center}.lb-profile-avatar-large{width:64px;height:64px}}

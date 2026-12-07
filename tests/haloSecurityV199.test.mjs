@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('V19.9 build retains all universal protocol markers and declares security release',()=>{const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');for(const [name,version] of [['halo-universal-build','19.6'],['halo-portal-management','19.7'],['halo-universal-marketing','19.8'],['halo-security-release','19.9']])assert(html.includes(`name="${name}" content="${version}"`));});

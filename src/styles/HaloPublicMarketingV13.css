@@ -1,0 +1,68 @@
+/* Tailwind Plus Marketing: centered hero, split section headings, editorial
+   cards, feature grids and restrained CTA. Ecommerce: filter toolbar, lists,
+   pricing tiers and information hierarchy. Adapted for existing Tailwind 3
+   tokens; intentionally restricted to public route layouts. */
+.hk-public-marketing{--hk-public-gutter:16px;--hk-public-space:40px;--hk-public-radius:10px;min-width:0}
+.hk-public-marketing .lb-public-main:not(.hk-home-main){padding-block:36px 64px}
+.hk-public-marketing :is(.lb-page-intro,.lb-job-search-heading){max-width:840px;margin-bottom:32px}
+.hk-public-marketing :is(.lb-page-intro,.lb-job-search-heading) h1{font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
+.hk-public-marketing :is(.lb-page-intro,.lb-job-search-heading)>p{max-width:700px;line-height:1.7;font-size:16px}
+.hk-public-marketing .lb-market-section-heading{align-items:end;gap:16px;margin-bottom:24px}
+.hk-public-marketing .lb-market-section-heading h2{font-size:clamp(25px,4vw,36px);font-weight:600;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+.hk-public-marketing .lb-market-section-heading>p{max-width:440px;line-height:1.65}
+.hk-public-marketing .lb-market-service-grid{gap:16px}
+.hk-public-marketing :is(.lb-market-service,.lb-market-company-card,.hk-v7-portal-card,.hk-local-card){padding:22px;border-radius:var(--hk-public-radius);box-shadow:none;min-width:0}
+.hk-public-marketing .lb-market-service{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.hk-public-marketing .lb-market-service h3,.hk-public-marketing .lb-market-service p{margin:0}
+.hk-public-marketing .lb-market-service .lb-market-text-action{margin-top:auto;padding-top:8px}
+.hk-public-marketing .lb-market-recruit{padding:clamp(24px,4vw,48px);border-radius:12px;box-shadow:none}
+.hk-public-marketing .lb-market-recruit h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;line-height:1.2}
+/* Ecommerce product list adapted to vacancies: compact media and clear link,
+   without making nested zoom controls into clickable cards. */
+.hk-public-marketing .lb-job{padding:20px;border-radius:var(--hk-public-radius);gap:16px;box-shadow:none}
+.hk-public-marketing .lb-job-title{font-size:17px;font-weight:600;line-height:1.4}
+.hk-public-marketing .lb-job-link{padding-top:6px}
+.hk-public-marketing :is(.lb-job-search-panel,.lb-news-controls){padding:18px;box-shadow:none;border-radius:8px}
+.hk-public-marketing :is(.lb-advanced-filters,.lb-news-filters){gap:12px}
+.hk-public-marketing :is(.lb-job-search-panel,.lb-news-controls) :is(input,select,button){min-height:44px}
+.hk-public-marketing .lb-job-detail{padding:clamp(18px,3vw,32px);box-shadow:none;border-radius:12px}
+.hk-public-marketing .lb-job-detail h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;line-height:1.2}
+/* Marketing blog sections: editorial imagery, readable type, no excessive shadows. */
+.hk-public-marketing .lb-articles{gap:24px}
+.hk-public-marketing .lb-article{display:flex;flex-direction:column;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none}
+.hk-public-marketing .lb-article>img{width:100%;aspect-ratio:16/10;object-fit:cover;height:auto;border-radius:8px}
+.hk-public-marketing .lb-article>div{padding:16px 0}
+.hk-public-marketing .lb-article h3{font-size:18px;line-height:1.4;letter-spacing:-.015em}
+.hk-public-marketing .lb-news-card{box-shadow:none;min-width:0}
+.hk-public-marketing .lb-news-image{overflow:hidden;border-radius:8px}
+.hk-public-marketing .lb-news-copy h2{font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.hk-public-marketing .lb-news-copy p{line-height:1.65}
+.hk-public-marketing .lb-article-detail{width:100%;max-width:820px;margin-inline:auto}
+.hk-public-marketing :is(.lb-contact-form,.lb-contact-info,.lb-legal){padding:clamp(18px,3vw,32px);box-shadow:none;border-radius:10px}
+.hk-public-marketing .hk-faq-item{border:0;border-top:1px solid var(--lb-line);border-radius:0;box-shadow:none;padding-inline:0;background:transparent}
+/* Marketing Pricing + Ecommerce promo and price breakdown. All values remain
+   server driven and the existing account eligibility/checkout logic is untouched. */
+.hk-public-marketing .lb-public-pricing-hero{background:transparent;border:0;box-shadow:none;text-align:center;max-width:900px;margin-inline:auto;padding:32px 0 28px}
+.hk-public-marketing .lb-public-pricing-hero h1{font-size:clamp(32px,5vw,56px);line-height:1.13;letter-spacing:-.045em;text-wrap:balance}
+.hk-public-marketing .lb-public-pricing-hero>p{max-width:720px;margin-inline:auto;line-height:1.7}
+.hk-public-marketing .lb-public-pricing-hero .lb-market-actions{justify-content:center}
+.hk-public-marketing .lb-pricing-grid{gap:18px;align-items:stretch}
+.hk-public-marketing .hk-tier{padding:clamp(20px,3vw,30px);border-radius:12px;box-shadow:none;min-width:0;display:flex;flex-direction:column;gap:12px}
+.hk-public-marketing .hk-tier .lb-price-amount{font-size:clamp(26px,3vw,37px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere}
+.hk-public-marketing .hk-tier .lb-button{margin-top:auto;min-height:44px;justify-content:center;width:100%}
+.hk-public-marketing .hk-v13-promo-section{border-top:1px solid var(--lb-line);margin-top:44px;padding-top:24px}
+.hk-public-marketing .hk-v7-promo-card{border-top:1px solid var(--lb-line);padding:0;gap:0;overflow:hidden;align-items:stretch;border-radius:10px}
+.hk-public-marketing .hk-v13-promo-main{padding:22px;display:grid;gap:10px;flex:1;align-content:start}
+.hk-public-marketing .hk-v13-promo-main h2{font-size:clamp(25px,3vw,34px)!important;line-height:1.2}
+.hk-public-marketing .hk-v13-promo-redeem{padding:16px 22px;border-top:1px solid var(--lb-line);background:var(--lb-soft);display:grid;gap:10px}
+.hk-public-marketing .hk-v13-promo-redeem .lb-promo-code{border:1px solid var(--lb-line);background:var(--lb-surface);padding:10px 12px;letter-spacing:.03em;overflow-wrap:anywhere}
+.hk-public-marketing .hk-v13-promo-redeem .lb-button{margin:0;min-height:44px;justify-content:center}
+.hk-public-marketing .lb-document-price .lb-table-wrap{overflow-x:auto;max-width:100%}
+.hk-public-marketing .hk-v13-directory-intro{max-width:800px;margin:0 auto 32px;text-align:center;padding:24px 0}
+.hk-public-marketing .hk-v13-directory-intro h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.15;font-weight:600;text-wrap:balance}
+.hk-public-marketing .hk-v13-directory-intro p{line-height:1.65;color:var(--lb-muted)}
+.hk-public-marketing .hk-v7-portal-card .lb-button{margin-top:auto}
+.hk-public-marketing :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--lb-action-outline);outline-offset:3px}
+@media(min-width:640px){.hk-public-marketing{--hk-public-gutter:24px;--hk-public-space:56px}.hk-public-marketing .lb-public-main:not(.hk-home-main){padding-block:48px 80px}.hk-public-marketing .lb-market-service-grid{gap:24px}.hk-public-marketing .lb-public-pricing-hero{padding-block:52px 36px}}
+@media(min-width:1024px){.hk-public-marketing .lb-articles{gap:32px}.hk-public-marketing .lb-market-service-grid{gap:28px}.hk-public-marketing .lb-pricing-grid{gap:24px}}
+@media(max-width:639px){.hk-public-marketing .lb-market-section-heading{display:grid;align-items:start}.hk-public-marketing .lb-job{padding:14px;gap:12px}.hk-public-marketing .lb-public-main:not(.hk-home-main){padding-top:24px}.hk-public-marketing .lb-public-pricing-hero .lb-market-actions{display:grid;grid-template-columns:minmax(0,1fr)}.hk-public-marketing .lb-public-pricing-hero .lb-market-actions a{justify-content:center}.hk-public-marketing .lb-pricing-grid{grid-template-columns:minmax(0,1fr)}}

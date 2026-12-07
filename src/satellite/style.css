@@ -1,0 +1,36 @@
+:root{font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;color:#17213e;background:#f4f6fb;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:680px;margin:auto;padding:clamp(16px,5vw,36px)}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{font-size:1.3rem;font-weight:750;overflow-wrap:anywhere;color:#08076d;text-decoration:none}.tag{font-size:.8rem;color:#53617a}.card{background:#fff;border:1px solid #dbe2ee;border-radius:16px;padding:clamp(20px,5vw,36px);box-shadow:0 8px 24px #17213e0b}.eyebrow{text-transform:uppercase;font-size:.75rem;font-weight:750;letter-spacing:.08em;color:#08076d}h1{font-size:clamp(1.55rem,5vw,2rem);line-height:1.2;margin:.5em 0}.muted,aside,footer{color:#53617a}.actions{display:grid;gap:10px;margin:24px 0}button,.button{font:inherit;font-weight:650;display:block;text-align:center;padding:12px 16px;border:1px solid #08076d;border-radius:8px;color:white;background:#08076d;text-decoration:none;cursor:pointer}.secondary{background:white;color:#08076d}.danger{color:#a12b25;border-color:#e2b3b3}button:disabled{opacity:.6;cursor:wait}a:focus-visible,button:focus-visible{outline:3px solid #0c85b1;outline-offset:3px}aside{font-size:.88rem;border-top:1px solid #dbe2ee;padding-top:16px;margin-top:24px}.alert{background:#fff2ef;color:#a12b25;padding:12px;border-radius:8px}dl{margin:20px 0}dt{font-size:.82rem;color:#53617a}dd{margin:0 0 10px;overflow-wrap:anywhere}footer{text-align:center;padding:20px;font-size:.9rem}footer a{color:inherit}@media(prefers-color-scheme:dark){:root{background:#121a2a;color:#eef2ff;color-scheme:dark}.card{background:#1c2940;border-color:#3a4964}.brand,.eyebrow,.tag,.muted,aside,footer,dt{color:#c5d1ed}.secondary{background:#1c2940;color:#e4ebff;border-color:#65779b}.danger{color:#ffb4aa}.alert{background:#492526;color:#ffceca}}
+
+.dashboard{border-top:1px solid #dbe2ee;padding-top:16px;margin-top:24px}.dashboard article{border:1px solid #8794aa;border-radius:8px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.dashboard article p{margin:4px 0}.dashboard-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.dashboard-tabs button{font-size:.85rem;padding:8px 12px}
+
+.dashboard form label{display:grid;gap:6px;margin:12px 0}.dashboard input,.dashboard textarea{width:100%;max-width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8591a3;border-radius:8px;background:transparent;color:inherit}.dashboard textarea{resize:vertical}
+
+.dashboard-tabs button[aria-pressed="true"]{background:#08076d;color:#fff;border-color:#08076d}.dashboard label{display:grid;gap:6px;margin:12px 0}.dashboard select{width:100%;min-width:0;font:inherit;min-height:44px;padding:10px 12px;color:inherit;background:Canvas;border:1px solid #8591a3;border-radius:8px}.dashboard :is(button,select,input,textarea):focus-visible{outline:3px solid #0c85b1;outline-offset:3px}.dashboard button{min-height:44px}.dashboard section{min-width:0}.dashboard h3,.dashboard h4{overflow-wrap:anywhere}.dashboard :is(input,textarea,select):disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:480px){.dashboard-tabs button{flex:1 1 130px}.dashboard-tabs span{width:100%;text-align:center}.card{padding:16px}.dashboard input,.dashboard select,.dashboard textarea{font-size:16px}}
+@media(prefers-color-scheme:dark){.dashboard-tabs button[aria-pressed="true"]{background:#dbe4ff;color:#17213e;border-color:#dbe4ff}}
+
+/* V5 shared portal visual rhythm */
+ h1,h2,h3{font-weight:600;letter-spacing:-.025em} button,input,select,textarea{font-family:inherit} .card,.hk-card{border-radius:10px;box-shadow:none} .button,button{border-radius:6px;font-weight:600} table{font-variant-numeric:tabular-nums} th{font-weight:600} td,th{padding:12px} :focus-visible{outline:2px solid #1685a8;outline-offset:3px}
+
+/* V6 application UI — satellite workspace and payment surfaces */
+main{width:100%;min-width:0;}h1,h2,h3{font-weight:600;letter-spacing:-.025em;}.card,.dashboard article{border-radius:10px;box-shadow:none;}button,.button{min-height:44px;font-weight:600;border-radius:6px;}input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:42px;max-width:100%;font:inherit;}table{font-variant-numeric:tabular-nums;}th{font-weight:600;}@media(max-width:639px){main{padding:16px;} .card{padding:18px;}}
+
+/* V12: separate preview runtime, same Catalyst visual language. */
+.hk-cat-satellite{max-width:1280px;padding:16px;margin:auto}
+.hk-cat-satellite>.card{padding:24px;border-radius:10px;border-color:#e4e4e7;box-shadow:none}
+.hk-cat-satellite .dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.hk-cat-satellite .dashboard>h2,.hk-cat-satellite .dashboard>p{margin:0;grid-column:1/-1}
+.hk-cat-satellite-nav{align-content:start;align-items:stretch;gap:4px;min-width:0}
+.hk-cat-satellite-nav button{border:0;background:transparent;color:#3f3f46;text-align:left;font-weight:500;min-height:44px;border-radius:7px;flex:1 1 140px}
+.hk-cat-satellite-nav button[aria-pressed=true]{background:#e4e4e7;color:#18181b;font-weight:600}
+.hk-cat-satellite-content{min-width:0;overflow-wrap:anywhere}
+.hk-cat-satellite-content article{border:0;border-bottom:1px solid #e4e4e7;border-radius:0;padding:12px 0}
+.hk-cat-satellite-content form :is(input,select,textarea):not([type=checkbox]):not([type=radio]){border-color:#a1a1aa;border-radius:7px}
+@media(min-width:900px){.hk-cat-satellite{padding:32px}.hk-cat-satellite .dashboard{grid-template-columns:220px minmax(0,1fr);gap:20px}.hk-cat-satellite-nav{display:flex;flex-direction:column;border-right:1px solid #e4e4e7;padding-right:14px}.hk-cat-satellite-nav button{flex:none;width:100%}}
+@media(max-width:480px){.hk-cat-satellite>.card{padding:16px}}
+@media(prefers-color-scheme:dark){.hk-cat-satellite>.card{background:#18181b;border-color:#3f3f46}.hk-cat-satellite-nav button{color:#e4e4e7}.hk-cat-satellite-nav button[aria-pressed=true]{background:#3f3f46;color:#fafafa}.hk-cat-satellite-content article,.hk-cat-satellite-nav{border-color:#3f3f46}}
+
+/* V15 narrow-screen and long-content safeguards. */
+.hk-cat-satellite {min-width:0;overflow-wrap:anywhere;}
+.hk-cat-satellite :is(img,video){max-width:100%;}
+.hk-cat-satellite :is(input,select,textarea){min-width:0;max-width:100%;}
+@media(max-width:639px){.hk-cat-satellite :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;} .hk-cat-satellite :is(button,.button){min-height:44px;}}

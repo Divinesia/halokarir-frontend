@@ -1,0 +1,70 @@
+/* LokerBumiayu: shared admin typography, theme, controls and focus. */
+[data-pm-page] {
+  --pm-bg:#f8fafc;
+  --pm-surface:#fff;
+  --pm-subtle:#f0f5f8;
+  --pm-text:#172b3c;
+  --pm-secondary:#536879;
+  --pm-muted:#708396;
+  --pm-border:#dae4ec;
+  --pm-brand:#0755b6;
+  --pm-brand-hover:#03418e;
+  --pm-brand-tint:#e9f3fc;
+  --pm-control:#fff;
+  --pm-focus:#0879cc;
+  background:var(--pm-bg);
+  color:var(--pm-text);
+}
+[data-pm-page][data-pm-theme="dark"] {
+  --pm-bg:#081522;
+  --pm-surface:#112235;
+  --pm-subtle:#0d1c2b;
+  --pm-text:#edf5fb;
+  --pm-secondary:#a9bece;
+  --pm-muted:#8ca6b7;
+  --pm-border:#2a4359;
+  --pm-brand:#65cafa;
+  --pm-brand-hover:#a1e2ff;
+  --pm-brand-tint:#183a50;
+  --pm-control:#112235;
+  --pm-focus:#69ceff;
+}
+[data-pm-page] * { box-sizing:border-box; }
+[data-pm-page] :is(h1,h2,h3,h4) { letter-spacing:-.026em; }
+[data-pm-page] :is(h1,h2,h3) { text-wrap:pretty; }
+
+[data-pm-page] :is(button,a,input,select,textarea):focus-visible {
+  outline:2px solid var(--pm-focus,#0879cc);
+  outline-offset:3px;
+}
+[data-pm-page] button:disabled { cursor:not-allowed; }
+[data-pm-page] :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
+  font-weight:450;
+  accent-color:#0755b6;
+}
+[data-pm-page] input[type="checkbox"], [data-pm-page] input[type="radio"] { accent-color:#0755b6; }
+
+
+
+
+
+[data-pm-page] a { text-decoration-thickness:1px; text-underline-offset:3px; }
+
+
+
+
+
+
+
+[data-pm-page] :is(.focus\:border-cyan-500):focus { border-color:var(--pm-focus); }
+[data-pm-page="admin"] h1,[data-pm-page="admin"] h2 { letter-spacing:-.025em; font-weight:670; }
+[data-pm-page="admin"] :is(input[type="search"],input[type="text"],select,textarea) { border-radius:6px; }
+[data-pm-page="admin"] table { font-variant-numeric:tabular-nums; }
+[data-pm-page="admin"] table th { font-size:.77rem; letter-spacing:.02em; font-weight:650; }
+[data-pm-page="admin"] :is(.shadow-xl,.shadow-2xl) { box-shadow:0 6px 22px rgba(9,35,60,.08); }
+[data-pm-page="admin"] :is(button,a).bg-gradient-to-r { background-image:none; background-color:#0755b6; }
+
+[data-pm-page="admin"][data-pm-theme="dark"] { background:#07111f; color:#fff; }
+[data-pm-page="admin"][data-pm-theme="light"] { background:#f9fafb; color:#111827; }
+
+@media (prefers-reduced-motion:reduce) { [data-pm-page] :is(a,button,img) { scroll-behavior:auto; transition-duration:0.01ms; } }

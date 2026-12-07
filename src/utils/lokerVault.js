@@ -1,0 +1,7 @@
+import api from '../api/axios';
+export const vaultKinds={PHOTO:['Pas foto','Photo'],DIPLOMA:['Ijazah','Diploma'],TRANSCRIPT:['Transkrip Nilai','Transcript'],KTP:['KTP','Identity card'],NPWP:['NPWP','Tax ID'],SKCK:['SKCK','Police clearance'],AK1:['Kartu Kuning / AK1','Job seeker card'],EXPERIENCE:['Surat Pengalaman Kerja','Employment reference'],CERTIFICATE:['Sertifikat Kompetensi','Competency certificate'],TRAINING:['Sertifikat Pelatihan','Training certificate'],SIM:['SIM','Driving licence'],PORTFOLIO:['Portofolio','Portfolio'],OTHER:['Dokumen Lainnya','Other document']};
+export const sensitiveKinds=['KTP','NPWP','SKCK'];
+export const kindLabel=(kind,en)=>vaultKinds[kind]?.[en?1:0]||kind;
+export function readImage(file){return new Promise((resolve,reject)=>{if(!file||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))return reject(Error('Pilih JPG, PNG atau WebP, maksimal 5 MB.'));const reader=new FileReader();reader.onerror=()=>reject(Error('Gagal membaca gambar.'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(file);});}
+export async function imageBlob(path){const {data}=await api.get(path,{responseType:'blob'});if(data.type!=='image/jpeg')throw Error('Gambar tidak tersedia.');return data;}
+export function blobBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(blob);});}

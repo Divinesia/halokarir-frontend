@@ -1,0 +1,5 @@
+.lb-math{display:inline-block;vertical-align:middle;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-x:auto;overflow-y:hidden;line-height:normal;}
+.lb-math-block{display:block;text-align:center;margin:.65em auto;padding:4px 0;}
+.lb-math .katex-display{margin:.25em 0;}
+.lb-tiptap .lb-math{cursor:pointer;padding:2px 4px;border-radius:4px;background:var(--rt-active);}
+.lb-tiptap .lb-math.ProseMirror-selectednode{outline:2px solid var(--rt-accent);}
