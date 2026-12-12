@@ -78,32 +78,35 @@ export const useSiteConfigStore = create((set, get) => ({
   loading: false,
   error: '',
 
-  load: async ({ force = false } = {}) => {
+  load: async ({ force = false, background = false } = {}) => {
     if (!force && get().loaded) return get().config;
-    if (!force && inflight) return inflight;
+    if ((!force || background) && inflight) return inflight;
 
     const generation = ++requestGeneration;
-    set({ loading: true, error: '' });
+    if (!background || !get().loaded) set({ loading: true, error: '' });
 
     const requestOptions = force ? {
       params: { _fresh: Date.now() },
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      skipAuthRefresh: true, skipAuthLogout: true,
     } : undefined;
 
     let requestPromise;
     requestPromise = api.get('/public/site-config', requestOptions)
       .then((res) => {
         if (generation !== requestGeneration) return get().config;
-        const config = mergeSiteConfig(res.data?.config || {});
+        if (!res.data?.config || typeof res.data.config !== 'object' || Array.isArray(res.data.config)) throw new Error('Invalid website configuration');
+        const next = mergeSiteConfig(res.data.config);
+        const config = JSON.stringify(next) === JSON.stringify(get().config) ? get().config : next;
         set({ config, loaded: true, loading: false, error: '' });
         return config;
       })
       .catch((error) => {
         if (generation !== requestGeneration) return get().config;
-        const config = mergeSiteConfig(get().config || FALLBACK);
+        const config = mergeSiteConfig({ ...get().config, googleAnalyticsEnabled: false, googleAnalyticsId: '', googleAdsEnabled: false, googleAdsId: '' });
         set({
           config,
-          loaded: false,
+          loaded: background && get().loaded,
           loading: false,
           error: error?.message || 'Gagal memuat konfigurasi website.',
         });
@@ -117,5 +120,14 @@ export const useSiteConfigStore = create((set, get) => ({
     return requestPromise;
   },
 }));
+
+// Refresh only while visible. A force save supersedes any older response via requestGeneration.
+let lastRefreshAttempt = 0;
+export function refreshSiteConfig() {
+  if (inflight) return inflight;
+  if (Date.now() - lastRefreshAttempt < 5000) return Promise.resolve(useSiteConfigStore.getState().config);
+  lastRefreshAttempt = Date.now();
+  return useSiteConfigStore.getState().load({force:true, background:true});
+}
 
 export const getSiteConfigFallback = () => ({ ...FALLBACK });

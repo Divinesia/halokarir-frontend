@@ -6,7 +6,7 @@ export function onboardingDestination(raw){
  if(u.origin!=='https://local.invalid'||u.hash)return '/dashboard';
  const p=u.pathname;
  if(['/dashboard','/dashboard/dokumen','/dashboard/biodata','/dashboard/lowongan','/dashboard/lowongan/baru','/dashboard/perusahaan','/dashboard/pasang-lowongan','/dashboard/kuota','/dashboard/pembelian'].includes(p)){
-  if(p==='/dashboard/dokumen'){const type=u.searchParams.get('create');return ['CV','COVER_LETTER','RESIGN','LEAVE','PERMISSION','INTERNSHIP'].includes(type)?p+'?create='+type:p;}
+  if(p==='/dashboard/dokumen'){const type=u.searchParams.get('create');return ["CV","COVER_LETTER","RESIGN","LEAVE","PERMISSION","INTERNSHIP","INTERVIEW_CONFIRM","INTERVIEW_RESCHEDULE","APPLICATION_FOLLOWUP","CAREER_RECOMMEND_REQ","PKL_REQUEST","RESEARCH_REQUEST","OBSERVATION_REQUEST","SCHOLARSHIP_REQUEST","MOTIVATION_LETTER","ACADEMIC_RECOMMEND_REQ","INDUSTRY_VISIT_REQ","SCHOOL_PERMISSION","SALARY_REQUEST","TRANSFER_REQUEST","PROMOTION_REQUEST","PAKLARING_REQUEST","WFH_REQUEST","INTERVIEW_INVITE","MEETING_INVITE","TRAINING_INVITE","RECRUITMENT_UPDATE","BUSINESS_THANKS","INFORMATION_REQUEST"].includes(type)?p+'?create='+type:p;}
   if(p==='/dashboard/pasang-lowongan'){
    const q=new URLSearchParams();const id=u.searchParams.get('package');if(id&&/^[1-9]\d{0,9}$/.test(id))q.set('package',id);if(u.searchParams.get('buy')==='credits')q.set('buy','credits');return p+(q.size?'?'+q:'');
   }return p;

@@ -78,3 +78,5 @@
 .hk-letter-field{min-width:0;display:grid;gap:6px}
 @container hk-letter (max-width: 460px){.hk-placeholder-alert{padding:14px}.hk-placeholder-actions>.lb-button{flex:1 1 100%}.hk-letter-steps button{flex-wrap:wrap}.hk-cv-section .lb-compact-actions>.lb-button{flex:1 1 110px}}
 @media(max-width:600px){.hk-cv-entry-form .lb-fields{grid-template-columns:minmax(0,1fr)}.hk-cv-entry-form :is(input,textarea,select){font-size:16px}}
+.hk-letter-steps[data-letter=true]{grid-template-columns:repeat(5,minmax(0,1fr))}
+@container hk-letter (max-width: 700px){.hk-letter-steps[data-letter=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-letter-steps[data-letter=true]>button:last-child{grid-column:1/-1}}

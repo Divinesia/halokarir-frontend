@@ -13,6 +13,7 @@ export default function LetterEditorLayout({en,title,onTitle,busy,dirty,ready,on
   {name:copy('Tujuan','Recipient'),heading:copy('Tujuan Surat','Recipient details'),description:copy('Tentukan penerima dan perusahaan atau instansi tujuan.','Specify the recipient and destination company or institution.'),body:recipient},
   {name:copy('Isi Surat','Letter body'),heading:copy('Isi & Detail Surat','Letter content'),description:copy('Lengkapi perihal dan isi surat. Gunakan contoh jika diperlukan.','Complete the subject and body, or start from an example.'),body:content},
   {name:emailMode?copy('Penutup','Closing'):copy('Tanda Tangan','Signature'),heading:emailMode?copy('Penutup Surat','Letter closing'):copy('Penutup & Tanda Tangan','Closing & signature'),description:copy('Periksa salam penutup dan lengkapi bagian akhir surat.','Review the closing and complete the final details.'),body:signing},
+  {name:copy('Lampiran','Attachments'),heading:copy('Lampiran Dokumen','Document attachments'),description:copy('Opsional. Pilih berkas pendukung yang ingin disertakan pada PDF akhir.','Optional. Select supporting files to include in the final PDF.'),body:attachments},
  ];
  const go=(i)=>{setStep(i);setView('edit');requestAnimationFrame(()=>{heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'nearest'})});};
  // The target field is mounted after the step changes; focus it then.
@@ -57,10 +58,10 @@ export default function LetterEditorLayout({en,title,onTitle,busy,dirty,ready,on
    <section className="hk-letter-editor-pane" aria-label={cv?copy('Editor CV','CV editor'):copy('Editor surat','Letter editor')}>
     <div className="hk-letter-tools">
      <button type="button" className="hk-letter-tool hk-letter-settings-tool" disabled={busy} onClick={()=>setDrawer('settings')} aria-haspopup="dialog"><Settings2 size={18}/><span><strong>{cv?copy('Pengaturan CV','CV settings'):copy('Pengaturan surat','Letter settings')}</strong><small>{settingsSummary}</small></span></button>
-     <button type="button" className="hk-letter-tool" disabled={busy} onClick={()=>setDrawer('attachments')} aria-haspopup="dialog"><Paperclip size={17}/><span>{copy('Lampiran','Attachments')}</span><span className="hk-letter-count">{attachmentCount}/12</span></button>
-     <button type="button" className="hk-letter-sync lb-doc-helper" disabled={busy} onClick={onSync}><RefreshCw size={16}/>{copy('Sinkron Biodata','Sync profile')}</button>
+     {cv&&<button type="button" className="hk-letter-tool" disabled={busy} onClick={()=>setDrawer('attachments')} aria-haspopup="dialog"><Paperclip size={17}/><span>{copy('Lampiran','Attachments')}</span><span className="hk-letter-count">{attachmentCount}/12</span></button>}
+     {onSync&&<button type="button" className="hk-letter-sync lb-doc-helper" disabled={busy} onClick={onSync}><RefreshCw size={16}/>{copy('Sinkron Biodata','Sync profile')}</button>}
     </div>
-    <nav className="hk-letter-steps" aria-label={copy('Tahapan pengisian dokumen','Document editing steps')}>
+    <nav className="hk-letter-steps" data-letter={!cv} aria-label={copy('Tahapan pengisian dokumen','Document editing steps')}>
      {steps.map((item,i)=><button key={i} type="button" disabled={busy} aria-current={step===i?'step':undefined} onClick={()=>go(i)}><span className="hk-letter-step-index" aria-hidden="true">{i+1}</span><span>{item.name}</span>{issues.some(issue=>issue.step===i)&&<span className="hk-placeholder-step-count" aria-label={copy('Isian belum lengkap','Incomplete fields')}>{issues.filter(issue=>issue.step===i).length}</span>}</button>)}
     </nav>
     <section className="hk-letter-card lb-form" aria-labelledby={id+'-step'}>

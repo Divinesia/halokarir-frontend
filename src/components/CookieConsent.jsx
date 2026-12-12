@@ -5,6 +5,8 @@ import { useAppStore } from '../store/appStore';
 import { useAuthStore } from '../store/authStore';
 import {
   PRIVACY_EVENT_OPEN,
+  PRIVACY_CONSENT_KEY,
+  PRIVACY_EVENT_AUDIT_ERROR,
   PRIVACY_EVENT_CHANGED,
   PRIVACY_CONSENT_VERSION,
   flushConsentAuditQueue,
@@ -121,7 +123,7 @@ export default function CookieConsent() {
   // Synchronize consent UI across open tabs. The bootstrap also updates Google tags.
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key !== 'lokerbumiayu:privacy-consent-v2' && event.key !== null) return;
+      if (event.key !== PRIVACY_CONSENT_KEY && event.key !== null) return;
       const current = readConsent();
       setConsent(current);
       setAnalytics(current?.analytics === true);
@@ -159,7 +161,7 @@ export default function CookieConsent() {
   const accept=()=>persist(()=>acceptAllConsent(detailsOpen?preferenceSource:'BANNER'));
   const reject=()=>persist(()=>rejectOptionalConsent(detailsOpen?preferenceSource:'BANNER'));
   const save=()=>persist(()=>saveConsent({analytics,marketing},{action:'SAVE_PREFERENCES',source:preferenceSource}));
-  useEffect(()=>{const onChanged=()=>{const current=readConsent();setConsent(current);if(!current){setOpen(true);setAnalytics(false);setMarketing(false);}};const warning=()=>setAuditWarning(true);const retry=()=>void flushConsentAuditQueue();window.addEventListener(PRIVACY_EVENT_CHANGED,onChanged);window.addEventListener('lokerbumiayu:privacy-audit-error',warning);window.addEventListener('online',retry);window.addEventListener('focus',retry);return()=>{window.removeEventListener(PRIVACY_EVENT_CHANGED,onChanged);window.removeEventListener('lokerbumiayu:privacy-audit-error',warning);window.removeEventListener('online',retry);window.removeEventListener('focus',retry)}},[]);
+  useEffect(()=>{const onChanged=()=>{const current=readConsent();setConsent(current);if(!current){setOpen(true);setAnalytics(false);setMarketing(false);}};const warning=()=>setAuditWarning(true);const retry=()=>void flushConsentAuditQueue();window.addEventListener(PRIVACY_EVENT_CHANGED,onChanged);window.addEventListener(PRIVACY_EVENT_AUDIT_ERROR,warning);window.addEventListener('online',retry);window.addEventListener('focus',retry);return()=>{window.removeEventListener(PRIVACY_EVENT_CHANGED,onChanged);window.removeEventListener(PRIVACY_EVENT_AUDIT_ERROR,warning);window.removeEventListener('online',retry);window.removeEventListener('focus',retry)}},[]);
 
   const shell = dark
     ? 'bg-[#101f32] border-[#29415b] text-slate-100 shadow-xl shadow-black/35'

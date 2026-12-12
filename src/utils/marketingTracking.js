@@ -1,6 +1,6 @@
 import {newsMatch} from './lokerArticlePath.mjs';
 /**
- * LokerBumiayu — consent-aware measurement.
+ * HaloKarir — consent-aware measurement.
  * No raw email, phone, name, OTP, token, or payment credentials leave the app.
  * Conversion labels are supplied by the advertiser's own Google Ads account.
  */
@@ -10,7 +10,7 @@ import { campaignEventParameters } from './marketingAttribution';
 // Runtime IDs are supplied by /api/public/site-config, never by frontend env.
 // Admin labels take precedence; legacy build-time labels are a fallback.
 let runtimeSignupLabel=null,runtimePurchaseLabel=null;
-let siteCode='lokerbumiayu';
+let siteCode='unknown';
 let trackingDestination = { gaId: '', adsId: '', gaEnabled: false, adsEnabled: false };
 const validGa = (v) => /^G-[A-Z0-9]{6,20}$/.test(String(v || '').trim().toUpperCase());
 const validAds = (v) => /^AW-\d{6,20}$/.test(String(v || '').trim().toUpperCase());
@@ -18,8 +18,8 @@ const SIGNUP_LABEL = /^[A-Za-z0-9_-]{4,120}$/.test(String(import.meta.env.VITE_G
   ? String(import.meta.env.VITE_GOOGLE_ADS_SIGNUP_LABEL) : '';
 const PURCHASE_LABEL = /^[A-Za-z0-9_-]{4,120}$/.test(String(import.meta.env.VITE_GOOGLE_ADS_PURCHASE_LABEL || ''))
   ? String(import.meta.env.VITE_GOOGLE_ADS_PURCHASE_LABEL) : '';
-const DEDUPE_KEY = 'lokerbumiayu:conversion-event-sent-v1';
-const PENDING_KEY = 'lokerbumiayu:subscription-conversion-pending-v1';
+const DEDUPE_KEY = 'halokarir:conversion-event-sent-v1';
+const PENDING_KEY = 'halokarir:subscription-conversion-pending-v1';
 const DAY_MS = 86400000;
 let lastPageViewSignature = '';
 let verifiedSignupReceipt=null;
@@ -55,18 +55,21 @@ export const clearMarketingStateWhenOptedOut = () => {
 };
 
 export const configureAdsTracking = (config = {}) => {
-  setPrivacyPolicyVersion(config.privacyPolicyVersion);
   siteCode=/^[a-z][a-z0-9-]{1,47}$/.test(config.siteCode||'')?config.siteCode:'unknown';
   runtimeSignupLabel=(config.networkEnabled||Object.hasOwn(config,'googleAdsSignupLabel'))?(/^[A-Za-z0-9_-]{4,120}$/.test(config.googleAdsSignupLabel||'')?config.googleAdsSignupLabel:''):null;runtimePurchaseLabel=(config.networkEnabled||Object.hasOwn(config,'googleAdsPurchaseLabel'))?(/^[A-Za-z0-9_-]{4,120}$/.test(config.googleAdsPurchaseLabel||'')?config.googleAdsPurchaseLabel:''):null;
   const gaId = String(config.googleAnalyticsId || '').trim().toUpperCase();
   const adsId = String(config.googleAdsId || '').trim().toUpperCase();
+  const previousGa = trackingDestination.gaId;
   trackingDestination = {
     gaId: config.googleAnalyticsEnabled === true && validGa(gaId) ? gaId : '',
     adsId: config.googleAdsEnabled === true && validAds(adsId) ? adsId : '',
     gaEnabled: config.googleAnalyticsEnabled === true && validGa(gaId),
     adsEnabled: config.googleAdsEnabled === true && validAds(adsId),
   };
-  try { window.__lokerPrivacy?.setTrackingConfig?.(trackingDestination); } catch (_) {}
+  if (previousGa !== trackingDestination.gaId) lastPageViewSignature = '';
+  // Apply the new destinations and policy together before any consent event can send tracking.
+  try { window.__halokarirPrivacy?.setTrackingConfig?.(trackingDestination, config.privacyPolicyVersion); } catch (_) {}
+  setPrivacyPolicyVersion(config.privacyPolicyVersion);
 };
 
 /** @returns {boolean} Whether the event was dispatched to at least one opted-in, configured destination. */

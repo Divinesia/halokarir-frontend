@@ -1,11 +1,11 @@
 /**
- * LokerBumiayu / Tahap 4: first-party, consent-gated campaign attribution.
+ * HaloKarir: first-party, consent-gated campaign attribution.
  * No server-side fingerprinting, no user identity, no storage before optional consent.
  * Incoming campaign params are temporarily held IN MEMORY until the visitor opts in.
  */
 import { readConsent } from './privacyConsent';
 
-export const CAMPAIGN_STORAGE_KEY = 'lokerbumiayu:campaign-attribution-v1';
+export const CAMPAIGN_STORAGE_KEY = 'halokarir:campaign-attribution-v1';
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const UTM_FIELDS = Object.freeze({
   utm_source: 'source', utm_medium: 'medium', utm_campaign: 'campaign',

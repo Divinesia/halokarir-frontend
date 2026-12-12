@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   // Must run before React and before Google tags: consent defaults first.
-  var CONSENT_KEY = 'lokerbumiayu:privacy-consent-v2';
+  var CONSENT_KEY = 'halokarir:privacy-consent-v2';
   var CONSENT_VERSION = null;
   var scriptPromise = null;
   var jsInitialized = false;
@@ -52,7 +52,7 @@
       var script = document.createElement('script');
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(activeId);
-      script.setAttribute('data-loker-google-analytics', 'true');
+      script.setAttribute('data-halokarir-google-analytics', 'true');
       script.onload = resolve;
       script.onerror = function () { script.remove(); reject(new Error('Google tag unavailable')); };
       document.head.appendChild(script);
@@ -94,7 +94,8 @@
     configureForConsent({ analytics: analytics, marketing: marketing });
     return loadScript(analytics, marketing);
   }
-  function setTrackingConfig(incoming) {
+  function setTrackingConfig(incoming, policyVersion) {
+    if (arguments.length > 1) CONSENT_VERSION = typeof policyVersion === 'string' && policyVersion.length > 0 && policyVersion.length <= 40 ? policyVersion : null;
     var next = incoming || {};
     var gaId = String(next.gaId || '').trim().toUpperCase();
     var adsId = String(next.adsId || '').trim().toUpperCase();
@@ -112,8 +113,8 @@
     if (oldAdsId && oldAdsId !== config.adsId) window['ga-disable-' + oldAdsId] = true;
     return applyConsent(readStoredConsent() || { analytics: false, marketing: false });
   }
-  window.__lokerPrivacy = {
-    setPolicyVersion: function(version) { CONSENT_VERSION = version; return applyConsent(readStoredConsent()); },
+  window.__halokarirPrivacy = {
+    setPolicyVersion: function(version) { if (CONSENT_VERSION === version) return Promise.resolve(); CONSENT_VERSION = version; return applyConsent(readStoredConsent()); },
     getStoredConsent: readStoredConsent,
     applyConsent: applyConsent,
     deleteAnalyticsCookies: function () { deleteGoogleCookies(/^_ga(?:_|$)|^_gid$|^_gat/); },
@@ -123,10 +124,9 @@
     if (event.key !== CONSENT_KEY && event.key !== null) return;
     var current = readStoredConsent();
     void applyConsent(current || { analytics: false, marketing: false });
-    try { window.dispatchEvent(new CustomEvent('lokerbumiayu:privacy-consent-changed', { detail: current })); } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent('halokarir:privacy-consent-changed', { detail: current })); } catch (_) {}
   });
   // Default is denied until React loads and validates settings from the public API.
 })();
 
-// Backward compatibility for an already-open tab from the preceding build.
 

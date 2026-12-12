@@ -18,7 +18,7 @@ test('all letters and CV share one staged editor; admin remains separate',()=>{
  assert.match(page,/export function AdminDocuments/);
 });
 test('existing document save, dirty state, profile, signatures, examples and private attachment preview are connected',()=>{
- assert.match(page,/onSave=\{save\} onSync=\{importBiodata\}/);
+ assert.match(page,/onSave=\{save\} onSync=\{company\?undefined:importBiodata\}/);
  assert.match(page,/onTitle=\{title=>update/);
  assert.match(page,/onChange=\{attachmentIds=>update/);
  assert.match(page,/attachments=\{attachmentControl\}/);

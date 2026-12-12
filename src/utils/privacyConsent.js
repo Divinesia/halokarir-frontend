@@ -1,22 +1,25 @@
 import api from '../api/axios';
+import {migrateAnalyticsStorage} from './haloAnalyticsStorage.mjs';
+migrateAnalyticsStorage();
 
-export const PRIVACY_CONSENT_KEY = 'lokerbumiayu:privacy-consent-v2';
-export const PRIVACY_ANON_ID_KEY = 'lokerbumiayu:privacy-browser-id-v1';
-export const PRIVACY_AUDIT_QUEUE_KEY = 'lokerbumiayu:privacy-audit-queue-v1';
+export const PRIVACY_CONSENT_KEY = 'halokarir:privacy-consent-v2';
+export const PRIVACY_ANON_ID_KEY = 'halokarir:privacy-browser-id-v1';
+export const PRIVACY_AUDIT_QUEUE_KEY = 'halokarir:privacy-audit-queue-v1';
 export let PRIVACY_CONSENT_VERSION = null;
 let memoryConsent=null, ephemeralId=null, syncInFlight=null, flushInFlight=null, memoryQueue=[], consentStorageFailed=false, queueStorageFailed=false;
 export function setPrivacyPolicyVersion(version){
  if(typeof version!=='string'||!version||version.length>40)return false;
  const changed=PRIVACY_CONSENT_VERSION!==version;
  PRIVACY_CONSENT_VERSION=version;
- try{window.__lokerPrivacy?.setPolicyVersion?.(version);}catch{}
+ try{window.__halokarirPrivacy?.setPolicyVersion?.(version);}catch{}
  if(changed)notifyRuntime(readConsent()||null);
  return true;
 }
 export const PRIVACY_CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
-export const PRIVACY_EVENT_OPEN = 'lokerbumiayu:open-privacy-choices';
-export const PRIVACY_EVENT_CHANGED = 'lokerbumiayu:privacy-consent-changed';
+export const PRIVACY_EVENT_OPEN = 'halokarir:open-privacy-choices';
+export const PRIVACY_EVENT_CHANGED = 'halokarir:privacy-consent-changed';
+export const PRIVACY_EVENT_AUDIT_ERROR = 'halokarir:privacy-audit-error';
 
 const MAX_PENDING_AUDIT_EVENTS = 24;
 const nowIso = () => new Date().toISOString();
@@ -97,7 +100,7 @@ const writeConsentWithoutAudit = (consent) => {
 };
 
 const notifyRuntime = (consent) => {
-  try { window.__lokerPrivacy?.applyConsent?.(consent); } catch (_) {}
+  try { window.__halokarirPrivacy?.applyConsent?.(consent); } catch (_) {}
   try { window.dispatchEvent(new CustomEvent(PRIVACY_EVENT_CHANGED, { detail: consent })); } catch (_) {}
 };
 
@@ -165,7 +168,7 @@ export const flushConsentAuditQueue = async () => {
   if(flushInFlight)return flushInFlight;
   flushInFlight=(async()=>{for(let i=0;i<MAX_PENDING_AUDIT_EVENTS;i++){const payload=readQueue()[0];if(!payload)break;
     if(payload.policyVersion!==PRIVACY_CONSENT_VERSION){writeQueue(readQueue().filter(x=>x.eventId!==payload.eventId));continue;}
-    try{const ok=await postAudit(payload);writeQueue(readQueue().filter(x=>x.eventId!==payload.eventId));if(!ok)try{window.dispatchEvent(new CustomEvent('lokerbumiayu:privacy-audit-error'));}catch{}}
+    try{const ok=await postAudit(payload);writeQueue(readQueue().filter(x=>x.eventId!==payload.eventId));if(!ok)try{window.dispatchEvent(new CustomEvent(PRIVACY_EVENT_AUDIT_ERROR));}catch{}}
     catch{break;}
   }})().finally(()=>{flushInFlight=null;});return flushInFlight;
 };
