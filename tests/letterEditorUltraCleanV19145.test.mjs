@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
 const page=read('pages/LokerDocuments.jsx'),layout=read('components/LetterEditorLayout.jsx'),css=read('styles/LetterEditorUltraClean.css'),dialog=read('components/LokerFormDialog.jsx');
 test('all letters and CV share one staged editor; admin remains separate',()=>{
  for(const type of ['COVER_LETTER','RESIGN','LEAVE','PERMISSION','INTERNSHIP'])assert.ok(page.includes(type));
- assert.match(page, /editor\.type==='CV'\?<LetterEditorLayout key="CV" cv/);
+ assert.match(page, /editor\.type==='CV'\?<LetterEditorLayout key=\{editor\.templateKey\} cv/);
  assert.match(page,/customSteps=\{cvSteps\}/);
  assert.match(page,/settings=\{cvSettings\}/);
  assert.match(page, /<LetterEditorLayout key=\{editor\.type\}/);

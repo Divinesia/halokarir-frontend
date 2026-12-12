@@ -80,3 +80,8 @@
 @media(max-width:600px){.hk-cv-entry-form .lb-fields{grid-template-columns:minmax(0,1fr)}.hk-cv-entry-form :is(input,textarea,select){font-size:16px}}
 .hk-letter-steps[data-letter=true]{grid-template-columns:repeat(5,minmax(0,1fr))}
 @container hk-letter (max-width: 700px){.hk-letter-steps[data-letter=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-letter-steps[data-letter=true]>button:last-child{grid-column:1/-1}}
+
+.hk-letter-steps[data-formal=true]{grid-template-columns:repeat(5,minmax(0,1fr))}
+@container hk-letter (max-width:700px){.hk-letter-steps[data-formal=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-letter-steps[data-formal=true]>button:last-child{grid-column:1/-1}}
+.hk-letter-card .hk-drh-confirm{display:flex;align-items:flex-start;gap:10px;line-height:1.5;overflow-wrap:anywhere}
+.hk-letter-card .hk-drh-confirm input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0}

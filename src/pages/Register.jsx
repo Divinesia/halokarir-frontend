@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import { Eye, EyeOff, Globe2, KeyRound, Lock, Mail, Phone, UserRound } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api from '../api/axios';
+import {useSiteConfigStore} from '../store/siteConfigStore';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
 import { StoreFooter, StoreNavbar } from '../components/StoreChrome';
@@ -35,10 +36,17 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+  const {config:legalConfig,loaded:legalLoaded}=useSiteConfigStore();
+  const [legalAccepted,setLegalAccepted]=useState(false),[marketingConsent,setMarketingConsent]=useState(false),[legalProof,setLegalProof]=useState(null);
 
   const login = useAuthStore((state) => state.login);
   const { theme, lang } = useAppStore();
   const navigate = useNavigate();
+  const legalLocale=lang==='en'?'en':'id',termsVersion=legalConfig.legalMeta?.terms?.[legalLocale]?.version,privacyVersion=legalConfig.legalMeta?.privacy?.[legalLocale]?.version;
+  const legalAvailable=!!(legalConfig.legal?.terms?.[legalLocale]&&legalConfig.legal?.privacy?.[legalLocale]);
+  const legalRequired=['id','en'].some(l=>legalConfig.legal?.terms?.[l]||legalConfig.legal?.privacy?.[l]);
+  useEffect(()=>{if(step===1)setLegalAccepted(false)},[termsVersion,privacyVersion,legalLocale,step]);
+  const currentProof=()=>({legalAccepted,marketingConsent,legalLocale,termsVersion,privacyVersion});
 
   const t = useMemo(() => ({
     title: lang === 'id' ? 'Mulai dengan akun gratis' : 'Create a free account',
@@ -93,9 +101,12 @@ export default function Register() {
       return;
     }
 
+    if(!legalLoaded||(legalRequired&&(!legalAvailable||!legalAccepted)))return;
+    const proof=currentProof();
     setLoading(true);
     try {
-      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType });
+      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...proof });
+      setLegalProof(proof);
       setStep(2);
       setCountdown(60);
       setOtpCode('');
@@ -113,7 +124,7 @@ export default function Register() {
     if (countdown > 0 || loading) return;
     setLoading(true);
     try {
-      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType });
+      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...legalProof });
       setCountdown(60);
       Swal.fire({
         toast: true,
@@ -137,7 +148,7 @@ export default function Register() {
     if(loading)return;
     setLoading(true);
     try {
-      const res = await api.post('/auth/verify-register-otp', { email, otpCode });
+      const res = await api.post('/auth/verify-register-otp', { email, otpCode,...legalProof });
       login(res.data.user, res.data.token);
       trackMarketingEvent('sign_up', { method: 'email_otp' }, { dedupeId: res.data.user?.id || null, adsType: 'signup' });
       await Swal.fire({
@@ -288,17 +299,13 @@ export default function Register() {
               )}
             </label>
 
-            <button disabled={loading} className="lb-auth-primary">
-              {loading ? t.wait : t.send}
-            </button>
-
-            <p className={`text-[11px] leading-relaxed text-center ${muted}`}>
-              {t.legalPrefix}{' '}
-              <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-black lb-auth-link hover:underline">{t.terms}</Link>{' '}
-              {t.legalJoin}{' '}
-              <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-black lb-auth-link hover:underline">{t.privacy}</Link>{' '}
-              &amp; <Link to="/cookies" target="_blank" rel="noopener noreferrer" className="font-black lb-auth-link hover:underline">{t.cookies}</Link>.
-            </p>
+            <div className="grid gap-3 text-sm">
+              <label className="flex items-start gap-2"><input className="mt-1 shrink-0" type="checkbox" checked={legalAccepted} onChange={e=>setLegalAccepted(e.target.checked)} required={legalAvailable} disabled={!legalLoaded}/><span>{lang==='en'?'I agree to the ':'Saya menyetujui '}<Link to={lang==='en'?'/en/terms':'/terms'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.terms}</Link>{lang==='en'?' and acknowledge the ':' dan telah membaca '}<Link to={lang==='en'?'/en/privacy':'/privacy'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.privacy}</Link>.</span></label>
+              <label className="flex items-start gap-2"><input className="mt-1 shrink-0" type="checkbox" checked={marketingConsent} onChange={e=>setMarketingConsent(e.target.checked)} disabled={!legalAvailable}/><span>{lang==='en'?'Send me optional reminder and offer emails from the HaloKarir network.':'Saya ingin menerima email pengingat dan penawaran layanan dari jaringan HaloKarir (opsional).'} <span className={muted}>{lang==='en'?'You can unsubscribe at any time.':'Dapat dinonaktifkan kapan saja.'}</span></span></label>
+              <p className={`text-xs ${muted}`}><Link to={lang==='en'?'/en/cookies':'/cookies'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.cookies}</Link> — {lang==='en'?'Cookie preferences are managed separately.':'Preferensi cookie diatur secara terpisah.'}</p>
+              {!legalAvailable&&legalLoaded&&<p className={muted}>{lang==='en'?'The policy is not available in this language. Contact support for information.':'Kebijakan belum tersedia dalam bahasa ini. Hubungi tim dukungan untuk informasi.'}</p>}
+            </div>
+            <button disabled={loading||!legalLoaded||(legalRequired&&(!legalAvailable||!legalAccepted))} className="lb-auth-primary">{loading ? t.wait : t.send}</button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="lb-auth-form">

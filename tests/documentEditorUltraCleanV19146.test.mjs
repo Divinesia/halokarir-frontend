@@ -45,9 +45,9 @@ test('save guard precedes API; draft is an explicit action; preview markers are 
  assert.match(css,/\.hk-placeholder-mark\{color:#b91c1c/);
 });
 test('CV four stages retain all profile fields, career groups, photo, visibility, typography and attachments',()=>{
- assert.match(page, /<LetterEditorLayout key="CV" cv/);assert.match(page,/customSteps=\{cvSteps\}/);
+ assert.match(page, /<LetterEditorLayout key=\{editor\.templateKey\} cv/);assert.match(page,/customSteps=\{cvSteps\}/);
  for(const key of ['fullName','headline','email','phone','city','address','summary','summaryEn','education','experience','skills','languages','certifications','organizations','achievements','portfolio'])assert.ok(page.includes(`'${key}'`));
- assert.match(page,/cvPersonal\(\['fullName','headline','email','phone','city','address'\]\)/);
+ assert.match(page,/cvPersonal\(\['fullName','headline','email','phone','city','address',\.\.\.\(editor\.templateKey==='CV_DRH'/);
  assert.match(page,/cvPersonal\(\['summary','summaryEn'\]\)/);
  assert.match(page,/d.cvProfile==='FRESH'\?\['education','experience'\]:\['experience','education'\]/);
  assert.match(page,/\['skills','languages','certifications'\]\.map\(cvEntries\)/);

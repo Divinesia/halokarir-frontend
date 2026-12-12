@@ -103,7 +103,7 @@ export const useSiteConfigStore = create((set, get) => ({
       })
       .catch((error) => {
         if (generation !== requestGeneration) return get().config;
-        const config = mergeSiteConfig({ ...get().config, googleAnalyticsEnabled: false, googleAnalyticsId: '', googleAdsEnabled: false, googleAdsId: '' });
+        const config = mergeSiteConfig({ ...get().config, googleAnalyticsEnabled: false, googleAnalyticsId: '', googleAdsEnabled: false, googleAdsId: '', metaPixelEnabled:false, tiktokPixelEnabled:false });
         set({
           config,
           loaded: background && get().loaded,

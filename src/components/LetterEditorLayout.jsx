@@ -61,7 +61,7 @@ export default function LetterEditorLayout({en,title,onTitle,busy,dirty,ready,on
      {cv&&<button type="button" className="hk-letter-tool" disabled={busy} onClick={()=>setDrawer('attachments')} aria-haspopup="dialog"><Paperclip size={17}/><span>{copy('Lampiran','Attachments')}</span><span className="hk-letter-count">{attachmentCount}/12</span></button>}
      {onSync&&<button type="button" className="hk-letter-sync lb-doc-helper" disabled={busy} onClick={onSync}><RefreshCw size={16}/>{copy('Sinkron Biodata','Sync profile')}</button>}
     </div>
-    <nav className="hk-letter-steps" data-letter={!cv} aria-label={copy('Tahapan pengisian dokumen','Document editing steps')}>
+    <nav className="hk-letter-steps" data-letter={!cv} data-formal={cv&&steps.length===5} aria-label={copy('Tahapan pengisian dokumen','Document editing steps')}>
      {steps.map((item,i)=><button key={i} type="button" disabled={busy} aria-current={step===i?'step':undefined} onClick={()=>go(i)}><span className="hk-letter-step-index" aria-hidden="true">{i+1}</span><span>{item.name}</span>{issues.some(issue=>issue.step===i)&&<span className="hk-placeholder-step-count" aria-label={copy('Isian belum lengkap','Incomplete fields')}>{issues.filter(issue=>issue.step===i).length}</span>}</button>)}
     </nav>
     <section className="hk-letter-card lb-form" aria-labelledby={id+'-step'}>

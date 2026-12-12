@@ -41,6 +41,7 @@ import AdminDailyReportPanel from '../components/AdminDailyReportPanel';
 
 
 import AdminOperationalSettings from '../components/AdminOperationalSettings';
+import AdminLegalPolicy from '../components/AdminLegalPolicy';
 import AdminPartnersPanel from '../components/AdminPartnersPanel';
 import BlogCoverCropModal from '../components/BlogCoverCropModal';
 
@@ -1370,6 +1371,12 @@ export default function Admin({children=null,sectionTitle=""}) {
     }catch(e){setFaqError((lang==='en'?e.response?.data?.messageEn:e.response?.data?.message)||e.message||t.setFailSave);}
     finally{setSavingFaqId(null);}
   };
+  const seedFaqDefaults=async()=>{
+    if(savingFaqId!==null||adminAccess?.isSuperAdmin!==true)return;
+    const result=await Swal.fire({title:lang==='id'?'Tambahkan FAQ bawaan?':'Add default FAQs?',text:lang==='id'?'Pertanyaan baru akan ditambahkan dalam bahasa Indonesia dan Inggris. FAQ yang sudah ada tidak diubah.':'New questions will be added in Indonesian and English. Existing FAQs will not be changed.',icon:'question',showCancelButton:true});
+    if(!result.isConfirmed)return;setSavingFaqId('defaults');
+    try{const {data}=await api.post('/admin/faqs/seed-defaults',{confirm:true});setFaqTablePage(1);await fetchData();Swal.fire({icon:'success',title:lang==='id'?`${data.added} FAQ ditambahkan`:`${data.added} FAQs added`,text:lang==='id'?'FAQ yang sudah ada dipertahankan.':'Existing FAQs have been preserved.'});}catch(e){Swal.fire(t.errorMsg,lang==='id'?'FAQ belum dapat ditambahkan. Muat ulang daftar sebelum mencoba lagi.':'Could not add FAQs. Refresh the list before trying again.','error');}finally{setSavingFaqId(null);}
+  };
   const deleteFaqItem=async faq=>{
     if(!canAdmin('faqs.delete'))return;
     const result=await Swal.fire({title:lang==='id'?'Hapus FAQ?':'Delete FAQ?',icon:'warning',showCancelButton:true,confirmButtonColor:'#ef4444'});
@@ -2002,38 +2009,38 @@ export default function Admin({children=null,sectionTitle=""}) {
           <button type="button" data-hk-drawer-close data-autofocus="true" aria-label={lang === 'id' ? 'Tutup navigasi' : 'Close navigation'} className="pm-touch-target lb-admin-mobile-toggle md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}><X size={24}/></button>
         </div>
         <nav className="hk-cat-sidebar-body flex-1 overflow-y-auto custom-scrollbar" aria-label={lang==='id'?'Menu administrator':'Administrator menu'}>{[
-{title:lang==='id'?'Jaringan & rekrutmen':'Network & recruitment',items:[
+{title:lang==='id'?'Operasional':'Operations',items:[
+{path:'/admin/operasional',label:lang==='id'?'Ringkasan Operasional':'Operations overview',icon:Briefcase},
+{path:'/admin/lowongan',permission:'jobs.view',label:lang==='id'?'Kelola Lowongan':'Manage Jobs',icon:Briefcase},
+{path:'/admin/perusahaan',permission:'companies.view',label:lang==='id'?'Verifikasi Perusahaan':'Company Verification',icon:Building2},
+{path:'/admin/transaksi',permission:'transactions.view',label:lang==='id'?'Transaksi':'Transactions',icon:CreditCard},
+{path:'/admin/invoice-manual',superOnly:true,label:lang==='id'?'Invoice Manual':'Manual Invoices',icon:FileText},
+{id:'users',label:t.menuUsers,icon:Users}
+]},
+{title:lang==='id'?'Konten & layanan':'Content & services',items:[
+{id:'blog',label:t.menuBlog,icon:FileText},
+{id:'blogCategories',label:t.menuBlogCategories,icon:Layers},
+{path:'/admin/paket',permission:'settings.view',label:lang==='id'?'Paket':'Packages',icon:Layers},
+{path:'/admin/promo',permission:'settings.view',label:lang==='id'?'Promo':'Promotions',icon:Megaphone},
+{path:'/admin/dokumen',permission:'settings.view',label:lang==='id'?'Template Dokumen':'Document Templates',icon:FileText},
+{id:'faqs',label:t.menuFaq,icon:HelpCircle},
+{path:'/admin/iklan',permission:'settings.view',label:lang==='id'?'Manajemen Iklan':'Advertising',icon:Megaphone},
+{id:'partners',label:lang==='id'?'Kelola Mitra':'Manage Partners',icon:Users}
+]},
+{title:lang==='id'?'Marketing & analitik':'Marketing & analytics',items:[
 {path:'/admin/marketing-crm',superOnly:true,label:'Marketing & CRM',icon:Globe},
 {path:'/admin/analitik-seo',superOnly:true,label:lang==='id'?'Analitik SEO':'SEO Analytics',icon:Globe},
 {path:'/admin/analitik-jaringan',superOnly:true,label:lang==='id'?'Analitik Jaringan':'Network Intelligence',icon:Globe},
-{path:'/admin/operasional',label:lang==='id'?'Ringkasan Operasional':'Operations overview',icon:Briefcase},
-{path:'/admin/keamanan',superOnly:true,label:lang==='id'?'Pusat Kepercayaan & Keamanan':'Trust & Safety Center',icon:Shield},
-{path:'/admin/network',superOnly:true,label:lang==='id'?'Manajemen Website':'Network Management',icon:Globe},
-{path:'/admin/lowongan',permission:'jobs.view',label:lang==='id'?'Kelola Lowongan':'Manage Jobs',icon:Briefcase},
-{path:'/admin/perusahaan',permission:'companies.view',label:lang==='id'?'Verifikasi Perusahaan':'Company Verification',icon:Building2},
-{path:'/admin/master-lowongan',permission:'regions.view',label:lang==='id'?'Master Wilayah & Kategori':'Regions & Categories',icon:MapPin}
-]},
-{title:lang==='id'?'Konten & publikasi':'Content & publishing',items:[
-{id:'blog',label:t.menuBlog,icon:FileText},
-{id:'blogCategories',label:t.menuBlogCategories,icon:Layers},
-{path:'/admin/dokumen',permission:'settings.view',label:lang==='id'?'Template Dokumen':'Document Templates',icon:FileText},
-{id:'faqs',label:t.menuFaq,icon:HelpCircle},
-{id:'partners',label:lang==='id'?'Kelola Mitra':'Manage Partners',icon:Users},
-{path:'/admin/iklan',permission:'settings.view',label:lang==='id'?'Manajemen Iklan':'Advertising',icon:Megaphone}
-]},
-{title:lang==='id'?'Bisnis':'Business',items:[
-{path:'/admin/pertumbuhan-bisnis',superOnly:true,label:lang==='id'?'Pertumbuhan Bisnis':'Business Growth',icon:Briefcase},
-{path:'/admin/paket',permission:'settings.view',label:lang==='id'?'Paket':'Packages',icon:Layers},
-{path:'/admin/promo',permission:'settings.view',label:lang==='id'?'Promo':'Promotions',icon:Megaphone},
-{path:'/admin/invoice-manual',superOnly:true,label:lang==='id'?'Invoice Manual':'Manual Invoices',icon:FileText},
-{path:'/admin/transaksi',permission:'transactions.view',label:lang==='id'?'Transaksi':'Transactions',icon:CreditCard}
+{path:'/admin/pertumbuhan-bisnis',superOnly:true,label:lang==='id'?'Pertumbuhan Bisnis':'Business Growth',icon:Briefcase}
 ]},
 {title:lang==='id'?'Sistem & akses':'System & access',items:[
-{id:'users',label:t.menuUsers,icon:Users},
-{id:'emailLogs',label:t.menuEmailLogs,icon:Mail},
-{id:'demo',label:t.menuDemo,icon:Eye},
+{path:'/admin/keamanan',superOnly:true,label:lang==='id'?'Pusat Kepercayaan & Keamanan':'Trust & Safety Center',icon:Shield},
+{path:'/admin/network',superOnly:true,label:lang==='id'?'Manajemen Website':'Network Management',icon:Globe},
+{path:'/admin/master-lowongan',permission:'regions.view',label:lang==='id'?'Master Wilayah & Kategori':'Regions & Categories',icon:MapPin},
 {id:'settings',label:t.menuSettings,icon:Settings},
 {id:'roles',label:t.menuRoles,icon:Shield},
+{id:'emailLogs',label:t.menuEmailLogs,icon:Mail},
+{id:'demo',label:t.menuDemo,icon:Eye},
 {path:'/admin/panduan',label:lang==='id'?'Panduan Administrator':'Administrator Guide',icon:HelpCircle}
 ]},
 ] .map(group=>{const visible=group.items.filter(tab=>tab.superOnly?adminAccess?.isSuperAdmin===true:tab.path?canAdmin(tab.permission):canOpenAdminTab(tab.id));return visible.length?<CatalystNavSection key={group.title} title={group.title}>{visible.map(tab=>{const Icon=tab.icon;const label=tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label;if(tab.path){const active=location.pathname===tab.path||location.pathname.startsWith(tab.path+'/');return <Link key={tab.path} title={label} aria-label={label} to={tab.path} aria-current={active?'page':undefined} onClick={()=>setIsMobileMenuOpen(false)} className={'lb-admin-nav '+(active?'lb-admin-nav-active':'')}><Icon size={18} className="shrink-0"/><span>{label}</span>{tab.path==='/admin/transaksi'&&pendingProofs>0&&<span className="hk-proof-badge" aria-label={lang==='id'?`${pendingProofs} bukti menunggu pemeriksaan`:`${pendingProofs} proofs awaiting review`}>{pendingProofs>99?'99+':pendingProofs}</span>}</Link>;}const active=!children&&activeTab===tab.id;return <button key={tab.id} type="button" title={label} aria-label={label} aria-current={active?'page':undefined} onClick={()=>{if(children)navigate('/admin',{state:{adminTab:tab.id}});if(tab.id==='settings')setSettingsSection(null);setActiveTab(tab.id);setIsMobileMenuOpen(false);setCurrentPage(1);setSearchQuery('');}} className={`lb-admin-menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${active?'lb-admin-nav-active':`hover:bg-gray-500/10 ${textMuted}`}`}><Icon size={18}/><span>{label}</span></button>;})}</CatalystNavSection>:null;})}</nav>
@@ -2623,7 +2630,7 @@ export default function Admin({children=null,sectionTitle=""}) {
             {/* TAB: FAQ */}
             {activeTab==='faqs'&&<div className="w-full min-w-0 max-w-none space-y-6 lb-faq-table">
               {isLoading?<LoadingSkeleton kind="rows" count={4} label={t.loading}/>:<>
-                <div className="flex items-center justify-between flex-wrap gap-3 border-b border-inherit pb-3"><h3 className="font-bold text-lg flex items-center gap-2"><HelpCircle size={20}/> {t.setFaqTitle}</h3>{canAdmin('faqs.create')&&<button type="button" onClick={addFaqLocal} className="lb-button"><Plus size={16}/> {lang==='id'?'Tambah FAQ':'Add FAQ'}</button>}</div>
+                <div className="flex items-center justify-between flex-wrap gap-3 border-b border-inherit pb-3"><h3 className="font-bold text-lg flex items-center gap-2"><HelpCircle size={20}/> {t.setFaqTitle}</h3><div className="flex flex-wrap gap-2">{adminAccess?.isSuperAdmin&&<button type="button" className="lb-button lb-outline" disabled={savingFaqId!==null} onClick={seedFaqDefaults}>{lang==='id'?'Isi FAQ bawaan':'Add default FAQs'}</button>}{canAdmin('faqs.create')&&<button type="button" onClick={addFaqLocal} disabled={savingFaqId!==null} className="lb-button"><Plus size={16}/> {lang==='id'?'Tambah FAQ':'Add FAQ'}</button>}</div></div>
                 <div className="lb-table-toolbar"><TableSearch en={lang==='en'} value={faqTableQuery} onChange={v=>{setFaqTableQuery(v);setFaqTablePage(1)}}/><TableFilter label="Status" en={lang==='en'} value={faqTableStatus} onChange={v=>{setFaqTableStatus(v);setFaqTablePage(1)}} options={[["active",lang==='id'?'Aktif':'Active'],['inactive',lang==='id'?'Nonaktif':'Inactive']]}/></div>
                 <div className="lb-panel lb-table-wrap" tabIndex={0} role="region" aria-label={lang==='en'?'Data table':'Tabel data'}><table><thead><tr><th>No.</th><th>FAQ</th><th>Status</th><th>{lang==='id'?'Urutan':'Order'}</th><th>{lang==='id'?'Aksi':'Action'}</th></tr></thead><tbody>{faqRows.slice((faqTablePage-1)*20,faqTablePage*20).map((faq,i)=><tr key={faq.id}><td>{(faqTablePage-1)*20+i+1}</td><td>{(lang==='en'?faq.questionEn:faq.questionId)||faq.questionId||faq.questionEn}</td><td><span className={'lb-state '+(faq.isActive!==false?'lb-state-success':'')}>{faq.isActive!==false?(lang==='id'?'Aktif':'Active'):(lang==='id'?'Nonaktif':'Inactive')}</span></td><td>{faq.sortOrder||0}</td><td><div className="lb-row lb-actions"><button type="button" className="lb-button lb-outline" onClick={()=>editFaqLocal(faq)}>{canAdmin('faqs.update')?<Edit size={15}/>:<Eye size={15}/>} {canAdmin('faqs.update')?'Edit':(lang==='id'?'Lihat':'View')}</button>{canAdmin('faqs.delete')&&<button type="button" className="lb-button lb-outline lb-danger-action" aria-label={lang==='id'?'Hapus FAQ':'Delete FAQ'} onClick={()=>deleteFaqItem(faq)}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table>{!faqRows.length&&<p className="lb-muted">{lang==='id'?'Belum ada data.':'No records.'}</p>}</div>
                 <TablePager en={lang==='en'} page={faqTablePage} total={faqRows.length} onChange={setFaqTablePage}/>
@@ -2655,7 +2662,8 @@ export default function Admin({children=null,sectionTitle=""}) {
                          </div>
                        </div>
                    {/* Halaman pengaturan dipisahkan menjadi grup serumpun. */}
-                   {(['operations', 'homepage', 'notifications', 'blog', 'legal'].includes(settingsSection)||(networkEnabled&&settingsSection==='identity')) && (
+                   {settingsSection==='legal'&&networkEnabled&&<AdminLegalPolicy lang={lang} superAdmin={adminAccess?.isSuperAdmin===true}/>}
+                   {(['operations', 'homepage', 'notifications', 'blog', ...(!networkEnabled?['legal']:[])].includes(settingsSection)||(networkEnabled&&settingsSection==='identity')) && (
                      <AdminOperationalSettings key={settingsSection} networkEnabled={networkEnabled} section={settingsSection} lang={lang} theme={theme} canEdit={canAdmin('settings.update')} onOpenPartners={() => {setSettingsSection(null);setActiveTab('partners')}} />
                    )}
                    {settingsSection === 'reports' && (
@@ -2797,7 +2805,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                          <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-500"><Globe size={19}/></div>
                          <div className="min-w-0">
                            <h3 className="font-black text-base sm:text-lg">Google Analytics & Ads</h3>
-                           <p className={`text-xs leading-relaxed mt-1 ${textMuted}`}>{lang === 'id' ? 'Kelola ID pengukuran tanpa build ulang. Izin cookie pengunjung tetap berlaku.' : 'Manage measurement IDs without rebuilding. Visitor cookie consent still applies.'}</p>
+                           <p className={`text-xs leading-relaxed mt-1 ${textMuted}`}>{lang === 'id' ? 'Kelola ID pengukuran. Pilihan cookie pengunjung tetap berlaku.' : 'Manage measurement IDs. Visitor cookie preferences still apply.'}</p>
                          </div>
                        </div>
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

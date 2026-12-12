@@ -2,8 +2,12 @@
 const SW='/halo-sw.js';
 let installEvent=null,registration=null,started=false,waiting=false,installed=false,error=false;
 const listeners=new Set();
+let lastCheck=0,checking=null;
+const UPDATE_INTERVAL=60*60*1000;
+function refreshWaiting(){waiting=!!registration?.waiting&&!!navigator.serviceWorker.controller;broadcast();}
+function checkOnReturn(){if(registration&&navigator.onLine&&document.visibilityState==='visible'&&Date.now()-lastCheck>=UPDATE_INTERVAL)void checkUpdate().catch(()=>{});}
 const broadcast=()=>listeners.forEach(fn=>fn());
-export const pwaSnapshot=()=>({installable:!!installEvent,waiting,installed,error,ready:!!registration,online:typeof navigator!=='undefined'?navigator.onLine:true});
+export const pwaSnapshot=()=>({installable:!!installEvent,waiting,updating:!!registration?.installing,installed,error,ready:!!registration,online:typeof navigator!=='undefined'?navigator.onLine:true});
 export const subscribePwa=fn=>{listeners.add(fn);return()=>listeners.delete(fn);};
 export function standalone(){return !!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);}
 export function available(){return typeof window!=='undefined'&&window.isSecureContext&&'serviceWorker' in navigator;}
@@ -12,7 +16,8 @@ export function startPwa(){
  installed=standalone();
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;broadcast();});
  window.addEventListener('appinstalled',()=>{installEvent=null;installed=true;broadcast();});
- window.addEventListener('online',broadcast);window.addEventListener('offline',broadcast);
+ window.addEventListener('online',()=>{broadcast();checkOnReturn();});window.addEventListener('offline',broadcast);
+ document.addEventListener('visibilitychange',checkOnReturn);window.addEventListener('focus',checkOnReturn);window.setInterval(checkOnReturn,UPDATE_INTERVAL);
  window.addEventListener('pagehide',resetDeviceNotices);
  const mode=window.matchMedia('(display-mode: standalone)');mode.addEventListener?.('change',()=>{installed=standalone();broadcast();});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{waiting=!!registration?.waiting;broadcast();});
@@ -24,11 +29,11 @@ export function startPwa(){
    if(new URL(r.active?.scriptURL||r.installing?.scriptURL||r.waiting?.scriptURL||SW,location.origin).pathname!==SW)throw Error('Unexpected worker');
    registration=r;error=false;waiting=!!r.waiting&&!!navigator.serviceWorker.controller;
    const watch=w=>w?.addEventListener('statechange',()=>{waiting=!!navigator.serviceWorker.controller&&!!r.waiting;broadcast();});watch(r.installing);
-   r.addEventListener('updatefound',()=>watch(r.installing));broadcast();
+   r.addEventListener('updatefound',()=>watch(r.installing));broadcast();checkOnReturn();
  }).catch(()=>{error=true;broadcast();});
 }
 export async function installPwa(){const e=installEvent;if(!e)return 'manual';installEvent=null;broadcast();try{await e.prompt();return (await e.userChoice)?.outcome||'unknown';}catch{return 'error';}}
-export async function checkUpdate(){if(!registration)throw Error('Worker unavailable');await registration.update();waiting=!!registration.waiting&&!!navigator.serviceWorker.controller;broadcast();return waiting;}
+export async function checkUpdate(){if(!registration)throw Error('Worker unavailable');if(checking)return checking;lastCheck=Date.now();checking=(async()=>{await registration.update();const worker=registration.installing;if(worker&&!['installed','activated','redundant'].includes(worker.state))await new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);worker.removeEventListener('statechange',change);resolve();};const change=()=>{if(['installed','activated','redundant'].includes(worker.state))done();};worker.addEventListener('statechange',change);timer=setTimeout(done,8000);change();});refreshWaiting();return waiting;})().finally(()=>{checking=null;});return checking;}
 export function activateUpdate(){const w=registration?.waiting;if(!w)return false;w.postMessage({type:'HK_ACTIVATE_UPDATE'});return true;}
 export function activeRegistration(){return registration?.active?registration:null;}
 export const notificationSupported=()=>available()&&typeof Notification!=='undefined'&&typeof ServiceWorkerRegistration!=='undefined'&&'showNotification' in ServiceWorkerRegistration.prototype;
@@ -51,9 +56,9 @@ export async function enableDeviceNotices(uid,stillCurrent){
 export function disableDeviceNotices(){resetDeviceNotices();}
 // Resolve the current portal's icon revision, without trusting arbitrary manifest URLs.
 async function currentNotificationBrand(){
- const fallback={name:'HaloKarir Network',icon:'/android-chrome-192x192.png?v=v24.1'};
+ const fallback={name:'HaloKarir Network',icon:'/android-chrome-192x192.png?v=v36.4'};
  try{
-  const r=await fetch('/halo-app.webmanifest?v=v24.1',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(1500)});
+  const r=await fetch('/halo-app.webmanifest?v=v36.4',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(1500)});
   if(!r.ok)return fallback;
   const m=await r.json(),icon=m.icons?.find(i=>i.sizes==='192x192'&&i.type==='image/png'&&i.purpose==='any')?.src;
   if(typeof icon!=='string'||!/^\/android-chrome-192x192\.png\?v=[a-f0-9]{20}$/.test(icon))return fallback;

@@ -25,7 +25,7 @@ export default function HaloBrandRuntime(){
    if(document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')||!import.meta.env.DEV){
      const meta=document.querySelector('meta[name="theme-color"]'),old=meta?.getAttribute('content');meta?.setAttribute('content',primary);
      // Server-rendered links are authoritative. A raw production entry still uses server-only URLs.
-     if(!document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')){changeLink('icon','/favicon-48x48.png?v=v24.1');changeLink('apple-touch-icon','/apple-touch-icon.png?v=v24.1');changeLink('manifest','/halo-app.webmanifest?v=v24.1');}
+     if(!document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')){changeLink('icon','/favicon-48x48.png?v=v36.4');changeLink('apple-touch-icon','/apple-touch-icon.png?v=v36.4');changeLink('manifest','/halo-app.webmanifest?v=v36.4');}
      return()=>{if(themed){delete root.dataset.haloBrand;root.style.removeProperty('--halo-primary');root.style.removeProperty('--halo-accent');}if(old!=null)meta?.setAttribute('content',old);};
    }
    const neutral=new URL(NEUTRAL_ICON,window.location.origin).href;
