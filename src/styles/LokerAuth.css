@@ -78,3 +78,6 @@
 .hk-portal-auth-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:0 16px 24px;color:var(--auth-muted);font-size:12px;text-align:center}.hk-portal-auth-footer a:hover{text-decoration:underline;color:var(--auth-link)}
 .hk-portal-auth .lb-auth-story{background:linear-gradient(150deg,#101e42,#08076d)}
 @media(max-width:599px){.hk-portal-auth .lb-auth-shell{padding:20px 12px}.hk-portal-auth-content{gap:14px}.hk-portal-auth .lb-auth-card{padding:20px}.hk-portal-auth-footer{padding-bottom:20px}}
+
+/* Use a neutral story panel in all modes; preserve theme of the actual form. */
+@media(min-width:1024px){.lb-auth-shell .lb-auth-story,.hk-portal-auth .lb-auth-story{background:#f5f7fb;color:#17233b;border:1px solid #dce3ed;border-top:4px solid #d00064}.lb-auth-story .lb-auth-story-copy h2,.lb-auth-story .lb-auth-benefit strong{color:#17233b}.lb-auth-story .lb-auth-story-copy p,.lb-auth-story .lb-auth-benefit p{color:#475569}.lb-auth-story .lb-auth-kicker,.lb-auth-story .lb-auth-story-note{color:#a20b55}.lb-auth-story .lb-auth-benefit{border-color:#dce3ed}.lb-auth-story .lb-auth-benefit>span{background:#fff;color:#a20b55}}

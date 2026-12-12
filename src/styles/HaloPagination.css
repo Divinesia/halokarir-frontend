@@ -1,0 +1,16 @@
+/* Shared mobile-first pagination. Scoped to avoid altering existing buttons. */
+.hk-pagination{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;width:100%;margin-block:20px 4px;color:var(--lb-ink,var(--ink,#17233b));font-size:14px}
+.hk-page-summary{color:var(--lb-muted,#64748b);text-align:center;overflow-wrap:anywhere;font-size:13px}
+.hk-page-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:100%;max-width:720px}
+.hk-page-control{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid var(--lb-line,#cbd5e1);border-radius:8px;background:var(--lb-surface,transparent);color:inherit;text-decoration:none;font:inherit;font-weight:600;line-height:1.2;box-sizing:border-box;white-space:nowrap;cursor:pointer}
+.hk-page-control:hover:not(:disabled):not([aria-current]){background:var(--lb-soft,#64748b18);text-decoration:none}.hk-page-control[aria-current]{background:#24334e;color:#fff;border-color:#24334e;cursor:default}.hk-page-control:disabled{opacity:.45;cursor:not-allowed}.hk-page-control:focus-visible{outline:2px solid var(--lb-focus,#147d80);outline-offset:2px}.hk-page-direction{width:100%;min-width:0}.hk-page-direction span{display:none}.hk-page-numbers{display:none}.hk-page-mobile-current{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}.hk-page-gap{align-self:center;color:var(--lb-muted,#64748b)}
+@media(min-width:480px){.hk-page-direction span{display:inline}.hk-page-nav{grid-template-columns:auto minmax(0,1fr) auto;width:auto;max-width:100%}}
+@media(min-width:720px){.hk-page-numbers{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.hk-page-mobile-current{display:none}.hk-page-nav{display:flex;flex-wrap:wrap;justify-content:center}.hk-page-direction{width:auto}}
+.dark .hk-pagination,[data-theme=dark] .hk-pagination{color:var(--lb-ink,#e2e8f0)}.dark .hk-page-control[aria-current],[data-theme=dark] .hk-page-control[aria-current]{background:#e2e8f0;color:#17233b;border-color:#e2e8f0}
+
+/* On phones, keep the numbered links accessible on their own row. */
+@media(max-width:719px){.hk-page-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:100%;max-width:480px}.hk-page-prev{grid-column:1;grid-row:1}.hk-page-next{grid-column:3;grid-row:1}.hk-page-mobile-current{grid-column:2;grid-row:1}.hk-page-numbers{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;grid-column:1/-1;grid-row:2}.hk-page-numbers .hk-page-control{min-width:44px;min-height:44px;padding:7px}.hk-page-direction{width:100%}}
+
+/* Compact arrow controls on every viewport; numbered links remain accessible. */
+.hk-pagination .hk-page-direction{width:44px;min-width:44px;height:44px;padding:0;justify-self:center}
+@media(max-width:719px){.hk-pagination .hk-page-nav{grid-template-columns:44px minmax(0,1fr) 44px;width:auto;max-width:100%}.hk-pagination .hk-page-mobile-current{min-width:64px}.hk-pagination .hk-page-numbers{max-width:100%;min-width:0}}

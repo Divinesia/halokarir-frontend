@@ -178,6 +178,7 @@ export default function CookieConsent() {
     <>
       {open && (
         <div
+          data-hk-cookie-open="true"
           className={detailsOpen
             ? 'fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/55 p-3 sm:p-5 pointer-events-none'
             : 'fixed inset-x-0 bottom-0 z-[100000] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-4 pointer-events-none'}

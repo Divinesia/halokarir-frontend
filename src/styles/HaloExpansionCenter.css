@@ -1,0 +1,9 @@
+.hk-expansion{min-width:0;overflow-wrap:anywhere;margin-block:1rem}
+.hk-expansion-heading,.hk-expansion-actions{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;min-width:0}
+.hk-expansion-heading>div:first-child{flex:1 1 220px;min-width:0}.hk-expansion-actions{justify-content:flex-start}
+.hk-expansion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:.75rem;margin-block:.8rem}
+.hk-expansion-grid article{display:flex;flex-direction:column;gap:.35rem;padding:.75rem;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);border-radius:.6rem;min-width:0}
+.hk-expansion-grid article span,.hk-expansion-grid article small{font-size:.85rem}.hk-expansion-grid article strong{font-size:1rem;font-weight:600}
+.hk-expansion-select{display:grid;gap:.4rem;max-width:32rem;margin-block:1rem;min-width:0}.hk-expansion-select select,.hk-expansion-config textarea{width:100%;min-width:0;max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 30%,transparent);border-radius:.5rem;padding:.6rem}.hk-expansion-select select option{background:Canvas;color:CanvasText}
+.hk-expansion-config{margin-block:1rem}.hk-expansion-config textarea{flex:1 1 210px;resize:vertical;overflow-wrap:anywhere}.hk-expansion ol{padding-inline-start:1.4rem;line-height:1.65}.hk-expansion .lb-button{white-space:normal;min-height:44px;max-width:100%}
+@media(max-width:600px){.hk-expansion-select select,.hk-expansion-config textarea{font-size:16px}.hk-expansion-heading>div:first-child{flex-basis:100%}}

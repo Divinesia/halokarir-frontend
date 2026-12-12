@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../src/pages/LokerPublication.jsx',import.meta.url),'utf8');
+test('catalog actions use shared icon, explicit confirmation, permission and existing refresh flow',()=>{assert.match(s,/HaloIconButton icon="delete"/);assert.match(s,/Hapus paket/);assert.match(s,/Hapus promo/);assert.match(s,/Hanya data tanpa riwayat transaksi yang dapat dihapus/);assert.match(s,/disabled=\{busy\|\|!canEditProducts\|\|reportUser\?\.isDemo/);assert.match(s,/await api\.delete\(`\/admin\/loker\/publication\/\$\{tab\}\/\$\{p\.id\}`,\{data:\{confirmed:true\}\}\)/);assert.match(s,/await fn\(\);await load\(\)/);});

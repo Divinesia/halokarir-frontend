@@ -1,0 +1,5 @@
+import test from 'node:test';import a from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('growth route and menu are central and super admin only',()=>{a.match(read('src/App.jsx'),/path="\/admin\/pertumbuhan-bisnis" element=\{<AdminRoute>/);a.match(read('src/pages/Admin.jsx'),/path:'\/admin\/pertumbuhan-bisnis',superOnly:true/);a.match(read('src/pages/AdminBusinessGrowth.jsx'),/isSuperAdmin===true/);});
+test('company request sends service and detail only; verification and quote-not-payment explicit',()=>{const s=read('src/components/HaloBusinessInquiry.jsx');a.match(s,/api.post\('\/loker\/company\/business-inquiries',\{service,detail\}\)/);a.match(s,/Tidak ada pembayaran pada formulir ini/);a.match(read('src/pages/LokerCompany.jsx'),/verified=\{c\?\.status==='VERIFIED'\}/);a.match(read('src/pages/LokerDiscovery.jsx'),/Ajukan penawaran/);});
+test('pipeline and recorded revenue remain separate',()=>{const s=read('src/pages/AdminBusinessGrowth.jsx');a.match(s,/Kesepakatan bukan transaksi yang sudah dibayar/);a.match(s,/<HaloRevenueV19/);a.match(s,/quoteAmount:Number\(amount\)/);});

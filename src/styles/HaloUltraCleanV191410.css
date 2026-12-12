@@ -172,3 +172,7 @@
 .lb-form-dialog .halo-brand-asset{flex-wrap:wrap;}
 .lb-form-dialog .lb-table-wrap{min-width:0;max-width:100%;overflow-x:auto;}
 @container hk-clean-dialog (max-width:480px){.lb-form-dialog .halo-brand-fields{grid-template-columns:minmax(0,1fr);}}
+
+/* Shared administrative table rhythm; no layout or data changes in other modules. */
+.hk-clean-content .lb-table-wrap thead th,.hk-clean-content .pm-admin-table-scroll thead th{background:var(--lb-bg)!important;color:var(--lb-muted)!important;font-size:12px;font-weight:650;line-height:1.5;padding:13px 15px;border-bottom:1px solid var(--lb-line)}
+.hk-clean-content .lb-table-wrap tbody td,.hk-clean-content .pm-admin-table-scroll tbody td{padding:14px 15px;line-height:1.55;vertical-align:middle;border-bottom-color:var(--lb-line)}

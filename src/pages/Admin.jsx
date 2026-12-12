@@ -1,5 +1,15 @@
+import HaloIconButton from '../components/HaloIconButton';
+import {HaloPwaInstall} from '../components/HaloPwaV21';
+import HaloNotificationCenterV17b from '../components/HaloNotificationCenterV17b';
+import {confirmDialog} from '../utils/haloAlertsV16d';
+import {usePendingProofsV16d} from '../utils/usePendingProofsV16d';
+import HaloMobileNavigationV12 from '../components/HaloMobileNavigationV12';
+import HaloAdminRecoveryV15 from '../components/HaloAdminRecoveryV15';
+import {schedulePageScroll} from '../utils/pageScroll';
+import {Pagination} from '../components/Pagination';
+import {mediaSrc} from '../utils/lokerMedia';
 import {articlePath} from '../utils/lokerArticlePath.mjs';
-import {CatalystNavSection,useCatalystDrawer} from '../components/CatalystWorkspace';
+import {CatalystNavSection,useCatalystDrawer,WorkspaceSkipLink} from '../components/CatalystWorkspace';
 import HaloBrandLogo from '../components/HaloBrandLogo';
 import AdminPortalSettings from '../components/AdminPortalSettings';
 import {settingsScopes} from '../utils/adminSettingsScope.mjs';
@@ -129,13 +139,13 @@ const getDefaultDemoForm = () => ({
 
 const serializeAdminArticleDraft = form => { const { file, ...plain } = form || {}; return JSON.stringify(plain); };
 
-const recoverAdminArticleDraft = (key, base) => {
+const recoverAdminArticleDraft = async (key, base) => {
   try {
     const raw = window.sessionStorage.getItem(`lokerbumiayu:admin-blog-draft:${key}`);
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.version !== 1 || !parsed.form || Date.now() - parsed.savedAt > 86400000) return base;
-    if (!window.confirm('Ditemukan draf artikel yang belum disimpan. Pulihkan draf tersebut?')) return base;
+    if (!(await confirmDialog('Ditemukan draf artikel yang belum disimpan. Pulihkan draf tersebut?'))) return base;
     return { ...base, ...parsed.form, file: null };
   } catch (_) { return base; }
 };
@@ -421,7 +431,8 @@ export default function Admin({children=null,sectionTitle=""}) {
   const portalUrl='';
   const navigate = useNavigate();
   const location=useLocation();
-  const [activeTab, setActiveTab] = useState(()=>location.state?.adminTab||'blog');
+  const [activeTab, setActiveTab] = useState(()=>{const tab=new URLSearchParams(location.search).get('tab')||location.state?.adminTab;return ADMIN_TAB_ORDER.includes(tab)?tab:'blog';});
+  useEffect(()=>{schedulePageScroll();},[activeTab]);
   const [settingsFetchError,setSettingsFetchError]=useState('');
   const [settingsReady,setSettingsReady]=useState(false);
   const [settingsSection, setSettingsSection] = useState(null); // null = shortcut kategori
@@ -779,8 +790,10 @@ export default function Admin({children=null,sectionTitle=""}) {
   const adminPermissionSet = useMemo(() => new Set(Array.isArray(adminAccess?.permissions) ? adminAccess.permissions : []), [adminAccess]);
   const canAdmin = useCallback((permission) => {
     if (!permission) return true;
+    if (['roles.create','roles.update','roles.delete','roles.assign'].includes(permission) && adminAccess?.isSuperAdmin !== true) return false;
     return adminAccess?.isSuperAdmin === true || adminPermissionSet.has('*') || adminPermissionSet.has(permission);
   }, [adminAccess?.isSuperAdmin, adminPermissionSet]);
+  const pendingProofs = usePendingProofsV16d(!!adminAccess && canAdmin('transactions.view') && canAdmin('payments.review') && !user?.isDemo, adminUserId, location.key);
   const canOpenAdminTab = useCallback((tab) => ADMIN_TAB_ORDER.includes(tab) && canAdmin(ADMIN_TAB_PERMISSIONS[tab]), [canAdmin]);
 
   const permissionGroups = useMemo(() => {
@@ -820,6 +833,8 @@ export default function Admin({children=null,sectionTitle=""}) {
       .finally(() => { if (active) setAdminAccessLoading(false); });
     return () => { active = false; };
   }, [user?.id, user?.role]);
+
+  useEffect(()=>{const tab=new URLSearchParams(location.search).get('tab')||location.state?.adminTab;if(ADMIN_TAB_ORDER.includes(tab))setActiveTab(tab);},[location.key]);
 
   useEffect(() => {
     if (adminAccessLoading || !adminAccess) return;
@@ -1085,7 +1100,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       await fetchData();
       Swal.fire({ toast: true, position: 'bottom-end', timer: 1800, showConfirmButton: false, icon: 'success', title: lang === 'id' ? 'Management role disimpan.' : 'Management role saved.' });
     } catch (error) {
-      Swal.fire({ icon: 'error', title: lang === 'id' ? 'Gagal menyimpan role' : 'Failed to save role', text: error?.response?.data?.message || error.message });
+      Swal.fire({ icon: 'error', title: lang === 'id' ? 'Gagal menyimpan role' : 'Failed to save role', text: getApiErrorMessage(error) });
     } finally { setIsSavingAdminRole(false); }
   };
 
@@ -1156,7 +1171,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     const isPaymentSection = section === 'payments';
     const normalizedPaymentFees = normalizeAdminPaymentFees(settingsForm.midtransFees);
     if (isPaymentSection && settingsForm.instantActive && !['sandbox', 'production'].includes(settingsForm.midtransMode)) {
-      return Swal.fire(t.warningTitle, lang === 'id' ? 'Pilih mode Midtrans Sandbox atau Production sebelum mengaktifkan pembayaran instan.' : 'Choose Midtrans Sandbox or Production before enabling instant payments.', 'warning');
+      return Swal.fire(t.warningTitle, lang === 'id' ? 'Pilih mode uji coba atau pembayaran nyata Midtrans sebelum mengaktifkan pembayaran instan.' : 'Choose Midtrans Sandbox or Production before enabling instant payments.', 'warning');
     }
     const activeServerKey = settingsForm.midtransMode === 'production' ? settingsForm.midtransProductionServerKey : settingsForm.midtransSandboxServerKey;
     const activeClientKey = settingsForm.midtransMode === 'production' ? settingsForm.midtransProductionClientKey : settingsForm.midtransSandboxClientKey;
@@ -1423,7 +1438,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       return setDemoError(lang === 'id' ? 'Email dan password demo wajib diisi.' : 'Demo email and password are required.');
     }
     if (String(demoForm.password).length < 8 || new TextEncoder().encode(String(demoForm.password)).length > 72) {
-      return setDemoError(lang === 'id' ? 'Password demo harus 8–72 byte UTF-8.' : 'Demo password must be 8–72 UTF-8 bytes.');
+      return setDemoError(lang === 'id' ? 'Kata sandi demo minimal 8 karakter. Jika terlalu panjang, gunakan kata sandi yang lebih singkat.' : 'Use at least 8 characters for the demo password. If it is too long, choose a shorter one.');
     }
     setIsSavingDemo(true);setDemoError('');
     try {
@@ -1487,7 +1502,7 @@ export default function Admin({children=null,sectionTitle=""}) {
   // =====================================
   // 5. LOGIKA BLOG & KATEGORI
   // =====================================
-  const handleEditBlog = (b) => {
+  const handleEditBlog = async (b) => {
     const publishTime = b.publishedAt ? new Date(b.publishedAt).getTime() : null;
     const publishMode = !b.isPublished ? 'DRAFT' : (publishTime && publishTime > Date.now() ? 'SCHEDULE' : 'NOW');
     setEditingBlogId(b.id);
@@ -1522,7 +1537,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       file: null
     };
     blogDraftBaselineRef.current = serializeAdminArticleDraft(sourceForm);
-    setBlogForm(recoverAdminArticleDraft(String(b.id), sourceForm));
+    setBlogForm(await recoverAdminArticleDraft(String(b.id), sourceForm));
     setShowBlogModal(true);
   };
 
@@ -1885,10 +1900,13 @@ export default function Admin({children=null,sectionTitle=""}) {
 
   if (!user || user.role !== 'ADMIN') return null;
   if (adminAccessLoading) return <PageSkeleton pathname="/admin" />;
-  if (!adminAccess || (!adminAccess.isSuperAdmin && !(adminAccess.permissions || []).length)) return <div data-pm-page="admin" data-pm-theme={theme} className={`min-h-screen flex items-center justify-center p-6 ${bgMain}`}><div className={`max-w-lg w-full rounded-3xl border p-8 text-center ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#24364d]' : 'bg-white border-gray-200'}`}><Shield size={42} className="mx-auto text-amber-500"/><h1 className="mt-4 text-2xl font-black">{lang === 'id' ? 'Akses Admin Belum Ditugaskan' : 'Admin Access Not Assigned'}</h1><p className={`mt-3 text-sm leading-relaxed ${textMuted}`}>{lang === 'id' ? 'Akun ini memiliki role ADMIN, tetapi belum mempunyai Management Role atau permission. Hubungi Super Admin untuk menetapkan akses.' : 'This account has the ADMIN role but does not yet have a Management Role or permissions. Ask a Super Admin to assign access.'}</p><a href="/" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-cyan-500 text-gray-950 font-black">{lang==='id'?'Kembali ke beranda':'Return home'}</a></div></div>;
+  if (!adminAccess || (!adminAccess.isSuperAdmin && !(adminAccess.permissions || []).length)) return <div data-pm-page="admin" data-pm-theme={theme} className={`min-h-screen flex items-center justify-center p-6 ${bgMain}`}><div className={`max-w-lg w-full rounded-3xl border p-8 text-center ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#24364d]' : 'bg-white border-gray-200'}`}><Shield size={42} className="mx-auto text-amber-500"/><h1 className="mt-4 text-2xl font-black">{lang === 'id' ? 'Akses Admin Belum Ditugaskan' : 'Admin Access Not Assigned'}</h1><p className={`mt-3 text-sm leading-relaxed ${textMuted}`}>{lang === 'id' ? 'Akun administrator ini belum memiliki hak akses pengelolaan. Hubungi administrator utama untuk mendapatkan akses.' : 'This account has the ADMIN role but does not yet have a Management Role or permissions. Ask a Super Admin to assign access.'}</p><a href="/" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-cyan-500 text-gray-950 font-black">{lang==='id'?'Kembali ke beranda':'Return home'}</a></div></div>;
+
+  const restrictedCentralPage=['/admin/network','/admin/keamanan','/admin/pertumbuhan-bisnis','/admin/analitik-jaringan','/admin/invoice-manual'].includes(location.pathname.replace(/\/$/,''))&&adminAccess?.isSuperAdmin!==true;
 
   return (
     <div data-pm-page="admin" data-pm-theme={theme} className={`pm-admin hk-admin-shell hk-catalyst-shell ${lbCollapsed?"lb-admin-collapsed":""} flex h-[100dvh] w-full min-w-0 overflow-hidden ${bgMain} font-sans`}>
+      {!isMobileMenuOpen&&<WorkspaceSkipLink en={lang==='en'} targetId="hk-admin-content"/>}
       <Helmet>
         <title>{metaTitle}</title>
         <meta name="robots" content="noindex,nofollow" />
@@ -1985,6 +2003,9 @@ export default function Admin({children=null,sectionTitle=""}) {
         </div>
         <nav className="hk-cat-sidebar-body flex-1 overflow-y-auto custom-scrollbar" aria-label={lang==='id'?'Menu administrator':'Administrator menu'}>{[
 {title:lang==='id'?'Jaringan & rekrutmen':'Network & recruitment',items:[
+{path:'/admin/analitik-jaringan',superOnly:true,label:lang==='id'?'Analitik Jaringan':'Network Intelligence',icon:Globe},
+{path:'/admin/operasional',label:lang==='id'?'Ringkasan Operasional':'Operations overview',icon:Briefcase},
+{path:'/admin/keamanan',superOnly:true,label:lang==='id'?'Pusat Kepercayaan & Keamanan':'Trust & Safety Center',icon:Shield},
 {path:'/admin/network',superOnly:true,label:lang==='id'?'Manajemen Website':'Network Management',icon:Globe},
 {path:'/admin/lowongan',permission:'jobs.view',label:lang==='id'?'Kelola Lowongan':'Manage Jobs',icon:Briefcase},
 {path:'/admin/perusahaan',permission:'companies.view',label:lang==='id'?'Verifikasi Perusahaan':'Company Verification',icon:Building2},
@@ -1999,19 +2020,22 @@ export default function Admin({children=null,sectionTitle=""}) {
 {path:'/admin/iklan',permission:'settings.view',label:lang==='id'?'Manajemen Iklan':'Advertising',icon:Megaphone}
 ]},
 {title:lang==='id'?'Bisnis':'Business',items:[
+{path:'/admin/pertumbuhan-bisnis',superOnly:true,label:lang==='id'?'Pertumbuhan Bisnis':'Business Growth',icon:Briefcase},
 {path:'/admin/paket',permission:'settings.view',label:lang==='id'?'Paket':'Packages',icon:Layers},
 {path:'/admin/promo',permission:'settings.view',label:lang==='id'?'Promo':'Promotions',icon:Megaphone},
-{path:'/admin/transaksi',permission:'settings.view',label:lang==='id'?'Transaksi':'Transactions',icon:CreditCard}
+{path:'/admin/invoice-manual',superOnly:true,label:lang==='id'?'Invoice Manual':'Manual Invoices',icon:FileText},
+{path:'/admin/transaksi',permission:'transactions.view',label:lang==='id'?'Transaksi':'Transactions',icon:CreditCard}
 ]},
 {title:lang==='id'?'Sistem & akses':'System & access',items:[
 {id:'users',label:t.menuUsers,icon:Users},
 {id:'emailLogs',label:t.menuEmailLogs,icon:Mail},
 {id:'demo',label:t.menuDemo,icon:Eye},
 {id:'settings',label:t.menuSettings,icon:Settings},
-{id:'roles',label:t.menuRoles,icon:Shield}
+{id:'roles',label:t.menuRoles,icon:Shield},
+{path:'/admin/panduan',label:lang==='id'?'Panduan Administrator':'Administrator Guide',icon:HelpCircle}
 ]},
-] .map(group=>{const visible=group.items.filter(tab=>tab.superOnly?adminAccess?.isSuperAdmin===true:tab.path?canAdmin(tab.permission):canOpenAdminTab(tab.id));return visible.length?<CatalystNavSection key={group.title} title={group.title}>{visible.map(tab=>{const Icon=tab.icon;const label=tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label;if(tab.path){const active=location.pathname===tab.path||location.pathname.startsWith(tab.path+'/');return <Link key={tab.path} title={label} aria-label={label} to={tab.path} aria-current={active?'page':undefined} onClick={()=>setIsMobileMenuOpen(false)} className={'lb-admin-nav '+(active?'lb-admin-nav-active':'')}><Icon size={18} className="shrink-0"/><span>{label}</span></Link>;}const active=!children&&activeTab===tab.id;return <button key={tab.id} type="button" title={label} aria-label={label} aria-current={active?'page':undefined} onClick={()=>{if(children)navigate('/admin',{state:{adminTab:tab.id}});if(tab.id==='settings')setSettingsSection(null);setActiveTab(tab.id);setIsMobileMenuOpen(false);setCurrentPage(1);setSearchQuery('');}} className={`lb-admin-menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${active?'lb-admin-nav-active':`hover:bg-gray-500/10 ${textMuted}`}`}><Icon size={18}/><span>{label}</span></button>;})}</CatalystNavSection>:null;})}</nav>
-        <div className="hk-cat-sidebar-footer"><Link to="/" reloadDocument={centralHub} onClick={()=>setIsMobileMenuOpen(false)} className="lb-admin-nav" title={lang==='id'?'Lihat Website':'Visit website'} aria-label={lang==='id'?'Lihat Website':'Visit website'}><ExternalLink size={18}/><span>{lang==='id'?'Lihat Website':'Visit website'}</span></Link><div className="hk-cat-profile"><span className="hk-cat-avatar" aria-hidden="true">{(user.namaLengkap||user.email||'A').slice(0,1).toUpperCase()}</span><div className="hk-cat-profile-copy"><strong>{user.namaLengkap||'Administrator'}</strong><small>{adminAccess?.isSuperAdmin?'Super Admin':'Administrator'}</small></div></div></div>
+] .map(group=>{const visible=group.items.filter(tab=>tab.superOnly?adminAccess?.isSuperAdmin===true:tab.path?canAdmin(tab.permission):canOpenAdminTab(tab.id));return visible.length?<CatalystNavSection key={group.title} title={group.title}>{visible.map(tab=>{const Icon=tab.icon;const label=tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label;if(tab.path){const active=location.pathname===tab.path||location.pathname.startsWith(tab.path+'/');return <Link key={tab.path} title={label} aria-label={label} to={tab.path} aria-current={active?'page':undefined} onClick={()=>setIsMobileMenuOpen(false)} className={'lb-admin-nav '+(active?'lb-admin-nav-active':'')}><Icon size={18} className="shrink-0"/><span>{label}</span>{tab.path==='/admin/transaksi'&&pendingProofs>0&&<span className="hk-proof-badge" aria-label={lang==='id'?`${pendingProofs} bukti menunggu pemeriksaan`:`${pendingProofs} proofs awaiting review`}>{pendingProofs>99?'99+':pendingProofs}</span>}</Link>;}const active=!children&&activeTab===tab.id;return <button key={tab.id} type="button" title={label} aria-label={label} aria-current={active?'page':undefined} onClick={()=>{if(children)navigate('/admin',{state:{adminTab:tab.id}});if(tab.id==='settings')setSettingsSection(null);setActiveTab(tab.id);setIsMobileMenuOpen(false);setCurrentPage(1);setSearchQuery('');}} className={`lb-admin-menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${active?'lb-admin-nav-active':`hover:bg-gray-500/10 ${textMuted}`}`}><Icon size={18}/><span>{label}</span></button>;})}</CatalystNavSection>:null;})}</nav>
+        <div className="hk-cat-sidebar-footer"><HaloPwaInstall en={lang==='en'} sidebar/><Link to="/" reloadDocument={centralHub} onClick={()=>setIsMobileMenuOpen(false)} className="lb-admin-nav" title={lang==='id'?'Lihat Website':'Visit website'} aria-label={lang==='id'?'Lihat Website':'Visit website'}><ExternalLink size={18}/><span>{lang==='id'?'Lihat Website':'Visit website'}</span></Link><div className="hk-cat-profile"><span className="hk-cat-avatar" aria-hidden="true">{(user.namaLengkap||user.email||'A').slice(0,1).toUpperCase()}</span><div className="hk-cat-profile-copy"><strong>{user.namaLengkap||'Administrator'}</strong><small>{adminAccess?.isSuperAdmin?'Super Admin':'Administrator'}</small></div></div></div>
         {/* Pada smartphone, aksi sekunder tetap dapat diakses tanpa memenuhi navbar. */}
         <div className={`sm:hidden shrink-0 border-t px-3 py-3 ${theme === 'dark' ? 'border-[#1e3855]' : 'border-gray-200'}`}>
           <div className="grid grid-cols-2 gap-2">
@@ -2223,7 +2247,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                         {blogCoverError && <p role="alert" className="mt-2 text-xs text-red-500">{blogCoverError}</p>}
                         {(blogForm.file || blogForm.coverImage) && <div className="mt-3 max-w-[480px]">
                           <div className={`aspect-[16/9] overflow-hidden rounded-xl border border-gray-500/20 ${theme === 'dark' ? 'bg-[#111f31]' : 'bg-slate-100'}`}>
-                            {blogForm.file ? <LocalFilePreviewImage file={blogForm.file} alt={lang === 'id' ? 'Pratinjau gambar sampul baru' : 'New cover image preview'} className="h-full w-full object-contain"/> : <img src={blogForm.coverImage} alt={lang === 'id' ? 'Sampul saat ini' : 'Current cover'} className="h-full w-full object-contain"/>}
+                            {blogForm.file ? <LocalFilePreviewImage file={blogForm.file} alt={lang === 'id' ? 'Pratinjau gambar sampul baru' : 'New cover image preview'} className="h-full w-full object-contain"/> : <img src={mediaSrc(blogForm.coverImage)} alt={lang === 'id' ? 'Sampul saat ini' : 'Current cover'} className="h-full w-full object-contain"/>}
                           </div>
                           {blogForm.file && <div className="mt-2 flex flex-wrap items-center gap-3 text-xs"><span className="inline-flex items-center gap-1 font-bold text-emerald-500"><CheckCircle size={14}/>1600 × 900 px · 16:9</span><button type="button" disabled={isSavingBlog} onClick={() => setBlogCoverCropFile(blogCoverSourceFile || blogForm.file)} className="inline-flex items-center gap-1 font-bold text-cyan-500"><Scissors size={14}/>{lang === 'id' ? 'Sesuaikan ulang' : 'Adjust again'}</button><button type="button" disabled={isSavingBlog} onClick={() => { setBlogForm(prev => ({...prev, file: null})); setBlogCoverSourceFile(null); }} className="font-bold text-red-500">{lang === 'id' ? 'Batalkan gambar baru' : 'Discard new image'}</button></div>}
                         </div>}
@@ -2346,23 +2370,24 @@ export default function Admin({children=null,sectionTitle=""}) {
 
       <main ref={catalystDrawer.mainRef} className="hk-cat-main flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* UNIFIED TOP NAVBAR */}
-        <header className={`h-16 sm:h-20 border-b ${theme==='dark'?'border-[#1e3855] bg-[#07111f]/80':'border-gray-200 bg-white/80'} backdrop-blur-md flex items-center justify-between px-3 sm:px-6 shadow-sm shrink-0 gap-2 sm:gap-4 z-40 sticky top-0`}>
+        <header className={`hk-admin-uat-header h-16 sm:h-20 border-b ${theme==='dark'?'border-[#1e3855] bg-[#07111f]/80':'border-gray-200 bg-white/80'} backdrop-blur-md flex items-center justify-between px-3 sm:px-6 shadow-sm shrink-0 gap-2 sm:gap-4 z-40 sticky top-0`}>
           
-          <div className="flex items-center gap-2 flex-1 min-w-0 max-w-[500px]">
+          <div className="hk-admin-uat-left flex items-center gap-2 flex-1 min-w-0 max-w-[500px]">
             <button type="button" className="lb-admin-collapse-toggle" aria-expanded={!lbCollapsed} aria-label={lang==='id'?'Ciutkan / perluas sidebar':'Toggle sidebar'} title={lang==='id'?'Ciutkan / perluas sidebar':'Toggle sidebar'} onClick={()=>setLbCollapsed(v=>{try{localStorage.setItem("lb-admin-collapsed",v?"0":"1")}catch{}return !v})}><Menu size={20}/></button><button type="button" aria-label={lang === 'id' ? 'Buka menu administrasi' : 'Open administration menu'} aria-expanded={isMobileMenuOpen} aria-controls="hk-admin-navigation" ref={catalystDrawer.triggerRef} onClick={(e) => { e.stopPropagation(); setIsMobileMenuOpen(true); }} className={`lb-admin-mobile-toggle pm-touch-target p-2 rounded-lg md:hidden ${textMuted} hover:text-cyan-500 hover:bg-gray-500/10 shrink-0`}>
               <Menu size={22} />
             </button>
-            <div className="flex-1 min-w-0 overflow-hidden" title={adminPageTitle}>
+            <div className="hk-admin-uat-title flex-1 min-w-0 overflow-hidden" title={adminPageTitle}>
               <p className="block w-full text-sm sm:text-base font-black truncate">{adminPageTitle}</p>
               <p className={`text-[10px] sm:text-xs truncate ${textMuted}`}>
-                {isAdminDataTableTab
+                {!children && isAdminDataTableTab
                   ? (lang === 'id' ? `${effectiveAdminTableTotalItems.toLocaleString('id-ID')} data terfilter` : `${effectiveAdminTableTotalItems.toLocaleString('en-US')} filtered records`)
                   : (lang === 'id' ? `Panel administrasi ${adminBrand}` : `${adminBrand} administration`)}
               </p>
             </div>
           </div>
           
-          <div className="flex items-center gap-1 sm:gap-4 md:gap-6 shrink-0">
+          <div className="hk-admin-uat-tools flex items-center gap-1 sm:gap-4 md:gap-6 shrink-0">
+            <HaloNotificationCenterV17b key={adminUserId} en={lang==='en'} pendingProofs={pendingProofs}/>{pendingProofs>0&&<Link to="/admin/transaksi?status=MANUAL_REVIEW" className="hk-proof-header-link" aria-label={lang==='id'?`${pendingProofs} bukti transfer menunggu pemeriksaan`:`${pendingProofs} transfer proofs awaiting review`} title={lang==='id'?'Bukti transfer menunggu pemeriksaan':'Transfer proofs awaiting review'}><CreditCard size={19} aria-hidden="true"/><span className="hk-proof-badge" aria-hidden="true">{pendingProofs>99?'99+':pendingProofs}</span></Link>}
             <div className={`hidden lg:flex items-center gap-6 font-bold text-sm ${textMuted} mr-2`}>
                <a href={portalUrl+"/lowongan-kerja"} className={`hover:text-cyan-500 transition-colors flex items-center gap-1`}><ShoppingBag size={16}/> {lang==='id'?'Lowongan':'Jobs'}</a>
                <a href={portalUrl+"/artikel"} className={`hover:text-cyan-500 transition-colors`}>{t.blogNav}</a>
@@ -2407,8 +2432,8 @@ export default function Admin({children=null,sectionTitle=""}) {
           </div>
         </header>
 
-        <div className="hk-cat-content hk-clean-content flex-1 overflow-y-auto p-4 md:p-8">
-          {children ? <div className="lb-admin-embedded">{children}</div> : <>
+        <div id="hk-admin-content" tabIndex={-1} className="hk-cat-content hk-clean-content flex-1 overflow-y-auto p-4 md:p-8">
+          {children ? <div className="lb-admin-embedded">{restrictedCentralPage?<section className="lb-panel"><h2>{lang==='id'?'Akses terbatas':'Restricted access'}</h2><p>{lang==='id'?'Menu ini hanya tersedia untuk Super Admin.':'This menu is only available to Super Admins.'}</p><Link to="/admin/panduan" className="lb-button lb-outline">{lang==='id'?'Buka panduan':'Open guide'}</Link></section>:children}</div> : <>
           <div className={`hk-cat-admin-body p-4 md:p-6 rounded-2xl border shadow-sm ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#1e3855]' : 'bg-white border-gray-200'} min-h-full`}>
             
             {/* Header Konten Sesuai Tab */}
@@ -2416,6 +2441,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                <div>
                   <h2 className="lb-admin-page-title">{adminPageTitle}</h2>
                   {activeTab!=='settings'&&<p className={`text-sm ${textMuted}`}>{t.totalData}: {Math.max(0, Number(isAdminDataTableTab ? effectiveAdminTableTotalItems : totalItems) || 0)}</p>}
+                  {activeTab==='settings'&&!settingsSection&&<p className={`text-sm leading-relaxed mt-1 ${textMuted}`}>{networkEnabled?(lang==='id'?'Kelola identitas setiap portal serta pengaturan layanan bersama jaringan HaloKarir.':'Manage each portal’s identity and shared HaloKarir network services.'):(lang==='id'?'Kelola pengaturan website dan layanan.':'Manage website and service settings.')}</p>}
                </div>
                <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                  
@@ -2424,13 +2450,14 @@ export default function Admin({children=null,sectionTitle=""}) {
                  
                  
                  {activeTab==='blog'&&(canAdmin('blog.create')||canAdmin('blog.update'))&&<><button type="button" className="px-4 py-2 rounded-lg border border-gray-500/40 text-sm font-bold flex items-center gap-2" onClick={()=>setManagerOpen(true)}><Folder size={16}/>File Manager</button>{managerOpen&&<AdminGalleryPicker open lang={lang} theme={theme} purpose="manager" onClose={()=>setManagerOpen(false)}/>}</>}
-                 {activeTab === 'blog' && canAdmin('blog.create') && (<button onClick={() => { setEditingBlogId(null); blogDraftBaselineRef.current = serializeAdminArticleDraft(getDefaultBlogForm()); setBlogForm(recoverAdminArticleDraft('new', getDefaultBlogForm())); setShowBlogModal(true); }} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {t.addBlogBtn}</button>)}
+                 {activeTab === 'blog' && canAdmin('blog.create') && (<button onClick={async () => { setEditingBlogId(null); blogDraftBaselineRef.current = serializeAdminArticleDraft(getDefaultBlogForm()); setBlogForm(await recoverAdminArticleDraft('new', getDefaultBlogForm())); setShowBlogModal(true); }} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {t.addBlogBtn}</button>)}
                  {activeTab === 'blogCategories' && canAdmin('blog_categories.create') && (<button onClick={openNewBlogCategory} className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {t.addBlogCategoryBtn}</button>)}
                  
                  {activeTab === 'roles' && canAdmin('roles.create') && (<button onClick={openNewAdminRole} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {lang === 'id' ? 'Tambah Role' : 'Add Role'}</button>)}
                </div>
             </div>
 
+            {activeTab === 'users' && adminAccess?.isSuperAdmin && <HaloAdminRecoveryV15 en={lang==='en'}/>}
             {activeTab === 'users' && (
               <div role="group" aria-label={lang === 'id' ? 'Filter kelompok data' : 'Data group filters'} className="flex flex-wrap gap-2 mb-4">
                 {(['', 'FREE','ADMIN']).map(key => {
@@ -2516,7 +2543,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                       <option value="">{lang === 'id' ? 'Semua channel' : 'All channels'}</option>
                       {['SECURITY','BILLING','ORDERS','DEFAULT','DAILY_REPORT','APPLICATION_NEW','WEEKLY_JOBS','COMPANY_VERIFY'].map(channel => <option key={channel} value={channel}>{channel}</option>)}
                     </select>
-                    <button type="button" onClick={() => fetchData()} className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-black text-white hover:bg-cyan-400"><RefreshCw size={14}/>{lang === 'id' ? 'Segarkan' : 'Refresh'}</button>
+                    <HaloIconButton icon="refresh" label={lang === 'id' ? 'Segarkan' : 'Refresh'} type="button" onClick={() => fetchData()} className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-black text-white hover:bg-cyan-400" />
                   </div>
                 </div>
                 {emailQuota ? <>
@@ -2596,7 +2623,7 @@ export default function Admin({children=null,sectionTitle=""}) {
               {isLoading?<LoadingSkeleton kind="rows" count={4} label={t.loading}/>:<>
                 <div className="flex items-center justify-between flex-wrap gap-3 border-b border-inherit pb-3"><h3 className="font-bold text-lg flex items-center gap-2"><HelpCircle size={20}/> {t.setFaqTitle}</h3>{canAdmin('faqs.create')&&<button type="button" onClick={addFaqLocal} className="lb-button"><Plus size={16}/> {lang==='id'?'Tambah FAQ':'Add FAQ'}</button>}</div>
                 <div className="lb-table-toolbar"><TableSearch en={lang==='en'} value={faqTableQuery} onChange={v=>{setFaqTableQuery(v);setFaqTablePage(1)}}/><TableFilter label="Status" en={lang==='en'} value={faqTableStatus} onChange={v=>{setFaqTableStatus(v);setFaqTablePage(1)}} options={[["active",lang==='id'?'Aktif':'Active'],['inactive',lang==='id'?'Nonaktif':'Inactive']]}/></div>
-                <div className="lb-panel lb-table-wrap"><table><thead><tr><th>No.</th><th>FAQ</th><th>Status</th><th>{lang==='id'?'Urutan':'Order'}</th><th>{lang==='id'?'Aksi':'Action'}</th></tr></thead><tbody>{faqRows.slice((faqTablePage-1)*20,faqTablePage*20).map((faq,i)=><tr key={faq.id}><td>{(faqTablePage-1)*20+i+1}</td><td>{(lang==='en'?faq.questionEn:faq.questionId)||faq.questionId||faq.questionEn}</td><td><span className={'lb-state '+(faq.isActive!==false?'lb-state-success':'')}>{faq.isActive!==false?(lang==='id'?'Aktif':'Active'):(lang==='id'?'Nonaktif':'Inactive')}</span></td><td>{faq.sortOrder||0}</td><td><div className="lb-row lb-actions"><button type="button" className="lb-button lb-outline" onClick={()=>editFaqLocal(faq)}>{canAdmin('faqs.update')?<Edit size={15}/>:<Eye size={15}/>} {canAdmin('faqs.update')?'Edit':(lang==='id'?'Lihat':'View')}</button>{canAdmin('faqs.delete')&&<button type="button" className="lb-button lb-outline lb-danger-action" aria-label={lang==='id'?'Hapus FAQ':'Delete FAQ'} onClick={()=>deleteFaqItem(faq)}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table>{!faqRows.length&&<p className="lb-muted">{lang==='id'?'Belum ada data.':'No records.'}</p>}</div>
+                <div className="lb-panel lb-table-wrap" tabIndex={0} role="region" aria-label={lang==='en'?'Data table':'Tabel data'}><table><thead><tr><th>No.</th><th>FAQ</th><th>Status</th><th>{lang==='id'?'Urutan':'Order'}</th><th>{lang==='id'?'Aksi':'Action'}</th></tr></thead><tbody>{faqRows.slice((faqTablePage-1)*20,faqTablePage*20).map((faq,i)=><tr key={faq.id}><td>{(faqTablePage-1)*20+i+1}</td><td>{(lang==='en'?faq.questionEn:faq.questionId)||faq.questionId||faq.questionEn}</td><td><span className={'lb-state '+(faq.isActive!==false?'lb-state-success':'')}>{faq.isActive!==false?(lang==='id'?'Aktif':'Active'):(lang==='id'?'Nonaktif':'Inactive')}</span></td><td>{faq.sortOrder||0}</td><td><div className="lb-row lb-actions"><button type="button" className="lb-button lb-outline" onClick={()=>editFaqLocal(faq)}>{canAdmin('faqs.update')?<Edit size={15}/>:<Eye size={15}/>} {canAdmin('faqs.update')?'Edit':(lang==='id'?'Lihat':'View')}</button>{canAdmin('faqs.delete')&&<button type="button" className="lb-button lb-outline lb-danger-action" aria-label={lang==='id'?'Hapus FAQ':'Delete FAQ'} onClick={()=>deleteFaqItem(faq)}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table>{!faqRows.length&&<p className="lb-muted">{lang==='id'?'Belum ada data.':'No records.'}</p>}</div>
                 <TablePager en={lang==='en'} page={faqTablePage} total={faqRows.length} onChange={setFaqTablePage}/>
               </>}
               {faqEditing&&<AdminFaqDialog faq={faqEditing} en={lang==='en'} busy={savingFaqId!==null} error={faqError} editable={canAdmin(faqEditing.__new?'faqs.create':'faqs.update')} onChange={patch=>setFaqEditing(old=>old?{...old,...patch}:old)} onClose={()=>{setFaqEditing(null);setFaqError('')}} onSave={saveFaqItem}/>}
@@ -2609,10 +2636,6 @@ export default function Admin({children=null,sectionTitle=""}) {
                    <>
                    {!settingsSection ? (
                      <>
-                       <div className="space-y-2">
-                         <h2 className="text-xl sm:text-2xl font-semibold">{lang === 'id' ? 'Pengaturan Sistem' : 'System Settings'}</h2>
-                         <p className={`text-sm leading-relaxed ${textMuted}`}>{networkEnabled?(lang==='id'?'Pusat pengaturan HaloKarir Network. Pilih portal untuk konfigurasi website; pengaturan bersama tidak terikat pada portal yang dipilih.':'HaloKarir Network settings. Choose a portal for website configuration; shared settings are independent of the selection.'):(lang==='id'?'Pengaturan website dan layanan.':'Website and service settings.')}</p>
-                       </div>
                        {networkEnabled&&<AdminPortalSettings en={lang==='en'} superAdmin={adminAccess?.isSuperAdmin===true}/>}
                        { (networkEnabled?['shared']:['all']).map(group=>{
                          const categories=ADMIN_SETTINGS_CATEGORIES.filter(c=>group==='all'||settingsScopes[c.id]?.group===group);
@@ -2889,7 +2912,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                                       </button>
                                     ))}
                                   </div>
-                                  {settingsForm.midtransMode === 'production' && <div className="mt-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-500 font-bold">{lang==='id'?'Mode Production aktif: pembayaran pengguna biasa akan membuat transaksi nyata melalui Midtrans.':'PRODUCTION is active: normal-user checkout will create live Midtrans transactions.'}</div>}
+                                  {settingsForm.midtransMode === 'production' && <div className="mt-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-500 font-bold">{lang==='id'?'Mode pembayaran nyata aktif. Pembayaran pengguna akan diproses melalui Midtrans.':'PRODUCTION is active: normal-user checkout will create live Midtrans transactions.'}</div>}
                                 </div>
 
                                 <div className={`p-4 rounded-xl border ${settingsForm.midtransMode==='sandbox'?'border-amber-500/40 bg-amber-500/5':'border-gray-500/20'}`}>
@@ -3028,7 +3051,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                       <tr key={u.id} className={`border-b ${theme==='dark'?'border-[#1e3855] hover:bg-gray-800':'border-gray-200 hover:bg-gray-50'}`}>
                         <td className="py-3 px-4 text-xs tabular-nums">{adminTableFrom + index}</td><td className="py-3 px-4 font-bold text-sm">{u.namaLengkap}</td>
                         <td className="py-3 px-4 text-sm">
-                           <div className="font-medium text-cyan-600 dark:text-cyan-400">{u.email}</div>
+                           <div className="font-medium text-cyan-600 dark:text-cyan-400">{u.email}</div>{u.authenticatorStatus&&<div className="text-xs mt-1">Authenticator: {u.authenticatorStatus==='ACTIVE'?(lang==='id'?'Aktif':'Enabled'):u.authenticatorStatus==='UNKNOWN'?(lang==='id'?'Perlu pemeriksaan':'Needs review'):(lang==='id'?'Nonaktif':'Disabled')}</div>}
                            <div className="text-[11px] text-gray-500 mt-0.5">{lang === 'id' ? 'No. HP' : 'Phone'}: {u.noHp || '-'}</div>
                            <div className="text-[10px] text-gray-500 mt-1 font-medium tracking-wide">{t.regDate} {new Date(u.createdAt).toLocaleDateString(lang==='id'?'id-ID':'en-US', {day:'numeric', month:'short', year:'numeric'})}</div>
                         </td>
@@ -3196,13 +3219,13 @@ export default function Admin({children=null,sectionTitle=""}) {
                 <div className={`rounded-2xl border p-4 sm:p-5 ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#24364d]' : 'bg-white border-gray-200'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <h3 className="font-black text-lg">{lang === 'id' ? 'Management Role Admin' : 'Admin Management Roles'}</h3>
-                      <p className={`text-xs mt-1 ${textMuted}`}>{lang === 'id' ? 'Role pengelolaan ini hanya berlaku bagi administrator. Jenis akun personal/perusahaan tidak menentukan permission.' : 'Management roles only apply to administrators. Personal/company account types do not determine permissions.'}</p>
+                      <h3 className="font-black text-lg">{lang === 'id' ? 'Hak Akses Administrator' : 'Admin Management Roles'}</h3>
+                      <p className={`text-xs mt-1 ${textMuted}`}>{lang === 'id' ? 'Hak akses ini hanya berlaku bagi administrator. Jenis akun pencari kerja atau perusahaan tidak menentukan hak akses administrator.' : 'Management roles only apply to administrators. Personal/company account types do not determine permissions.'}</p>
                     </div>
                     {adminAccess?.role && <span className={`self-start rounded-full px-3 py-1.5 text-[10px] font-black ${adminAccess.isSuperAdmin ? 'bg-violet-500/15 text-violet-500' : 'bg-cyan-500/10 text-cyan-500'}`}>{adminAccess.role.name}</span>}
                   </div>
                 </div>
-                <div className="lb-table-toolbar"><TableSearch en={lang==='en'} value={roleTableQuery} onChange={v=>{setRoleTableQuery(v);setRoleTablePage(1)}}/><TableFilter label={lang==='id'?'Jenis':'Type'} en={lang==='en'} value={roleTableStatus} onChange={v=>{setRoleTableStatus(v);setRoleTablePage(1)}} options={[["system","System"],["custom","Custom"]]}/></div><div className="lb-panel lb-table-wrap"><table><thead><tr><th>Role</th><th>Permission</th><th>Admin</th><th>{lang==='id'?'Aksi':'Action'}</th></tr></thead><tbody>{roleRows.slice((roleTablePage-1)*20,roleTablePage*20).map(role=><tr key={role.id}><td><strong>{role.name}</strong><p>{role.code} · {role.isSuperAdmin?'SUPER ADMIN':role.isSystem?'SYSTEM':'CUSTOM'}</p><p>{role.description}</p></td><td>{role.isSuperAdmin?(lang==='id'?'Semua':'All'):(role.permissions||[]).length}</td><td>{role.userCount||0}</td><td>{!role.isSuperAdmin&&<div className="lb-row">{canAdmin('roles.update')&&<button type="button" className="lb-button lb-outline" onClick={()=>openEditAdminRole(role)}>Edit</button>}{canAdmin('roles.delete')&&!role.isSystem&&<button type="button" className="lb-button lb-outline" onClick={()=>deleteAdminRole(role)}>{lang==='id'?'Hapus':'Delete'}</button>}</div>}</td></tr>)}</tbody></table>{!roleRows.length&&<p>{lang==='id'?'Belum ada data.':'No records.'}</p>}</div><TablePager en={lang==='en'} page={roleTablePage} total={roleRows.length} onChange={setRoleTablePage}/>
+                <div className="lb-table-toolbar"><TableSearch en={lang==='en'} value={roleTableQuery} onChange={v=>{setRoleTableQuery(v);setRoleTablePage(1)}}/><TableFilter label={lang==='id'?'Jenis':'Type'} en={lang==='en'} value={roleTableStatus} onChange={v=>{setRoleTableStatus(v);setRoleTablePage(1)}} options={[["system","System"],["custom","Custom"]]}/></div><div className="lb-panel lb-table-wrap" tabIndex={0} role="region" aria-label={lang==='en'?'Data table':'Tabel data'}><table><thead><tr><th>{lang==='id'?'Peran':'Role'}</th><th>{lang==='id'?'Hak akses':'Permissions'}</th><th>Admin</th><th>{lang==='id'?'Aksi':'Action'}</th></tr></thead><tbody>{roleRows.slice((roleTablePage-1)*20,roleTablePage*20).map(role=><tr key={role.id}><td><strong>{role.name}</strong><p>{role.code} · {role.isSuperAdmin?'SUPER ADMIN':role.isSystem?'SYSTEM':'CUSTOM'}</p><p>{role.description}</p></td><td>{role.isSuperAdmin?(lang==='id'?'Semua':'All'):(role.permissions||[]).length}</td><td>{role.userCount||0}</td><td>{!role.isSuperAdmin&&<div className="lb-row">{canAdmin('roles.update')&&<button type="button" className="lb-button lb-outline" onClick={()=>openEditAdminRole(role)}>Edit</button>}{canAdmin('roles.delete')&&!role.isSystem&&<button type="button" className="lb-button lb-outline" onClick={()=>deleteAdminRole(role)}>{lang==='id'?'Hapus':'Delete'}</button>}</div>}</td></tr>)}</tbody></table>{!roleRows.length&&<p>{lang==='id'?'Belum ada data.':'No records.'}</p>}</div><TablePager en={lang==='en'} page={roleTablePage} total={roleRows.length} onChange={setRoleTablePage}/>
               </div>
             )}
 
@@ -3212,45 +3235,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                   <span className="font-black">{lang === 'id' ? 'Menampilkan' : 'Showing'} {adminTableFrom.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')}–{adminTableTo.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')}</span>
                   {' '}{lang === 'id' ? 'dari' : 'of'} {effectiveAdminTableTotalItems.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')} · {t.pageOf(currentPage, effectiveAdminTableTotalPages)}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(1)}
-                    disabled={currentPage <= 1}
-                    className={`h-9 min-w-9 px-2 rounded-lg border text-xs font-black disabled:opacity-35 ${theme==='dark'?'border-gray-700 bg-gray-800 hover:bg-gray-700':'border-gray-200 bg-white hover:bg-gray-50'}`}
-                    title={lang === 'id' ? 'Halaman pertama' : 'First page'}
-                  >«</button>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                    disabled={currentPage <= 1}
-                    className={`h-9 min-w-9 px-2 rounded-lg border flex items-center justify-center disabled:opacity-35 ${theme==='dark'?'border-gray-700 bg-gray-800 hover:bg-gray-700':'border-gray-200 bg-white hover:bg-gray-50'}`}
-                    title={lang === 'id' ? 'Sebelumnya' : 'Previous'}
-                  ><ChevronLeft size={16}/></button>
-                  {adminPageNumbers.map((page) => (
-                    <button
-                      type="button"
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      aria-current={page === currentPage ? 'page' : undefined}
-                      className={`h-9 min-w-9 px-2 rounded-lg border text-xs font-black transition-colors ${page === currentPage ? 'bg-cyan-500 border-cyan-500 text-gray-950' : theme==='dark'?'border-gray-700 bg-gray-800 hover:bg-gray-700':'border-gray-200 bg-white hover:bg-gray-50'}`}
-                    >{page}</button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((page) => Math.min(effectiveAdminTableTotalPages, page + 1))}
-                    disabled={currentPage >= effectiveAdminTableTotalPages}
-                    className={`h-9 min-w-9 px-2 rounded-lg border flex items-center justify-center disabled:opacity-35 ${theme==='dark'?'border-gray-700 bg-gray-800 hover:bg-gray-700':'border-gray-200 bg-white hover:bg-gray-50'}`}
-                    title={lang === 'id' ? 'Berikutnya' : 'Next'}
-                  ><ChevronRight size={16}/></button>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(effectiveAdminTableTotalPages)}
-                    disabled={currentPage >= effectiveAdminTableTotalPages}
-                    className={`h-9 min-w-9 px-2 rounded-lg border text-xs font-black disabled:opacity-35 ${theme==='dark'?'border-gray-700 bg-gray-800 hover:bg-gray-700':'border-gray-200 bg-white hover:bg-gray-50'}`}
-                    title={lang === 'id' ? 'Halaman terakhir' : 'Last page'}
-                  >»</button>
-                </div>
+                <Pagination page={currentPage} pages={effectiveAdminTableTotalPages} en={lang==='en'} onChange={setCurrentPage}/>
               </div>
             )}
             
@@ -3264,7 +3249,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         <div className="fixed inset-0 z-[160] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowAdminRoleModal(false); }}>
           <div ref={adminRoleDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="admin-role-title" className={`hk-clean-admin-dialog w-full max-w-4xl max-h-[92dvh] overflow-hidden rounded-[26px] border shadow-2xl flex flex-col ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#29405d] text-white' : 'bg-white border-gray-200 text-gray-900'}`}>
             <div className={`p-5 sm:p-6 border-b flex items-start justify-between gap-4 ${theme === 'dark' ? 'border-[#24364d]' : 'border-gray-200'}`}>
-              <div><h2 id="admin-role-title" className="text-xl font-black">{editingAdminRoleId ? (lang === 'id' ? 'Edit Management Role' : 'Edit Management Role') : (lang === 'id' ? 'Tambah Management Role' : 'Add Management Role')}</h2><p className={`text-xs mt-1 ${textMuted}`}>{lang === 'id' ? 'Pilih permission secara granular. Backend tetap menjadi sumber kebenaran akses.' : 'Choose granular permissions. The backend remains the source of truth.'}</p></div>
+              <div><h2 id="admin-role-title" className="text-xl font-black">{editingAdminRoleId ? (lang === 'id' ? 'Ubah Hak Akses' : 'Edit Management Role') : (lang === 'id' ? 'Tambah Peran Administrator' : 'Add Management Role')}</h2><p className={`text-xs mt-1 ${textMuted}`}>{lang === 'id' ? 'Pilih hak akses yang diperlukan sesuai tugas administrator.' : 'Select the permissions needed for the administrator’s responsibilities.'}</p></div>
               <button type="button" aria-label={lang==='id'?'Tutup management role':'Close management role'} onClick={() => setShowAdminRoleModal(false)} className="pm-touch-target p-2 rounded-xl hover:bg-gray-500/10"><X size={20}/></button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
@@ -3297,6 +3282,7 @@ export default function Admin({children=null,sectionTitle=""}) {
 
       
       </main>
+      <HaloMobileNavigationV12 scope="admin" onMenu={()=>setIsMobileMenuOpen(true)} menuOpen={isMobileMenuOpen} menuId="hk-admin-navigation"/>
     </div>
   );
 }

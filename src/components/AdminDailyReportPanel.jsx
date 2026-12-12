@@ -1,3 +1,4 @@
+import {confirmDialog} from '../utils/haloAlertsV16d';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/axios';
@@ -63,9 +64,9 @@ export default function AdminDailyReportPanel({ lang = 'id', theme = 'light', ca
   };
   const send = async () => {
     if (!canEdit || busy || !enabled) return;
-    const yes = window.confirm(english
+    const yes = (await confirmDialog(english
       ? `Send the daily report for ${date}? Previously delivered emails will not be resent.`
-      : `Kirim laporan untuk ${date}? Email yang sudah terkirim tidak akan dikirim ulang.`);
+      : `Kirim laporan untuk ${date}? Email yang sudah terkirim tidak akan dikirim ulang.`));
     if (!yes) return;
     setBusy('send');setMessage('');setError('');
     try {

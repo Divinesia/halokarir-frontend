@@ -1,0 +1,4 @@
+import test from 'node:test';import a from 'node:assert/strict';import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../src/components/'+f,import.meta.url),'utf8');
+test('career and inbox update each other and isolate events to account',()=>{const c=read('JobSeekerV17.jsx'),n=read('HaloNotificationCenterV17b.jsx');a.match(c,/CustomEvent\('hk-inbox-read-v17',\{detail:uid\}/);a.match(n,/CustomEvent\('hk-career-read-v17',\{detail:uid\}/);for(const s of [c,n])a.match(s,/if\(e.detail===uid\)/);a.match(n,/ADMIN_TASK'\?'\/admin\/transaksi\?status=MANUAL_REVIEW'/);});
+test('account history requires enabled browser history and explicit confirmation; clear account independently',()=>{const c=read('JobSeekerV17.jsx');a.match(c,/localStorage.getItem\(recentEnabledKey\)==='1'/);a.match(c,/confirmDialog\(t\('Salin riwayat browser/);a.match(c,/recent\/import',\{slugs,expectedOwnerId:uid\}/);a.match(c,/recent\/clear',\{expectedOwnerId:uid\}/);});

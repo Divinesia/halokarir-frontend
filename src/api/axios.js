@@ -1,4 +1,5 @@
 import axios from 'axios';
+import {sameRequestOwner} from '../utils/sessionReplay.mjs';
 import {uiError} from '../utils/portalUiCopy.mjs';
 import { refreshAccessSession, useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
@@ -38,7 +39,9 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = useAuthStore.getState().token;
+    const {token,user} = useAuthStore.getState();
+    if(config.__lokerRefreshRetry===true&&!sameRequestOwner(config.__lokerOwnerId,user)) return Promise.reject(new axios.CanceledError('Session changed'));
+    config.__lokerOwnerId=user?.id??null;
     if (token) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
@@ -50,7 +53,11 @@ api.interceptors.request.use(
 );
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const config=response.config||{};
+    if(config.__lokerAuthToken&&!sameRequestOwner(config.__lokerOwnerId,useAuthStore.getState().user)) return Promise.reject(new axios.CanceledError('Session changed'));
+    return response;
+  },
   async (error) => {
     if (isRequestCanceled(error)) return Promise.reject(error);
 
@@ -64,13 +71,14 @@ api.interceptors.response.use(
     if (
       status === 401
       && requestToken
+      && sameRequestOwner(config.__lokerOwnerId,useAuthStore.getState().user)
       && !skipAuthRefresh
       && config.__lokerRefreshRetry !== true
     ) {
       config.__lokerRefreshRetry = true;
       const refreshed = await refreshAccessSession({ force: true });
       const nextToken = useAuthStore.getState().token;
-      if (refreshed && nextToken) {
+      if (refreshed && nextToken && sameRequestOwner(config.__lokerOwnerId,useAuthStore.getState().user)) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${nextToken}`;
         config.__lokerAuthToken = nextToken;

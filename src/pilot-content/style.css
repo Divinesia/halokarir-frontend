@@ -30,3 +30,5 @@
 #pilot-content-root .hk-shell :is(img,video){max-width:100%;}
 #pilot-content-root .hk-shell :is(input,select,textarea){min-width:0;max-width:100%;}
 @media(max-width:639px){#pilot-content-root .hk-shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;} #pilot-content-root .hk-shell :is(button,.button){min-height:44px;}}
+
+#pilot-content-root .hk-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-width:0}#pilot-content-root .hk-pages a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--hk-border);border-radius:8px}#pilot-content-root .hk-pages span{font-size:13px;white-space:nowrap}

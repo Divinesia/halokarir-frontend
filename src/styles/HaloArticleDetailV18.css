@@ -99,19 +99,7 @@
 }
 .hk-ed-detail .hk-story-meta-item svg { flex: 0 0 16px; color: var(--lb-muted); }
 .hk-ed-detail .hk-story-author strong { color: var(--lb-ink); font-size: 14px; font-weight: 650; }
-.hk-ed-detail .hk-ed-byline .hk-article-share { gap: 7px 12px; min-width: 0; }
-.hk-ed-detail .hk-article-share .hk-share-actions { gap: 6px; min-width: 0; }
-.hk-ed-detail .hk-article-share .hk-share-actions :is(a,button) {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 7px 10px;
-  font-size: 12px;
-  border-radius: 7px;
-  white-space: normal;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.hk-ed-detail .hk-article-share .hk-share-actions svg { flex-shrink: 0; }
+.hk-ed-detail .hk-ed-byline .hk-article-share { min-width: 0; }
 .hk-ed-detail .hk-story-column > .hk-ed-cover {
   width: 100%;
   max-width: none;
@@ -153,13 +141,6 @@
 .hk-ed-detail .hk-ed-body .lb-article-rich a { color: var(--lb-accent); overflow-wrap: anywhere; }
 .hk-ed-detail .hk-ed-story-end { margin-top: 28px; }
 .hk-ed-detail .hk-ed-related .hk-ed-section-head { margin-bottom: 16px; }
-@media (min-width: 768px) {
-  .hk-ed-detail .hk-ed-byline .hk-article-share {
-    grid-template-columns: max-content minmax(0,1fr);
-    align-items: center;
-  }
-  .hk-ed-detail .hk-article-share > :is(input,small) { grid-column: 1 / -1; }
-}
 @media (min-width: 900px) {
   .hk-ed-detail .hk-ed-related .hk-ed-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

@@ -134,6 +134,7 @@ export default function Register() {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
+    if(loading)return;
     setLoading(true);
     try {
       const res = await api.post('/auth/verify-register-otp', { email, otpCode });
@@ -178,7 +179,7 @@ export default function Register() {
       >
         {step === 1 ? (
           <form onSubmit={handleRegister} className="lb-auth-form"><HaloSsoButton returnTo={next} mode="register"/>
-            <label className="grid gap-2 text-sm font-semibold">{lang==='en'?'Account type':'Jenis akun'}<select className={`w-full px-4 py-3 rounded-xl border ${input}`} value={accountType} onChange={e=>setAccountType(e.target.value)}><option value="PERSONAL">{lang==='en'?'Personal account':'Akun Personal'}</option><option value="COMPANY">{lang==='en'?'Company account':'Akun Perusahaan'}</option></select><small className="lb-auth-muted font-normal">{accountType==='PERSONAL'?(lang==='en'?'Create documents, apply for jobs and submit vacancies.':'Buat dokumen, lamar pekerjaan, dan ajukan lowongan.'):(lang==='en'?'Post vacancies and manage applicants after company verification.':'Pasang lowongan dan kelola pelamar setelah verifikasi perusahaan.')}</small></label>
+            <fieldset className="hk-auth-account-types"><legend>{lang==='en'?'Account type':'Jenis akun'}</legend><div>{[['PERSONAL',lang==='en'?'Job seeker':'Pencari kerja'],['COMPANY',lang==='en'?'Company':'Perusahaan']].map(([value,label])=><label key={value}><input type="radio" name="accountType" value={value} checked={accountType===value} onChange={()=>setAccountType(value)}/><span>{label}</span></label>)}</div><small className="lb-auth-muted font-normal">{accountType==='PERSONAL'?(lang==='en'?'Create documents, apply for jobs and submit vacancies.':'Buat dokumen, lamar pekerjaan, dan ajukan lowongan.'):(lang==='en'?'Post vacancies and manage applicants after company verification.':'Pasang lowongan dan kelola pelamar setelah verifikasi perusahaan.')}</small></fieldset>
             <label className="grid gap-2 text-sm font-black">
               {t.name}
               <div className="relative lb-auth-control">
@@ -303,7 +304,7 @@ export default function Register() {
           <form onSubmit={handleVerifyOtp} className="lb-auth-form">
             <label className="grid gap-2 text-sm font-black">
               {t.otp}
-              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode}/>
+              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode} autoSubmit disabled={loading}/>
             </label>
 
             <button disabled={loading || otpCode.length !== 6} className="lb-auth-primary">

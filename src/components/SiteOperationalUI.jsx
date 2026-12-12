@@ -1,5 +1,6 @@
+import HaloMobileNavigationV12 from './HaloMobileNavigationV12';
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { SiteAnnouncementContext } from './SiteAnnouncement';
 import { useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 
@@ -16,9 +17,9 @@ const safeLink = value => {
 export default function SiteOperationalUI({ config, ready, lang = 'id', theme = 'light', children }) {
   const location = useLocation();
   const user = useAuthStore(state => state.user);
-  const pathname = location.pathname || '/';
+  const pathname = (location.pathname || '/').replace(/\/+$/, '') || '/';
   const isAdmin = String(user?.role || '').toUpperCase() === 'ADMIN';
-  const exempt = /^(?:\/admin(?:\/|$)|\/login\/?$|\/forgot-password\/?$|\/(?:en\/)?(?:privacy|cookies|terms)\/?$)/.test(pathname);
+  const exempt = /^(?:\/admin(?:\/|$)|\/login\/?$|\/forgot-password\/?$|\/auth\/sso\/callback\/?$|\/(?:en\/)?(?:privacy|cookies|terms)\/?$)/.test(pathname);
   const dark = theme === 'dark';
   const maintenance = config?.maintenance || {};
   const active = ready && maintenance.enabled && !isAdmin && !exempt;
@@ -30,13 +31,13 @@ export default function SiteOperationalUI({ config, ready, lang = 'id', theme = 
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-  const canShowNotice = dismissed!==noticeKey && ready && notice.enabled && !active && !pathname.startsWith('/admin') &&
+  const canShowNotice = dismissed!==noticeKey && ready && notice.enabled && !active && !/^(?:\/admin|\/dashboard|\/account-settings|\/auth\/sso\/callback)(?:\/|$)/.test(pathname) &&
     (notice.scope !== 'HOME' || (pathname === '/' || pathname === '/en')) &&
     (!notice.start || (validDate(notice.start) && now >= Date.parse(notice.start))) &&
     (!notice.end || (validDate(notice.end) && now <= Date.parse(notice.end)));
   const help = config?.help || {};
   const helpNumber = /^\d{8,16}$/.test(String(help.whatsapp || '')) ? String(help.whatsapp) : '';
-  const displayHelp = !active && ready && help.buttonEnabled && helpNumber && !pathname.startsWith('/admin') && !pathname.startsWith('/checkout');
+  const displayHelp = !active && ready && help.buttonEnabled && helpNumber && !pathname.startsWith('/admin') && !/^\/(?:dashboard\/)?checkout(?:\/|$)/.test(pathname);
   const noticeLink = safeLink(notice.link);
 
   if (active) return (
@@ -53,19 +54,13 @@ export default function SiteOperationalUI({ config, ready, lang = 'id', theme = 
     </div>
   );
 
-  return <>
-    {canShowNotice && (getText(notice, lang, 'title') || getText(notice, lang, 'body')) && (
-      <div className="hk-announcement">
-        <div role="status" className="hk-announcement-copy">
-          {getText(notice, lang, 'title') && <span className="font-semibold">{getText(notice, lang, 'title')}</span>}
-          <span className="min-w-0 break-words">{getText(notice, lang, 'body')}</span>
-          {!!noticeLink && <a href={noticeLink} rel={noticeLink.startsWith('https://') ? 'noopener noreferrer' : undefined} target={noticeLink.startsWith('https://') ? '_blank' : undefined} className="hk-announcement-cta">{lang === 'en' ? 'Learn more' : 'Selengkapnya'}</a>}
-        </div><button type="button" className="hk-announcement-close" aria-label={lang==='en'?'Dismiss announcement':'Tutup pengumuman'} onClick={()=>setDismissed(noticeKey)}><X size={18} aria-hidden="true"/></button>
-      </div>
-    )}
+  // Render through the public header instead of placing a separate banner above every route.
+  const announcement = canShowNotice ? { data: notice, link: noticeLink, dismiss: () => setDismissed(noticeKey) } : null;
+  return <SiteAnnouncementContext.Provider value={announcement}>
     {children}
-    {displayHelp && <a href={`https://wa.me/${helpNumber}`} target="_blank" rel="noopener noreferrer" aria-label={lang === 'en' ? 'Contact customer support via WhatsApp' : 'Hubungi bantuan lewat WhatsApp'} title={getText(help,lang,'hours') || ''} className="fixed bottom-5 right-5 z-[80] shadow-lg flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-3 focus-visible:ring-4 focus-visible:ring-emerald-300">
+    <HaloMobileNavigationV12/>
+    {displayHelp && <a href={`https://wa.me/${helpNumber}`} target="_blank" rel="noopener noreferrer" aria-label={lang === 'en' ? 'Contact customer support via WhatsApp' : 'Hubungi bantuan lewat WhatsApp'} title={getText(help,lang,'hours') || ''} className="hk-mobile-support fixed bottom-5 right-5 z-[80] shadow-lg flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-3 focus-visible:ring-4 focus-visible:ring-emerald-300">
       <span aria-hidden="true">◉</span><span>{lang === 'en' ? 'Support' : 'Bantuan'}</span>
     </a>}
-  </>;
+  </SiteAnnouncementContext.Provider>;
 }

@@ -15,7 +15,7 @@ test('admin has distinct protected routes and a fixed list type for each',()=>{
  for(const [path,tab] of [['paket','packages'],['promo','promos'],['transaksi','orders']]){
   assert.ok(app.includes(`path="/admin/${path}" element={<AdminRoute>`));
   assert.ok(app.includes(`tab="${tab}"`));
-  assert.ok(admin.includes(`path:'/admin/${path}',permission:'settings.view'`));
+  assert.ok(admin.includes(`path:'/admin/${path}',permission:'${tab==='orders'?'transactions.view':'settings.view'}'`));
  }
  assert.ok(!publication.includes('setTab(k)'));
 });

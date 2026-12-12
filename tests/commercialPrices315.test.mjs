@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('manual commercial services are API-driven offers only, with responsive layout',()=>{const p=read('src/pages/LokerDiscovery.jsx'),c=read('src/components/HaloManualPriceCatalog.jsx'),css=read('src/styles/HaloManualPriceCatalog.css');assert.match(p,/groups=\{s.data\?\.manualOffers\}/);assert.match(c,/Kode promo publikasi tidak berlaku/);assert.match(c,/Ajukan Penawaran/);assert.match(c,/kuota website/);assert.doesNotMatch(c,/checkout\?/);assert.match(css,/minmax\(min\(100%,14rem\),1fr\)/);});

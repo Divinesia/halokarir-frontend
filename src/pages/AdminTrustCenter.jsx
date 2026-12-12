@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import {Link} from 'react-router-dom';
+import {useAppStore} from '../store/appStore';
+import {TrustOverview,DuplicateReview} from '../components/HaloTrustCenter';
+import JobReportQueue from '../components/JobReportQueue';
+import {TableTabs} from '../components/LokerAdminTable';
+import {useEffect} from 'react';
+import api,{getApiErrorMessage} from '../api/axios';
+export default function AdminTrustCenter(){const en=useAppStore(s=>s.lang)==='en';const [access,setAccess]=useState(null),[error,setError]=useState(''),[tab,setTab]=useState('jobs'),[revision,setRevision]=useState(0);useEffect(()=>{let live=true;api.get('/admin/access').then(r=>{if(live)setAccess(r.data.access?.isSuperAdmin===true)}).catch(e=>{if(live)setError(getApiErrorMessage(e))});return()=>{live=false}},[]);if(error)return <p role="alert" className="lb-error">{error}</p>;if(access===null)return <p role="status">{en?'Loading…':'Memuat…'}</p>;if(!access)return <p role="alert">{en?'Super Admin access required.':'Khusus Super Admin.'}</p>;return <div className="hk-trust-center"><TrustOverview en={en} revision={revision}/><section className="lb-panel"><TableTabs value={tab} onChange={setTab} options={[["jobs",en?'Vacancy reports':'Laporan Lowongan'],["companies",en?'Company reports':'Laporan Perusahaan'],["duplicates",en?'Duplicate detection':'Indikasi Duplikasi']]}/><div className="hk-trust-toolbar"><Link className="lb-button lb-outline" to="/admin/lowongan">{en?'Manage vacancies':'Kelola Lowongan'}</Link><Link className="lb-button lb-outline" to="/admin/perusahaan">{en?'Company verification':'Verifikasi Perusahaan'}</Link></div></section>{tab==='duplicates'?<DuplicateReview en={en}/>:<JobReportQueue key={tab} company={tab==='companies'} en={en} onReviewed={()=>setRevision(v=>v+1)}/>}</div>}

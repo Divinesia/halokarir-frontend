@@ -71,7 +71,7 @@ export const configureAdsTracking = (config = {}) => {
 
 /** @returns {boolean} Whether the event was dispatched to at least one opted-in, configured destination. */
 export const trackMarketingEvent = (eventName, params = {}, { dedupeId = null, adsType = '' } = {}) => {
-  const allowed = new Set(['sign_up', 'job_apply', 'view_pricing', 'begin_checkout', 'purchase', 'marketing_cta']);
+  const allowed = new Set(['sign_up', 'job_apply', 'view_pricing', 'begin_checkout', 'purchase', 'marketing_cta', 'search', 'view_job', 'click_apply', 'begin_application', 'submit_application', 'begin_job_post', 'save_job_draft', 'submit_job_review', 'view_article', 'publish_job']);
   if (!allowed.has(eventName)) return false;
   const choice = preferences();
   const adsLabel = adsType === 'signup' ? (runtimeSignupLabel??SIGNUP_LABEL) : adsType === 'purchase' ? (runtimePurchaseLabel??PURCHASE_LABEL) : '';
@@ -136,7 +136,7 @@ export const trackMarketingPageView = (location) => {
     return false;
   }
   const rawPath = String(location?.pathname || '/').slice(0, 240);
-  if(!newsMatch(rawPath)&&!/^\/(?:en(?:\/|$))?(?:$|(?:lowongan-kerja|artikel|perusahaan|harga|cv-builder|kontak|faq)(?:\/[^/]+){0,2}\/?$)/.test(rawPath))return false;
+  if(!newsMatch(rawPath)&&!/^\/(?:en(?:\/|$))?(?:$|(?:lowongan-kerja|artikel|perusahaan|harga|cv-builder|kontak|faq|panduan|panduan-perusahaan)(?:\/[^/]+){0,2}\/?$)/.test(rawPath))return false;
   // Only the allowlisted public routes above may be tracked.
   const pathname = rawPath;
   const search = String(location?.search || '').slice(0, 2048);
@@ -156,8 +156,11 @@ export const trackMarketingPageView = (location) => {
   const query = filtered.toString();
   const pageLocation = `${window.location.origin}${pathname}${query ? `?${query}` : ''}`;
   window.gtag('event', 'page_view', {
-    send_to: trackingDestination.gaId, site_code:siteCode, page_location: pageLocation, page_path: pathname,
+    send_to: trackingDestination.gaId, site_code:siteCode, page_location: pageLocation, page_path: pathname, page_referrer: window.location.origin+'/',
   });
   lastPageViewSignature = signature;
   return true;
 };
+
+// UX analytics are non-critical and must never interrupt a user's task.
+export function trackJourneyEvent(event,params={}){try{return trackMarketingEvent(event,params);}catch{return false;}}

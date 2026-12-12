@@ -1,0 +1,25 @@
+.hk-mobile-navigation-v12{display:none}
+@media(max-width:900px){
+ :root{--hk-bottom-nav-space:calc(64px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--hk-bottom-nav-space)}
+ .hk-mobile-navigation-v12{display:flex;position:fixed;z-index:60;bottom:0;left:0;right:0;align-items:stretch;justify-content:space-evenly;box-sizing:border-box;min-height:var(--hk-bottom-nav-space);padding:5px max(6px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));background:var(--lb-surface,#fff);color:var(--lb-ink,#334155);border-top:1px solid var(--lb-line,#e2e8f0);box-shadow:0 -2px 12px #0f172a0d;gap:2px}
+ .dark .hk-mobile-navigation-v12,[data-theme=dark] .hk-mobile-navigation-v12{background:#111827;color:#dbe4ef;border-color:#334155}
+ .hk-mobile-navigation-v12 :is(a,button){flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;text-align:center;font:inherit;font-size:11px;line-height:1.2;color:inherit;text-decoration:none;border:0;background:transparent;border-radius:8px;padding:2px;cursor:pointer;overflow-wrap:anywhere}
+ .hk-mobile-navigation-v12 :is(a,button) svg{flex:none}
+ .hk-mobile-navigation-v12 a[aria-current=page]{color:var(--lb-primary,#d90062);font-weight:700;background:#64748b12}
+ .hk-mobile-navigation-v12 :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+ #root:has(.hk-mobile-navigation-v12[data-hk-mobile-scope=public]){padding-bottom:var(--hk-bottom-nav-space)}
+ .lb-workspace:has(>.hk-mobile-navigation-v12){padding-bottom:var(--hk-bottom-nav-space)}
+ .hk-admin-shell:not(.lb-workspace):has(>.hk-mobile-navigation-v12){padding-bottom:var(--hk-bottom-nav-space);box-sizing:border-box}
+ body:has(.hk-mobile-navigation-v12) .hk-mobile-support{bottom:calc(var(--hk-bottom-nav-space) + 12px)}
+ body:has(.hk-mobile-navigation-v12) .hk-trust-apply-bar{bottom:var(--hk-bottom-nav-space);scroll-margin-bottom:var(--hk-bottom-nav-space)}
+ body:has([data-hk-cookie-open="true"], [aria-modal=true]:not([hidden]), dialog[open], .swal2-container, .hk-mobile-overlay, .lb-workspace-overlay, .lb-admin-mobile-overlay) .hk-mobile-navigation-v12{display:none}
+ /* When an actual bottom anchor ad is detected, keep the nav in page flow, never overlay the ad. */
+ body:has(ins.adsbygoogle[data-anchor-status="displayed"]) .hk-mobile-navigation-v12[data-hk-mobile-scope=public]{position:relative;bottom:auto;z-index:auto}
+ body:has(ins.adsbygoogle[data-anchor-status="displayed"]) #root:has(.hk-mobile-navigation-v12[data-hk-mobile-scope=public]){padding-bottom:0}
+}
+/* Match the existing drawer breakpoint, not desktop navigation. */
+
+@media(max-width:900px){
+ main:has(>.hk-mobile-navigation-v12[data-hk-mobile-scope=legacy]),.hk-shell:has(>.hk-mobile-navigation-v12[data-hk-mobile-scope=legacy]){padding-bottom:var(--hk-bottom-nav-space)}
+ @media(prefers-color-scheme:dark){.hk-mobile-navigation-v12[data-hk-mobile-scope=legacy]{background:#18181b;color:#e4e4e7;border-color:#3f3f46}}
+}

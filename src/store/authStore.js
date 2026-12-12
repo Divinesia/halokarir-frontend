@@ -1,3 +1,4 @@
+import {alertDialog} from '../utils/haloAlertsV16d';
 import {universalPublicDocument,universalAccountDocument} from '../utils/haloUniversalPublic.mjs';
 import { create } from 'zustand';
 import { normalizePhoneCountryCode } from '../utils/phoneCountry.mjs';
@@ -130,6 +131,8 @@ export const useAuthStore = create((set, get) => ({
         const data = await response.json().catch(() => ({}));
         if (!response.ok || (all?data.success!==true:data.status !== 'success')) throw new Error(data.message || 'Belum berhasil keluar. Silakan coba lagi.');
         broadcastAuthEvent('logout');
+        const central = networkAccountTarget(data.networkAccountUrl,window.location.origin);
+        if(central){set({user:null,token:null,status:'anonymous',lastSessionError:''});window.location.replace(central);return true;}
         const target = networkSignoutTarget(data.networkSignoutUrl, window.location.origin);
         if (target) { window.location.replace(target); return true; }
         set({user:null,token:null,status:'anonymous',lastSessionError:''});
@@ -138,7 +141,7 @@ export const useAuthStore = create((set, get) => ({
         // Do not report success or redirect while the server session might be live.
         set({user:previous.user,token:previous.token,status:previous.user?'authenticated':'error',lastSessionError:'AUTH_LOGOUT_UNAVAILABLE'});
         scheduleRefresh();
-        window.alert(error?.message || 'Belum berhasil keluar. Periksa koneksi dan coba lagi.');
+        (await alertDialog(error?.message || 'Belum berhasil keluar. Periksa koneksi dan coba lagi.'));
         return false;
       } finally { logoutPromise=null; }
     })();
@@ -149,6 +152,9 @@ export const useAuthStore = create((set, get) => ({
 }));
 
 // Only follow a same-network HTTPS signout handoff. The server signs the ticket.
+export function networkAccountTarget(raw,currentOrigin=window.location.origin){
+  try{const u=new URL(raw);return u.origin===currentOrigin&&u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&((u.pathname==='/'&&!u.search)||(u.origin==='https://halokarir.com'&&u.pathname==='/account'&&u.search==='?mode=login'))?u.href:null;}catch{return null;}
+}
 export function networkSignoutTarget(raw, currentOrigin) {
   try { const u=new URL(raw); const here=new URL(currentOrigin);
     if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname!=='/auth/sso/signout'||u.search||u.origin===here.origin||!/^#[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(u.hash))return null;

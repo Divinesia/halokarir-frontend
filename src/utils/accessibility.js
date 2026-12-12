@@ -1,21 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-  '[contenteditable="true"]',
-].join(',');
+import {dialogTabStops,isVisibleFocusTarget,tabWrapTarget} from './modalFocus.mjs';
 
 const dialogStack = [];
 let scrollLockCount = 0;
 let originalBodyOverflow = '';
-
-const visibleFocusable = (root) => Array.from(root?.querySelectorAll?.(FOCUSABLE_SELECTOR) || [])
-  .filter((node) => !node.hasAttribute('hidden') && node.getAttribute('aria-hidden') !== 'true' && node.getClientRects().length > 0);
 
 const lockDocumentScroll = () => {
   if (typeof document === 'undefined') return;
@@ -56,13 +45,14 @@ export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
 
     const focusInitial = () => {
       if (dialogStack.at(-1) !== token) return;
-      const autofocus = dialog.querySelector('[data-autofocus="true"]');
-      const first = autofocus || visibleFocusable(dialog)[0] || dialog;
+      const autofocus = Array.from(dialog.querySelectorAll('[data-autofocus="true"]')).find(isVisibleFocusTarget);
+      const first = autofocus || dialogTabStops(dialog)[0] || dialog;
       if (first instanceof HTMLElement) first.focus({ preventScroll: true });
     };
     const frame = requestAnimationFrame(focusInitial);
 
     const onKeyDown = (event) => {
+      if (document.querySelector('.swal2-container:not(.swal2-backdrop-hide) .swal2-popup:not(.swal2-toast)')) return;
       if (dialogStack.at(-1) !== token) return;
       if (event.key === 'Escape' && closeOnEscape) {
         event.preventDefault();
@@ -71,32 +61,23 @@ export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
         return;
       }
       if (event.key !== 'Tab') return;
-      const focusable = visibleFocusable(dialog);
-      if (!focusable.length) {
-        event.preventDefault();
-        dialog.focus({ preventScroll: true });
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      const target=tabWrapTarget(dialogTabStops(dialog),document.activeElement,event.shiftKey,dialog);
+      if(target){event.preventDefault();target.focus();}
     };
 
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown, true);
+      const wasTop=dialogStack.at(-1)===token;
       const index = dialogStack.lastIndexOf(token);
       if (index >= 0) dialogStack.splice(index, 1);
       unlockDocumentScroll();
       const previous = previousFocusRef.current;
-      if (previous?.isConnected) requestAnimationFrame(() => previous.focus({ preventScroll: true }));
+      const remainingTop=dialogStack.at(-1);
+      if(wasTop&&previous)requestAnimationFrame(()=>{
+        if(dialogStack.at(-1)===remainingTop&&isVisibleFocusTarget(previous))previous.focus({preventScroll:true});
+      });
     };
   }, [open, closeOnEscape]);
 

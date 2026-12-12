@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const source=fs.readFileSync(new URL('../src/components/JobSeekerV17.jsx',import.meta.url),'utf8');
+test('job seeker panel is personal-only and public search links to dashboard',()=>{const dash=fs.readFileSync(new URL('../src/pages/LokerDashboard.jsx',import.meta.url),'utf8');assert.match(dash,/!demo&&!company&&<JobSeekerV17/);assert.match(fs.readFileSync(new URL('../src/pages/LokerPublicJobs.jsx',import.meta.url),'utf8'),/dashboard#job-seeker-v17/);});
+test('job alert defaults off, sends expected owner and revision, confirms deletion',()=>{assert.match(source,/frequency:'OFF'/);assert.match(source,/expectedOwnerId:uid/);assert.match(source,/updatedAt:s.updatedAt/);assert.match(source,/await confirmDialog/);assert.match(source,/notifications\/read/);assert.match(source,/Bukan penilaian kelayakan kerja/);});

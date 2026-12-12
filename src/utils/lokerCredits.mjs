@@ -1,3 +1,3 @@
 export function creditEligible(g,environment,now=Date.now()){return g.remaining>0&&new Date(g.expiresAt).getTime()>now&&(g.order?.environment==='manual'||!!environment&&g.order?.environment===environment)}
 export function creditOrder(a,b){return Number(a.order?.publicationScope==='NETWORK')-Number(b.order?.publicationScope==='NETWORK')||new Date(a.expiresAt)-new Date(b.expiresAt)||a.id-b.id}
-export function creditScopeName(g,en=false){return g.order?.publicationScope==='NETWORK'?(en?'Network':'Jaringan'):(g.order?.scopeSite?.name||g.order?.originSite?.name||(en?'Local / legacy':'Lokal / lama'))}
+export function creditScopeName(g,en=false){return g.order?.publicationScope==='NETWORK'?(en?'Network':'Jaringan'):(g.order?.scopeSite?.name||g.order?.originSite?.name||(en?'Local credits':'Kuota lokal'))}

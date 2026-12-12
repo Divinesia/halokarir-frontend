@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('health panel is super-admin only, manually refreshed, and distinguishes real state from configuration',()=>{assert.match(read('src/pages/AdminOperationalOverview.jsx'),/superAdmin&&<HaloSystemHealthV16/);const s=read('src/components/HaloSystemHealthV16.jsx');assert.match(s,/\/admin\/network\/health/);assert.match(s,/AbortController/);assert.match(s,/Registry status is not a DNS/);assert.match(s,/Snapshot unavailable/);assert.doesNotMatch(s,/setInterval/);});

@@ -1,0 +1,36 @@
+/* Shared UI polish. Do not apply layout overrides to document/CV preview or rich-text content. */
+.hk-workspace-skip{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:2100;transform:translateY(calc(-100% - 16px));max-width:calc(100% - 16px);padding:12px 16px;min-height:44px;border-radius:8px;background:var(--cat-ink,#18181b);color:var(--cat-surface,#fff);border:1px solid currentColor;font-weight:650;text-align:start;pointer-events:none}
+.hk-workspace-skip:focus{transform:none;pointer-events:auto;outline:2px solid var(--cat-focus,#2563eb);outline-offset:2px}
+.hk-catalyst-shell .hk-cat-content:focus-visible{outline:2px solid var(--cat-focus,#2563eb);outline-offset:-3px}
+:root :is(.lb-table-wrap,.pm-admin-table-scroll,.hk-int-scroll)[tabindex="0"]{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+:root :is(.lb-table-wrap,.pm-admin-table-scroll,.hk-int-scroll)[tabindex="0"]:focus-visible{outline:2px solid var(--cat-focus,var(--lb-focus,#2563eb));outline-offset:-2px}
+.hk-catalyst-shell .hk-cat-content :is(.lb-table-toolbar,.lb-search-form,.lb-table-tabs){min-width:0;max-width:100%;flex-wrap:wrap}
+.hk-catalyst-shell .hk-cat-content :is(.lb-table-toolbar,.lb-search-form) :is(input,select){min-width:0;max-width:100%}
+:root :is(.lb-form-dialog,.lb-editor-dialog) :is(h2,p,label){overflow-wrap:anywhere}
+:root :is(.lb-form-dialog,.lb-editor-dialog) :is(header,.lb-editor-dialog-header)>div{min-width:0}
+:root :is(.lb-form-dialog-close,.lb-editor-dialog-close){flex:none;min-width:44px;min-height:44px}
+@media(max-width:640px){
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay),.lb-editor-dialog-overlay){padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay)>.lb-form-dialog,.lb-editor-dialog){max-height:calc(100dvh - max(8px,env(safe-area-inset-top,0px)) - max(8px,env(safe-area-inset-bottom,0px)));max-width:100%}
+ :root :is(.lb-form-dialog-body,.lb-editor-dialog-body){min-height:0;overscroll-behavior:contain;scroll-padding-block:12px}
+ :root :is(.lb-form-dialog-body,.lb-editor-dialog-body) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;min-width:0;max-width:100%}
+ :root :is(.lb-form-dialog-body,.lb-editor-dialog-footer) .lb-button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ .hk-catalyst-shell .hk-cat-content :is(.lb-table-toolbar,.lb-search-form) :is(input,select){font-size:16px;min-height:44px}
+ .hk-catalyst-shell .hk-cat-content .lb-search-form input{flex:1 1 100%;width:100%}
+ .hk-catalyst-shell .hk-cat-content .lb-search-form>button{flex:1 1 auto;min-height:44px}
+ .hk-v17b-bell{min-width:44px;min-height:44px}
+}
+@media(max-width:380px){
+ .hk-catalyst-shell .lb-workspace-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px!important}
+ .hk-catalyst-shell .lb-workspace-header>.lb-workspace-mobile{grid-column:1;grid-row:1;min-width:44px;min-height:44px}
+ .hk-catalyst-shell .lb-workspace-header>.lb-workspace-tools{grid-column:2;grid-row:1;justify-content:flex-end;min-width:0;max-width:100%;flex-wrap:wrap}
+ .hk-catalyst-shell .lb-workspace-header>strong{grid-column:1/-1;grid-row:2;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding-inline:4px}
+ .hk-catalyst-shell .lb-workspace-header .lb-workspace-tools>button{min-width:44px;min-height:44px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay),.lb-editor-dialog-overlay){padding:6px}
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay)>.lb-form-dialog,.lb-editor-dialog){max-height:calc(100dvh - 12px)}
+ :root :is(.lb-form-dialog>header,.lb-editor-dialog-header,.lb-editor-dialog-footer){padding-block:8px}
+ :root .lb-editor-dialog-body{padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){.hk-mobile-navigation-v12 :is(a,button),.hk-workspace-skip,.lb-form-dialog,.lb-editor-dialog{transition:none;animation:none}}

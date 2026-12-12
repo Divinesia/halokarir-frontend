@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react';
+import {useLocation} from 'react-router-dom';
 import {useModalA11y} from '../utils/accessibility';
 
 // Adaptation of Catalyst SidebarSection / SidebarHeading for React Router and
@@ -15,6 +16,8 @@ export function CatalystNavSection({title,children}) {
 export function useCatalystDrawer(open,setOpen) {
   const sidebarRef=useModalA11y(open,()=>setOpen(false));
   const triggerRef=useRef(null),mainRef=useRef(null);
+  const {key}=useLocation(),previousKey=useRef(key);
+  useEffect(()=>{if(previousKey.current!==key){previousKey.current=key;setOpen(false);}},[key,setOpen]);
   useEffect(()=>{
     if(!open)return;
     const media=window.matchMedia('(max-width: 900px)');
@@ -28,4 +31,8 @@ export function useCatalystDrawer(open,setOpen) {
     return()=>{media.removeEventListener('change',resize);main.inert=wasInert;};
   },[open,setOpen]);
   return {sidebarRef,triggerRef,mainRef};
+}
+
+export function WorkspaceSkipLink({en,targetId}){
+ return <button type="button" className="hk-workspace-skip" onClick={()=>{const target=document.getElementById(targetId);target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest',behavior:'instant'});}}>{en?'Skip to main content':'Lewati ke konten utama'}</button>;
 }

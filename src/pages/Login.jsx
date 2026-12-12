@@ -1,3 +1,5 @@
+import {loginVerification} from '../utils/loginVerificationV16b.mjs';
+import HaloRecoveryRequestV15 from '../components/HaloRecoveryRequestV15';
 import HaloOtpField from '../components/HaloOtpField';
 import HaloSsoButton from '../components/HaloSsoButton';
 import {onboardingDestination,registerPath,suggestedAccount,accountDestination} from '../utils/lokerMarketing.mjs';
@@ -5,7 +7,7 @@ import { PageSkeleton } from '../components/LoadingSkeleton';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Eye, EyeOff, KeyRound, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api from '../api/axios';
 import { hasActiveToken, refreshAccessSession, useAuthStore } from '../store/authStore';
@@ -22,6 +24,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
+  const [needsTotp,setNeedsTotp]=useState(false),[totp,setTotp]=useState(''),[challenge,setChallenge]=useState(''),[recoveryMode,setRecoveryMode]=useState(false);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -31,6 +34,7 @@ export default function Login() {
   const { theme, lang } = useAppStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const recoveryPage=new URLSearchParams(location.search).get('mode')==='recovery';
   const sessionUser = useAuthStore(state => state.user);
   const sessionToken = useAuthStore(state => state.token);
   const sessionStatus = useAuthStore(state => state.status);
@@ -42,11 +46,11 @@ export default function Login() {
   const t = useMemo(() => ({
     title: lang === 'id' ? 'Masuk ke akun Anda' : 'Sign in to your account',
     sub: lang === 'id' ? 'Lanjutkan aktivitas karier, dokumen, atau rekrutmen Anda.' : 'Continue your career, document or recruitment activities.',
-    titleOtp: lang === 'id' ? 'Verifikasi keamanan' : 'Security verification',
+    titleOtp: lang === 'id' ? 'Verifikasi email' : 'Verify your email',
     otpSub: lang === 'id' ? `Kode OTP 6 digit telah dikirim ke ${email}.` : `A 6-digit OTP code was sent to ${email}.`,
     email: lang === 'id' ? 'Alamat Email' : 'Email Address',
     password: lang === 'id' ? 'Kata Sandi' : 'Password',
-    otp: lang === 'id' ? 'Kode OTP' : 'OTP Code',
+    otp: lang === 'id' ? 'Kode OTP email' : 'Email OTP code',
     login: lang === 'id' ? 'Masuk' : 'Sign In',
     verify: lang === 'id' ? 'Verifikasi OTP' : 'Verify OTP',
     checking: lang === 'id' ? 'Memeriksa...' : 'Checking...',
@@ -82,15 +86,20 @@ export default function Login() {
     setLoading(true);
     try {
       const response = await api.post('/auth/login', { email, password });
-      if (response.data?.status === 'require_otp') {
+      const method=loginVerification(response.data);
+      if (!method) throw new Error('LOGIN_UI_MISMATCH');
+      if (method) {
+        const authenticator=method==='AUTHENTICATOR';
+        setRecoveryMode(false);setNeedsTotp(authenticator);setChallenge(authenticator?response.data.challenge:'');setTotp('');
+        if(authenticator)setPassword('');
         setStep(2);
-        setCountdown(60);
+        setCountdown(authenticator?0:60);
         setOtpCode('');
       }
     } catch (error) {
       await alertError(
         lang === 'id' ? 'Gagal Masuk' : 'Login Failed',
-        localizedApiError(error, lang, lang === 'id' ? 'Email atau kata sandi tidak sesuai.' : 'The email or password is incorrect.')
+        error.message==='LOGIN_UI_MISMATCH'?(lang==='id'?'Metode verifikasi tidak cocok. Muat ulang halaman login atau hubungi dukungan.':'Verification method mismatch. Reload the sign-in page or contact support.'):localizedApiError(error, lang, lang === 'id' ? 'Email atau kata sandi tidak sesuai.' : 'The email or password is incorrect.')
       );
     } finally {
       setLoading(false);
@@ -98,10 +107,14 @@ export default function Login() {
   };
 
   const handleResendOtp = async () => {
-    if (countdown > 0 || loading) return;
+    if (needsTotp || countdown > 0 || loading) return;
     setLoading(true);
     try {
-      await api.post('/auth/login', { email, password });
+      const response=await api.post('/auth/login', { email, password });
+      const method=loginVerification(response.data);
+      if(!method){setStep(1);setPassword('');setOtpCode('');setCountdown(0);throw new Error('LOGIN_UI_MISMATCH');}
+      if(method==='AUTHENTICATOR'){setRecoveryMode(false);setNeedsTotp(true);setChallenge(response.data.challenge);setPassword('');setTotp('');setOtpCode('');setCountdown(0);return;}
+      setNeedsTotp(false);setChallenge('');setTotp('');setOtpCode('');
       setCountdown(60);
       Swal.fire({
         toast: true,
@@ -114,7 +127,7 @@ export default function Login() {
         color: theme === 'dark' ? '#fff' : '#111827'
       });
     } catch (error) {
-      await alertError(lang === 'id' ? 'Gagal Mengirim Kode' : 'Could Not Resend Code', localizedApiError(error, lang, lang === 'id' ? 'Gagal mengirim ulang OTP.' : 'Failed to resend the OTP.'));
+      await alertError(lang === 'id' ? 'Gagal Mengirim Kode' : 'Could Not Resend Code', error.message==='LOGIN_UI_MISMATCH'?(lang==='id'?'Metode verifikasi berubah. Muat ulang halaman dan masuk kembali.':'Verification changed. Reload and sign in again.'):localizedApiError(error, lang, lang === 'id' ? 'Gagal mengirim ulang OTP.' : 'Failed to resend the OTP.'));
     } finally {
       setLoading(false);
     }
@@ -122,9 +135,11 @@ export default function Login() {
 
   const handleVerifyOtp = async (event) => {
     event.preventDefault();
+    if(loading)return;
     setLoading(true);
     try {
-      const verifyRes = await api.post('/auth/verify-login-otp', { email, otpCode });
+      const verifyRes = await api.post('/auth/verify-login-otp', { email, ...(needsTotp?{challenge,authenticatorCode:totp.trim()}: {otpCode}) });
+      setTotp('');setChallenge('');setPassword('');setOtpCode('');
       login(verifyRes.data.user, verifyRes.data.token);
       await Swal.fire({
         icon: 'success',
@@ -137,9 +152,10 @@ export default function Login() {
       });
       navigate(verifyRes.data.user.role === 'ADMIN' ? '/admin' : resumeFor(verifyRes.data.user), { replace: true });
     } catch (error) {
+      if(['LOGIN_RESTART','OTP_ALREADY_USED','SESSION_REVOKED'].includes(error?.response?.data?.code)){setStep(1);setNeedsTotp(false);setChallenge('');setTotp('');setOtpCode('');setPassword('');setCountdown(0);setRecoveryMode(false);}
       await alertError(
         lang === 'id' ? 'Verifikasi Gagal' : 'Verification Failed',
-        localizedApiError(error, lang, lang === 'id' ? 'Kode OTP salah atau telah kedaluwarsa.' : 'Incorrect or expired OTP code.')
+        localizedApiError(error, lang, needsTotp?(lang==='id'?'Kode Authenticator tidak valid. Coba kode baru atau masuk kembali.':'Invalid authenticator code. Try a new code or sign in again.'):(lang === 'id' ? 'Kode OTP salah atau telah kedaluwarsa.' : 'Incorrect or expired OTP code.'))
       );
     } finally {
       setLoading(false);
@@ -166,6 +182,7 @@ export default function Login() {
     );
   }
 
+  if(recoveryPage)return <div className="lb-auth-page" data-auth-theme={theme}><Helmet><title>{lang==='en'?'Account recovery':'Pemulihan akses akun'} | HaloKarir</title><meta name="robots" content="noindex,nofollow"/></Helmet><StoreNavbar/><AuthShell theme={theme} lang={lang} step={null} title={lang==='en'?'Account recovery':'Pemulihan akses akun'} subtitle={lang==='en'?'Request help if you cannot access your authenticator.':'Ajukan bantuan jika Anda tidak dapat mengakses aplikasi Authenticator.'}><HaloRecoveryRequestV15 en={lang==='en'}/><Link className="lb-auth-link" to={'/login?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),mode:'login',legacy:'1'})}>{lang==='en'?'Back to sign in':'Kembali ke halaman masuk'}</Link></AuthShell><StoreFooter/></div>;
   return (
     <div className="lb-auth-page" data-auth-theme={theme}>
       <Helmet>
@@ -180,8 +197,8 @@ export default function Login() {
         theme={theme}
         lang={lang}
         step={step}
-        title={step === 1 ? t.title : t.titleOtp}
-        subtitle={step === 1 ? t.sub : t.otpSub}
+        title={step === 1 ? t.title : needsTotp?(recoveryMode?(lang==='id'?'Gunakan kode pemulihan':'Use a recovery code'):(lang==='id'?'Verifikasi Authenticator':'Authenticator verification')):t.titleOtp}
+        subtitle={step === 1 ? t.sub : needsTotp?(recoveryMode?(lang==='id'?'Masukkan salah satu kode pemulihan yang disimpan saat aktivasi.':'Enter one of the recovery codes saved during setup.'):(lang==='id'?'Buka Google Authenticator atau aplikasi sejenis, lalu masukkan kode 6 digit yang sedang aktif. OTP email tidak diperlukan.':'Open your authenticator app and enter its current 6-digit code. No email OTP is needed.')):t.otpSub}
       >
         {step === 1 ? (
           <form onSubmit={handleLogin} className="lb-auth-form">
@@ -237,23 +254,30 @@ export default function Login() {
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="lb-auth-form">
-            <label className="grid gap-2 text-sm font-black">
+            {!needsTotp&&<label className="grid gap-2 text-sm font-black">
               {t.otp}
-              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode}/>
-            </label>
+              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode} autoSubmit disabled={loading}/>
+            </label>}
 
-            <button disabled={loading || otpCode.length !== 6} className="lb-auth-primary">
-              {loading ? t.checking : t.verify}
+            {needsTotp&&<>
+              <div className="hk-portal-auth-notice" role="status"><ShieldCheck size={20} aria-hidden="true"/><div><strong>{lang==='id'?'Authenticator aktif':'Authenticator enabled'}</strong><p>{lang==='id'?'Tidak ada OTP login yang dikirim melalui email.':'No sign-in OTP is sent by email.'}</p></div></div>
+              <label className="grid gap-2 text-sm font-black">{recoveryMode?(lang==='id'?'Kode pemulihan':'Recovery code'):(lang==='id'?'Kode Authenticator':'Authenticator code')}
+                {recoveryMode?<input className={input} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={24} required value={totp} onChange={e=>setTotp(e.target.value)} placeholder={lang==='id'?'24 karakter kode pemulihan':'24-character recovery code'}/>:<HaloOtpField autoComplete="off" label={lang==='id'?'Kode Authenticator':'Authenticator code'} value={totp} onChange={setTotp} autoSubmit disabled={loading}/>}
+              </label>
+              <button type="button" disabled={loading} className="text-sm font-bold lb-auth-link" onClick={()=>{setRecoveryMode(v=>!v);setTotp('')}}>{recoveryMode?(lang==='id'?'Gunakan kode Authenticator':'Use authenticator code'):(lang==='id'?'Gunakan kode pemulihan':'Use a recovery code')}</button>
+            </>}
+            <button disabled={loading || (needsTotp?(!challenge||!(recoveryMode?/^[a-f0-9]{24}$/i:/^\d{6}$/).test(totp.trim())):otpCode.length !== 6)} className="lb-auth-primary">
+              {loading ? t.checking : needsTotp?(lang==='id'?'Verifikasi Authenticator':'Verify authenticator'):t.verify}
             </button>
 
             <div className="text-center space-y-3">
-              {countdown > 0
+              {!needsTotp&&(countdown > 0
                 ? <p className={`text-xs ${muted}`}>{t.wait} <span className="font-black lb-auth-link">{countdown}s</span></p>
-                : <button type="button" onClick={handleResendOtp} className="text-sm font-black lb-auth-link">{t.resend}</button>}
+                : <button type="button" onClick={handleResendOtp} className="text-sm font-black lb-auth-link">{t.resend}</button>)}
               <button
                 type="button"
                 onClick={() => {
-                  setStep(1);
+                  setStep(1);setNeedsTotp(false);setTotp('');setChallenge('');setPassword('');setRecoveryMode(false);
                   setOtpCode('');
                   setCountdown(0);
                 }}
@@ -265,6 +289,7 @@ export default function Login() {
           </form>
         )}
 
+        {(step===1||needsTotp)&&<p className="lb-auth-bottom"><Link className="lb-auth-link" to={'/login?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),mode:'recovery',legacy:'1'})}>{lang==='en'?'Account access help':'Bantuan akses akun'}</Link></p>}
         <p className="lb-auth-bottom">
           {t.noAccount}{' '}
           <Link to={registerPath(returnTo,suggestedAccount(returnTo))} className="font-black lb-auth-link hover:underline">{t.register}</Link>

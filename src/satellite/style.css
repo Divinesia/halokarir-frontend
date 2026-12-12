@@ -34,3 +34,5 @@ main{width:100%;min-width:0;}h1,h2,h3{font-weight:600;letter-spacing:-.025em;}.c
 .hk-cat-satellite :is(img,video){max-width:100%;}
 .hk-cat-satellite :is(input,select,textarea){min-width:0;max-width:100%;}
 @media(max-width:639px){.hk-cat-satellite :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;} .hk-cat-satellite :is(button,.button){min-height:44px;}}
+
+.dashboard .hk-satellite-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;margin-block:16px}.dashboard .hk-satellite-pager button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:7px;font-size:12px}.dashboard .hk-satellite-pager span{width:auto;white-space:nowrap;font-size:12px;text-align:center}

@@ -1,0 +1,34 @@
+/* Compact operational cards; scoped to account recovery and trust summaries. */
+.hk-recovery-panel{min-width:0;border:1px solid var(--lb-line);border-radius:12px;background:var(--lb-surface);color:var(--lb-ink);padding:14px 16px;margin-bottom:18px;overflow-wrap:anywhere}
+.hk-recovery-header,.hk-panel-header{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.hk-panel-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.hk-recovery-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--lb-muted) 10%,var(--lb-surface));color:var(--lb-ink)}
+.hk-recovery-header h3,.hk-panel-header h2{font-size:16px;font-weight:650;line-height:1.4;margin:0 0 3px;color:var(--lb-ink)}
+.hk-panel-copy p{font-size:13px;line-height:1.55;color:var(--lb-muted);margin:0}
+.hk-recovery-status{display:inline-block;font-size:12px;font-weight:600;color:var(--lb-muted);margin-top:6px}
+.hk-recovery-status.is-pending{color:#9a5208}html[data-theme=dark] .hk-recovery-status.is-pending{color:#fcd38a}
+.hk-recovery-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;min-width:0}
+button.hk-admin-utility,button.hk-recovery-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--lb-line);border-radius:8px;background:var(--lb-surface);color:var(--lb-ink);font:inherit;cursor:pointer;box-shadow:none}
+button.hk-admin-utility{width:44px;min-width:44px;height:44px;padding:0;flex:none}
+button.hk-recovery-toggle{padding:8px 12px;gap:6px;font-size:13px;font-weight:600;white-space:normal;max-width:100%}
+button.hk-admin-utility:hover:not(:disabled),button.hk-recovery-toggle:hover{background:color-mix(in srgb,var(--lb-muted) 9%,var(--lb-surface))}
+button.hk-admin-utility:focus-visible,button.hk-recovery-toggle:focus-visible{outline:2px solid var(--lb-focus,#2563eb);outline-offset:2px}
+button.hk-admin-utility:disabled{opacity:.45;cursor:not-allowed}
+.hk-recovery-body{border-top:1px solid var(--lb-line);margin-top:12px;padding-top:12px;display:grid;gap:10px;min-width:0}
+.hk-recovery-body[hidden]{display:none}
+.hk-recovery-note,.hk-recovery-empty,.hk-recovery-result{font-size:13px;line-height:1.6;margin:0;color:var(--lb-muted)}
+.hk-recovery-note{background:color-mix(in srgb,var(--lb-muted) 6%,var(--lb-surface));border-radius:8px;padding:10px 12px}
+.hk-recovery-result,.hk-recovery-panel>.lb-error{margin-top:10px}
+.hk-recovery-request{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--lb-line);border-radius:8px;padding:12px;min-width:0}
+.hk-recovery-request .hk-panel-copy{flex:1 1 200px}.hk-recovery-request strong{font-size:14px}.hk-recovery-request p{margin-top:3px}
+.hk-recovery-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;color:var(--lb-muted)}
+.hk-trust-overview .hk-trust-group{margin-top:16px;min-width:0}
+.hk-trust-overview .hk-trust-group h3{font-size:13px;font-weight:600;color:var(--lb-muted);margin:0 0 8px}
+.hk-trust-overview .hk-trust-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px;margin-top:0}
+.hk-trust-overview .hk-trust-metric{align-content:start;gap:7px;padding:12px 14px;border-radius:9px;background:var(--lb-surface)}
+.hk-trust-overview .hk-trust-metric span{font-size:13px;line-height:1.45}
+.hk-trust-overview .hk-trust-metric strong{font-size:26px;line-height:1.15;font-weight:650;color:var(--lb-ink)}
+.hk-trust-overview .hk-trust-metric.is-pending strong{color:#9a5208}html[data-theme=dark] .hk-trust-overview .hk-trust-metric.is-pending strong{color:#fcd38a}
+.hk-trust-state{margin:12px 0 0;font-size:13px;color:var(--lb-muted)}
+@container hk-clean-content (max-width:560px){.hk-recovery-header{flex-wrap:wrap}.hk-recovery-header .hk-panel-copy{flex:1 1 160px}.hk-recovery-actions{width:100%;justify-content:flex-end}.hk-trust-overview .hk-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hk-recovery-panel{padding:12px}.hk-recovery-header{flex-wrap:wrap}.hk-recovery-header .hk-panel-copy{flex:1 1 150px}.hk-recovery-actions{width:100%}.hk-trust-overview .hk-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-trust-overview .hk-trust-metric{padding:10px}.hk-trust-overview .hk-trust-metric span{font-size:12px}}

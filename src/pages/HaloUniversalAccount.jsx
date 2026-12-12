@@ -1,3 +1,4 @@
+import {confirmDialog} from '../utils/haloAlertsV16d';
 import {useEffect,useState} from 'react';
 import {Link,useLocation,Navigate} from 'react-router-dom';
 import {Helmet} from 'react-helmet-async';
@@ -26,7 +27,7 @@ export default function UniversalAccount({additional=false,workspace=false,mode:
    if(live)setSso(data);
  }).catch(()=>{if(live)setError(en?'HaloKarir Account is temporarily unavailable.':'HaloKarir Account sementara belum tersedia.');});return()=>{live=false};},[retry,config.networkParentUrl,config.siteCode,en]);
  async function enter(nextMode){if(busy||!sso)return;setBusy(true);setError('');try{await startHaloSso(sso.accountUrl,returnTo,nextMode,sso.clientId,params.get('type'));}catch{setError(en?'Unable to start secure sign-in. Check your connection and try again.':'Tidak dapat memulai sesi aman. Periksa koneksi dan coba kembali.');setBusy(false);}}
- async function exit(all){if(busy||status!=='authenticated')return;if(all&&!window.confirm(en?'Sign out of every device and portal?':'Keluar dari semua perangkat dan portal?'))return;setBusy(true);try{if(all&&!await refreshAccessSession({force:true}))throw Error('Session unavailable');await logout({all});}catch{setError(en?'Sign-out failed. Try again.':'Proses keluar gagal. Coba kembali.');}finally{setBusy(false);}}
+ async function exit(all){if(busy||status!=='authenticated')return;if(all&&!(await confirmDialog(en?'Sign out of every device and portal?':'Keluar dari semua perangkat dan portal?')))return;setBusy(true);try{if(all&&!await refreshAccessSession({force:true}))throw Error('Session unavailable');await logout({all});}catch{setError(en?'Sign-out failed. Try again.':'Proses keluar gagal. Coba kembali.');}finally{setBusy(false);}}
  if(user&&status==='authenticated'&&(!additional||workspace&&user.role!=='ADMIN'))return <Navigate replace to={!additional&&user.role==='ADMIN'?'/admin':returnTo}/>;
  const loading=status==='loading'||status==='signing-out';
  const title=user?t('Akun saya','Your account'):mode==='register'?t('Buat akun Anda','Create your account'):mode==='reset'?t('Lupa kata sandi?','Forgot your password?'):t('Selamat datang kembali','Welcome back');

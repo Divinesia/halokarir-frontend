@@ -1,3 +1,4 @@
+import {Pagination} from '../components/Pagination';
 import {articlePath} from '../utils/lokerArticlePath.mjs';
 import '../styles/ProfessionalPages.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -573,11 +574,7 @@ export default function Blog() {
                     )}
 
                     {totalPages > 1 && (
-                      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                        <button type="button" onClick={() => goToPage(safePage - 1)} disabled={safePage === 1} className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-black disabled:opacity-30 disabled:cursor-not-allowed ${theme === 'dark' ? 'border-[#34363d] bg-[#0d1a2b]' : 'border-gray-200 bg-white'}`}><ChevronLeft size={16} />{t.prev}</button>
-                        <span className={`text-xs font-black ${textMuted}`}>{t.pageOf(safePage, totalPages)}</span>
-                        <button type="button" onClick={() => goToPage(safePage + 1)} disabled={safePage === totalPages} className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-black disabled:opacity-30 disabled:cursor-not-allowed ${theme === 'dark' ? 'border-[#34363d] bg-[#0d1a2b]' : 'border-gray-200 bg-white'}`}>{t.next}<ChevronRight size={16} /></button>
-                      </div>
+                      <Pagination page={safePage} pages={totalPages} en={lang==='en'} onChange={setPage}/>
                     )}
                   </div>
 

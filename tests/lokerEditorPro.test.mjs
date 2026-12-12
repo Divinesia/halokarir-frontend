@@ -18,7 +18,7 @@ test('math is stored as plain LaTeX, rendered safely and loaded on formula artic
 });
 test('compact job mode, direction and authenticated media insertion contracts',()=>{
  const editor=source('components/LokerRichTextEditor.jsx'),admin=source('pages/Admin.jsx'),picker=source('components/AdminGalleryPicker.jsx'),legal=source('utils/lokerLegal.js');
- assert.match(editor,/textDirection:'auto'/);assert.match(editor,/setTextDirection/);assert.match(editor,/handlePaste/);assert.match(editor,/handleDrop/);assert.match(editor,/mode==='article'\?\[DisplayImage/);assert.match(editor,/allowBase64:false/);assert.match(editor,/insertContentAt\(\{from:selection.from,to:selection.to\}/);assert.match(admin,/blogUploadCountRef.current>0/);assert.match(admin,/\/gallery\/media/);assert.match(picker,/selectKind==='media'\?/);assert.match(legal,/setAttribute\('dir','auto'\)/);
+ assert.match(editor,/textDirection:'auto'/);assert.match(editor,/setTextDirection/);assert.match(editor,/handlePaste/);assert.match(editor,/handleDrop/);assert.match(editor,/mode==='article'\?\[DisplayImage/);assert.match(editor,/allowBase64:false/);assert.match(editor,/insertContentAt\(\{from:selection.from,to:selection.to\}/);assert.match(admin,/blogUploadCountRef.current>0/);assert.match(admin,/\/gallery\/media/);assert.match(picker,/galleryCanInsert\(asset,selectKind,trash/);assert.match(legal,/setAttribute\('dir','auto'\)/);
 });
 let katex;
 try{katex=(await import('katex')).default;}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e;}

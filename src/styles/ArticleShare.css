@@ -1,9 +1,106 @@
-.hk-article-share{min-width:0;display:grid;gap:8px;color:var(--lb-ink,inherit);font-size:14px}
-.hk-article-share .hk-share-label{font-size:13px;font-weight:600;color:var(--lb-muted,inherit)}
-.hk-article-share .hk-share-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.hk-article-share .hk-share-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 11px;border:1px solid var(--lb-line,#9ca3af66);border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:550;cursor:pointer;text-decoration:none;white-space:nowrap}
-.hk-article-share .hk-share-actions :is(a,button):hover{background:var(--lb-soft,#64748b15)}
-.hk-article-share .hk-share-actions :is(a,button):focus-visible{outline:2px solid var(--lb-focus,#0d9488);outline-offset:2px}
-.hk-article-share input{width:100%;min-width:0;max-width:100%}
-.hk-article-share small{color:var(--lb-muted,inherit);font-size:13px}
-.hk-article-share small:empty{display:none}
+/* Compact shared article toolbar. Six touch targets fit at 284px of content width. */
+.hk-article-share {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  color: var(--lb-ink, inherit);
+  font-size: 14px;
+  container: hk-article-share / inline-size;
+}
+.hk-article-share .hk-share-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.hk-article-share .hk-share-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lb-muted, var(--hk-muted, inherit));
+}
+.hk-article-share .hk-share-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 44px);
+  justify-content: start;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+/* A balanced fallback for very narrow article columns, not a grid of large buttons. */
+@container hk-article-share (min-width: 140px) and (max-width: 283px) {
+  .hk-article-share .hk-share-actions { grid-template-columns: repeat(3, 44px); }
+}
+.hk-article-share .hk-share-actions .hk-share-icon {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--share-bg, #edf0f5);
+  color: var(--share-fg, #263449);
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hk-article-share .hk-share-actions .hk-share-icon svg { width: 20px; height: 20px; flex: none; }
+.hk-article-share .hk-share-whatsapp { --share-bg: #e5f6ec; --share-fg: #087a40; }
+.hk-article-share .hk-share-facebook { --share-bg: #eaf0ff; --share-fg: #1758c7; }
+.hk-article-share .hk-share-x { --share-bg: #edf0f3; --share-fg: #14181f; }
+.hk-article-share .hk-share-linkedin { --share-bg: #e8f2fa; --share-fg: #0866a2; }
+.hk-article-share .hk-share-telegram { --share-bg: #e4f5fb; --share-fg: #0675a3; }
+.hk-article-share .hk-share-copy { --share-bg: #f1f3f6; --share-fg: #42516a; }
+.hk-article-share .hk-share-copy.is-copied { --share-bg: #e5f6ec; --share-fg: #087a40; }
+html[data-theme=dark] .hk-article-share .hk-share-whatsapp { --share-bg: #163b2d; --share-fg: #80e4ac; }
+html[data-theme=dark] .hk-article-share .hk-share-facebook { --share-bg: #203556; --share-fg: #a6c8ff; }
+html[data-theme=dark] .hk-article-share .hk-share-x { --share-bg: #303746; --share-fg: #f5f6f8; }
+html[data-theme=dark] .hk-article-share .hk-share-linkedin { --share-bg: #19384e; --share-fg: #a1d7ff; }
+html[data-theme=dark] .hk-article-share .hk-share-telegram { --share-bg: #16394a; --share-fg: #99e0fa; }
+html[data-theme=dark] .hk-article-share .hk-share-copy { --share-bg: #303746; --share-fg: #e5eaf3; }
+html[data-theme=dark] .hk-article-share .hk-share-copy.is-copied { --share-bg: #163b2d; --share-fg: #80e4ac; }
+.hk-article-share .hk-share-native {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lb-ink, inherit);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .hk-article-share .hk-share-actions .hk-share-icon:hover { border-color: currentColor; }
+  .hk-article-share .hk-share-native:hover { text-decoration: underline; }
+}
+.hk-article-share :is(.hk-share-icon,.hk-share-native):focus-visible { outline: 2px solid var(--lb-focus,#0d9488); outline-offset: 2px; }
+.hk-article-share input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+.hk-article-share small { color: var(--lb-muted, var(--hk-muted,inherit)); font-size: 12px; overflow-wrap: anywhere; }
+.hk-article-share small:empty { display: none; }
+/* On wider screens, keep the optional native share control near the label. */
+@container hk-article-share (min-width: 600px) {
+  .hk-article-share .hk-share-heading { justify-content: flex-start; }
+}
+
+.hk-article-share--bottom{border-top:1px solid var(--lb-line,#dce3ed);margin-top:24px;padding-top:18px;box-sizing:border-box}
+.hk-article-share--bottom .hk-share-label{font-size:15px;color:var(--lb-ink,var(--hk-ink,inherit))}
+.hk-ed-share-end{min-width:0;margin:24px 0}

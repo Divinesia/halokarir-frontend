@@ -1,0 +1,3 @@
+import test from 'node:test';import a from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('expansion plan is integrated with scoped portal and account state, explicit save and icon refresh',()=>{const s=read('src/components/HaloExpansionPlan.jsx');a.match(read('src/pages/HaloNetwork.jsx'),/<HaloExpansionPlan en=\{en\} sites=\{rows\}/);a.match(s,/key=\{`\$\{account\}:\$\{selected\}`\}/);a.match(s,/api\.put\(path,draft\)/);a.match(s,/disabled=\{blocked\}/);a.match(s,/HaloIconButton icon="refresh"/);a.match(s,/targetIds\.length>=10/);a.match(s,/bukan pengeluaran atau komisi/);a.match(read('src/styles/HaloExpansionPlan.css'),/minmax\(min\(100%,220px\),1fr\)/);});

@@ -1,3 +1,4 @@
+import {trackJourneyEvent} from '../utils/marketingTracking';
 import '../styles/HaloArticleDetailV18.css';
 import {articlePath,articleRequest,articleRedirect} from '../utils/lokerArticlePath.mjs';
 import {CareerCallout} from '../components/LokerMarketing';
@@ -16,7 +17,7 @@ import LokerAdSlot from '../components/LokerAdSlot';
 import {Layout,useLang,useData,Status,local,Missing} from './LokerPortal';
 import {ArticleDate,articleCategory,NewsCard,EditorialSkeleton} from './LokerEditorialCards';
 
-function articleHtml(value){const root=document.createElement('div');root.append(DOMPurify.sanitize(value||'',{RETURN_DOM_FRAGMENT:true,ADD_ATTR:['data-lb-latex','data-lb-display','dir','target','rel','title']}));sanitizeRichLinks(root);for(const block of root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,ul,ol,li,blockquote'))if(!['ltr','rtl','auto'].includes(block.getAttribute('dir')))block.setAttribute('dir','auto');for(const image of root.querySelectorAll('img')){image.setAttribute('loading','lazy');image.setAttribute('decoding','async');const url=safeRichUrl(image.getAttribute('src'),{media:true});if(!url){image.removeAttribute('src');continue;}if(url.startsWith('/uploads/')){image.setAttribute('src',mediaSrc(url));image.removeAttribute('srcset');}}for(const link of root.querySelectorAll('a[href]')){const url=safeRichUrl(link.getAttribute('href'));if(url.startsWith('/uploads/'))link.setAttribute('href',mediaSrc(url));}// Old CKEditor posts often have empty top-level spacer paragraphs; the
+function articleHtml(value){const root=document.createElement('div');root.append(DOMPurify.sanitize(value||'',{RETURN_DOM_FRAGMENT:true,ADD_ATTR:['data-lb-latex','data-lb-display','dir','target','rel','title']}));sanitizeRichLinks(root);for(const block of root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,ul,ol,li,blockquote'))if(!['ltr','rtl','auto'].includes(block.getAttribute('dir')))block.setAttribute('dir','auto');for(const image of root.querySelectorAll('img')){image.setAttribute('loading','lazy');image.setAttribute('decoding','async');const url=safeRichUrl(image.getAttribute('src'),{media:true});if(!url){image.removeAttribute('src');continue;}const src=mediaSrc(url);if(url.startsWith('/uploads/')||src!==url){image.setAttribute('src',src);image.removeAttribute('srcset');}}for(const link of root.querySelectorAll('a[href]')){const url=safeRichUrl(link.getAttribute('href'));if(url.startsWith('/uploads/'))link.setAttribute('href',mediaSrc(url));}// Old CKEditor posts often have empty top-level spacer paragraphs; the
 // editorial stylesheet provides spacing. Keep all text, media and nested HTML.
 for(const block of [...root.children]){
  if(!['P','DIV'].includes(block.tagName)||block.textContent.trim()||[...block.attributes].some(attr=>attr.name!=='dir'))continue;
@@ -28,6 +29,7 @@ function ArticleBody({content}){const html=useMemo(()=>articleHtml(content),[con
 export function ArticleDetail(){
  const location=useLocation(),navigate=useNavigate(),request=articleRequest(location.pathname,location.search),slug=request?.slug,en=useLang(),state=useData(slug?'/blog/'+encodeURIComponent(slug):null),p=state.data?.post;
  useEffect(()=>{if(p){const target=articleRedirect(location.pathname,location.search,p);if(target)navigate(target+location.hash,{replace:true});}},[p,location.pathname,location.search,location.hash,navigate]);
+ const tracked=useRef(null);useEffect(()=>{if(p?.slug===slug&&slug&&tracked.current!==slug){tracked.current=slug;trackJourneyEvent('view_article',{source:'article_detail'})}},[p,slug]);
  const category=p?.blogCategory?.slug||'',related=useData(p?'/blog?view=portal&'+new URLSearchParams({limit:6,...(category?{category}:{})}):null);
  const suggestions=(related.data?.posts||[]).filter(item=>item.slug!==slug).slice(0,3);
  useEffect(()=>{if(!p)return;const timer=setTimeout(()=>{if(document.visibilityState==='visible')void recordBlogRead(slug)},8000);return()=>clearTimeout(timer)},[slug,p]);
@@ -60,6 +62,7 @@ export function ArticleDetail(){
      <div className="hk-ed-body">
       <LokerAdSlot placement="ARTICLE_DETAIL"/>
       <ArticleBody content={local(p,'content',en)}/>
+      <div className="hk-ed-share-end"><ArticleShare key={p.slug+'-bottom-'+(en?'en':'id')} en={en} path={localizedPath(articlePath(p),en?'en':'id')} title={title} position="bottom"/></div>
       {!p.noIndex&&<LokerAdSense key={p.slug} placement="article"/>}
       <div className="hk-ed-story-end"><Link to="/artikel" className="hk-ed-read">{en?'← All articles':'← Semua artikel'}</Link></div>
      </div>

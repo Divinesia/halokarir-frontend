@@ -4,4 +4,4 @@ export const letterSizes=[10,11,12];
 export const documentFontKey=data=>Object.hasOwn(families,data?.fontFamily)?data.fontFamily:'DEFAULT';
 export const fontSizePt=doc=>doc.type==='CV'?10.5:letterSizes.includes(doc.data?.fontSize)?doc.data.fontSize:12;
 const relative=pt=>`${pt/595.28*100}cqw`;
-export function typographyStyle(doc){return {'--doc-font':families[documentFontKey(doc.data)],'--doc-body-size':relative(fontSizePt(doc)),'--doc-heading-size':relative(doc.type==='CV'?12:fontSizePt(doc)),'--doc-title-size':relative(doc.type==='CV'?23:fontSizePt(doc)),'--doc-meta-size':relative(doc.type==='CV'?9:fontSizePt(doc)),'--doc-margin':`${(doc.type==='CV'?42:54)/595.28*100}%`};}
+export function typographyStyle(doc){return {'--doc-font':families[documentFontKey(doc.data)],'--doc-body-size':relative(fontSizePt(doc)),'--doc-heading-size':relative(doc.type==='CV'?12:fontSizePt(doc)),'--doc-title-size':relative(doc.type==='CV'?23:fontSizePt(doc)),'--doc-meta-size':relative(doc.type==='CV'?9:fontSizePt(doc)),'--doc-margin':`${(doc.type==='CV'?42:72)/595.28*100}%`};}

@@ -1,3 +1,5 @@
+import HaloIconButton from './HaloIconButton';
+import {confirmDialog} from '../utils/haloAlertsV16d';
 import LokerFormDialog from './LokerFormDialog';
 import {mediaSrc} from '../utils/lokerMedia';
 import { useMemo, useState } from 'react';
@@ -60,7 +62,7 @@ export default function AdminHeroSliderEditor({ value = '[]', onChange, canEdit 
 
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={!canEdit || slides.length >= 30} onClick={add} className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-3 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"><Plus size={16}/>{text('Tambah Slide', 'Add Slide')}</button>
-        {slides.length > 0 && <button type="button" disabled={!canEdit} onClick={() => { if (window.confirm(text('Hapus semua slide dan sembunyikan slider?', 'Remove all slides and hide the slider?'))) update([]); }} className="inline-flex items-center gap-2 rounded-xl border border-slate-500/30 px-3 py-2.5 text-sm font-semibold hover:bg-slate-500/10 disabled:opacity-50"><Trash2 size={16}/>{text('Hapus Semua Slide', 'Remove All Slides')}</button>}
+        {slides.length > 0 && <button type="button" disabled={!canEdit} onClick={async () => { if ((await confirmDialog(text('Hapus semua slide dan sembunyikan slider?', 'Remove all slides and hide the slider?')))) update([]); }} className="inline-flex items-center gap-2 rounded-xl border border-slate-500/30 px-3 py-2.5 text-sm font-semibold hover:bg-slate-500/10 disabled:opacity-50"><Trash2 size={16}/>{text('Hapus Semua Slide', 'Remove All Slides')}</button>}
       </div>
 
       {slides.map((slide, index) => (
@@ -73,7 +75,7 @@ export default function AdminHeroSliderEditor({ value = '[]', onChange, canEdit 
               <button type="button" disabled={!canEdit} onClick={() => update(slides.filter(item => item.id !== slide.id))} title={text('Hapus slide', 'Delete slide')} aria-label={text('Hapus slide', 'Delete slide')} className="rounded-lg border border-red-500/30 p-2 text-red-500 disabled:opacity-35"><Trash2 size={16}/></button>
             </div>
           </div>
-          <div className="lb-row"><div className="w-28 aspect-video rounded-lg overflow-hidden border border-slate-500/25 shrink-0">{slide.image?<img src={mediaSrc(slide.image)} alt="" className="w-full h-full object-contain"/>:<Images size={28}/>}</div><div className="min-w-0 flex-1"><strong>{(isEn?slide.labelEn:slide.labelId)||text('Tanpa judul','Untitled')}</strong><p className="text-xs opacity-70 break-all">{slide.image}</p></div><button type="button" className="lb-button lb-outline" disabled={!canEdit} onClick={()=>{setDraft({...slide});setDraftError('')}}><Pencil size={15}/> Edit</button></div>
+          <div className="lb-row"><div className="w-28 aspect-video rounded-lg overflow-hidden border border-slate-500/25 shrink-0">{slide.image?<img src={mediaSrc(slide.image)} alt="" className="w-full h-full object-contain"/>:<Images size={28}/>}</div><div className="min-w-0 flex-1"><strong>{(isEn?slide.labelEn:slide.labelId)||text('Tanpa judul','Untitled')}</strong><p className="text-xs opacity-70 break-all">{slide.image}</p></div><HaloIconButton icon="edit" label="Edit" type="button" className="lb-button lb-outline" disabled={!canEdit} onClick={()=>{setDraft({...slide});setDraftError('')}} /></div>
         </div>
       ))}
       {draft&&<LokerFormDialog title={slides.some(x=>x.id===draft.id)?text('Edit Slide','Edit Slide'):text('Tambah Slide','Add Slide')} en={isEn} error={draftError} onClose={closeDraft} wide><form className="lb-form" onSubmit={apply}>          <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">

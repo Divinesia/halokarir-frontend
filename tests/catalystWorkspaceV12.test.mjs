@@ -14,7 +14,7 @@ test('admin navigation retains all 18 entries and permission guards',()=>{
 });
 test('workspace retains company, personal, demo and delegated portal routes',()=>{
  assert.match(workspace,/user\?\.accountType==='COMPANY'/);assert.match(workspace,/!user\?\.isDemo/);assert.match(workspace,/portalAccess\?/);
- for(const path of ['perusahaan','pelamar','biodata','berkas','dokumen','lamaran','lowongan','pasang-lowongan','pembelian','portal'])assert.ok(workspace.includes(`'/dashboard/${path}'`));
+ for(const path of ['perusahaan','pelamar','biodata','berkas','dokumen','lamaran','lowongan','lowongan/baru','pembelian','portal'])assert.ok(workspace.includes(`'/dashboard/${path}'`));
  assert.match(workspace,/void logout\(\)/);assert.match(admin,/onClick=\{logout\}/);
 });
 test('drawer uses existing modal stack, inert main and desktop resize cleanup',()=>{
