@@ -1,4 +1,5 @@
 // Registration intent is only a UI convenience, never an authorization decision.
+import {companyDocumentType} from './documentJourneyV5032.mjs';
 const safeSlug=/^[\p{L}\p{N}_-]{1,191}$/u;
 export function onboardingDestination(raw){
  if(typeof raw!=='string'||raw.length>600||!raw.startsWith('/')||raw.startsWith('//')||/[\\\u0000-\u0020]/.test(raw))return '/dashboard';
@@ -15,8 +16,8 @@ export function onboardingDestination(raw){
  const m=p.match(/^\/dashboard\/lamaran\/baru\/([^/]+)$/);if(m){try{const slug=decodeURIComponent(m[1]);if(safeSlug.test(slug))return '/dashboard/lamaran/baru/'+encodeURIComponent(slug);}catch{}}
  return '/dashboard';
 }
-export function accountDestination(raw,accountType){const dest=onboardingDestination(raw);if(accountType==='COMPANY'&&/^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(dest))return '/dashboard';if(accountType!=='COMPANY'&&dest==='/dashboard/perusahaan')return '/dashboard';return dest;}
+export function accountDestination(raw,accountType){const dest=onboardingDestination(raw);if(/^\/dashboard\/dokumen(?:\?|$)/.test(dest)&&companyDocumentType(new URL(dest,'https://local.invalid').searchParams.get('create')))return accountType==='COMPANY'?dest:'/dashboard';if(accountType==='COMPANY'&&/^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(dest))return '/dashboard';if(accountType!=='COMPANY'&&dest==='/dashboard/perusahaan')return '/dashboard';return dest;}
 export function registerPath(next,type){const p=new URLSearchParams();const dest=onboardingDestination(next);if(dest!=='/dashboard')p.set('next',dest);if(type==='PERSONAL'||type==='COMPANY')p.set('type',type.toLowerCase());return '/register'+(p.size?'?'+p:'');}
-export function suggestedAccount(next){const p=onboardingDestination(next);return /^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(p)?'PERSONAL':p==='/dashboard/perusahaan'?'COMPANY':undefined;}
+export function suggestedAccount(next){const p=onboardingDestination(next);if(/^\/dashboard\/dokumen(?:\?|$)/.test(p)&&companyDocumentType(new URL(p,'https://local.invalid').searchParams.get('create')))return 'COMPANY';return /^\/dashboard\/(?:dokumen|biodata|lamaran)(?:\/|\?|$)/.test(p)?'PERSONAL':p==='/dashboard/perusahaan'?'COMPANY':undefined;}
 export const employmentLabels={FULL_TIME:['Penuh waktu','Full-time'],PART_TIME:['Paruh waktu','Part-time'],CONTRACT:['Kontrak','Contract'],INTERNSHIP:['Magang','Internship'],FREELANCE:['Freelance','Freelance'],ON_SITE:['Di lokasi','On-site'],HYBRID:['Hybrid','Hybrid'],REMOTE:['Jarak jauh','Remote']};
 export function jobLabel(value,en=false){return employmentLabels[value]?.[en?1:0]||String(value||'').replaceAll('_',' ');}

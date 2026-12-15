@@ -29,7 +29,7 @@ test('existing document save, dirty state, profile, signatures, examples and pri
  assert.match(layout,/onClick=\{onSave\}/);
  assert.match(layout,/aria-current=\{step===i\?'step':undefined\}/);
  assert.match(layout,/setDrawer\('settings'\)/);
- assert.match(layout,/setDrawer\('attachments'\)/);
+ assert.doesNotMatch(layout,/setDrawer\('attachments'\)/);assert.match(layout,/const steps=\[\.\.\.baseSteps,attachmentStep,/);
 });
 test('container width drives responsive split and one shared preview; drawer opt-in retains modal accessibility',()=>{
  assert.match(css,/container:hk-letter \/ inline-size/);

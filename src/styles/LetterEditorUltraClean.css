@@ -85,3 +85,15 @@
 @container hk-letter (max-width:700px){.hk-letter-steps[data-formal=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-letter-steps[data-formal=true]>button:last-child{grid-column:1/-1}}
 .hk-letter-card .hk-drh-confirm{display:flex;align-items:flex-start;gap:10px;line-height:1.5;overflow-wrap:anywhere}
 .hk-letter-card .hk-drh-confirm input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0}
+
+/* V50.3.2: review navigation fits the editor pane on narrow and wide screens. */
+.hk-letter-steps[data-review=true]{grid-template-columns:repeat(3,minmax(0,1fr))}.hk-letter-steps[data-review=true]>button:last-child{grid-column:auto}.hk-doc-review{display:grid;gap:12px;min-width:0}.hk-doc-review ul{display:grid;gap:6px;margin:0;padding-inline-start:20px}.hk-doc-review li button{text-align:start;white-space:normal;overflow-wrap:anywhere;min-height:36px}.hk-doc-final-actions{display:flex;min-width:0;justify-content:flex-end}.hk-doc-final-actions>.lb-button{white-space:normal}.hk-doc-price-summary{padding:12px;border:1px solid var(--lb-line);border-radius:10px;background:var(--lb-bg);overflow-wrap:anywhere}.hk-doc-empty{display:grid;justify-items:center;text-align:center;gap:12px;padding:24px 12px}.hk-doc-history>summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600}.hk-doc-history>summary:focus-visible{outline:2px solid var(--lb-action-outline,var(--lb-accent))}.hk-doc-save-success .hk-doc-price-summary{width:100%;text-align:center}@container hk-letter (max-width:460px){.hk-letter-steps[data-review=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-letter-step-footer{flex-wrap:wrap}.hk-doc-final-actions{flex:1 1 150px}.hk-doc-final-actions>.lb-button{width:100%}}
+.hk-letter-state[data-busy=true]>span{background:currentColor}
+
+/* V50.3.6 — shared attachment step immediately before review. */
+.hk-letter-attachment-count{font-size:inherit;font-weight:400;white-space:nowrap}
+.hk-doc-review-attachments{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--lb-muted);font-size:13px}
+.hk-doc-review-attachments .lb-doc-helper{min-height:44px}
+.hk-letter-steps[data-formal=true][data-review=true]>button:last-child{grid-column:1/-1}
+.hk-letter-tools .hk-letter-sync{flex:0 1 auto}
+.hk-letter-steps[data-review=true]>button{overflow-wrap:anywhere}

@@ -2,3 +2,11 @@
 .hk-approved-job{justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--lb-line);flex-wrap:wrap}.hk-approved-job strong{overflow-wrap:anywhere}
 /* Neutral quota cards must not inherit the white amount used on the navy credit hero. */
 .hk-quota-grid > .lb-panel > .lb-credit-amount{color:var(--lb-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* Clear purchasing intent and mobile-safe empty states. */
+.hk-credit-catalog-nav{justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 20px;color:var(--lb-ink)}
+.hk-credit-catalog-nav a,.hk-single-alternative>a{ text-decoration:underline;text-underline-offset:3px; }
+.hk-publication-empty{display:grid;gap:10px;margin:12px 0 20px;min-width:0;overflow-wrap:anywhere}.hk-publication-empty h3,.hk-publication-empty p{margin:0}.hk-publication-empty .lb-button{justify-self:start}
+.hk-single-alternative{margin:18px 0;min-width:0}.hk-single-alternative .lb-price-card{min-width:0;overflow-wrap:anywhere}.hk-single-alternative .lb-price-card .lb-button{white-space:normal;text-align:center}
+.hk-job-empty{display:grid;justify-items:center;text-align:center;gap:12px;padding:28px 12px}.hk-job-empty p{margin:0}.hk-job-empty .lb-button{max-width:100%;white-space:normal}
+@media(max-width:640px){.hk-publication-empty .lb-button{justify-self:stretch}.hk-credit-catalog-nav{align-items:flex-start;flex-direction:column}.hk-single-alternative .lb-price-card .lb-button{width:100%}}

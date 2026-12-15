@@ -4,18 +4,18 @@ import { templatePriceLabel } from '../utils/lokerDocumentPricing.mjs';
 
 export function ProfileMeter({ profile, en, onTab }) {
   const checks = profileChecks(profile);
-  const { percent } = progressFor(checks);
+  const { percent, missing } = progressFor(checks);
   return (
     <section className="lb-panel career-meter">
       <div className="lb-section-title">
-        <strong>{en ? 'Profile completeness' : 'Kelengkapan profil'}</strong>
-        <b>{percent}%</b>
+        <strong>{en ? 'Basic profile completeness' : 'Kelengkapan profil dasar'}</strong>
+        <b>{sections.length-missing.length}/{sections.length} · {percent}%</b>
       </div>
       <progress
         className="lb-profile-progress"
         max="100"
         value={percent}
-        aria-label={en ? 'Profile completeness' : 'Kelengkapan profil'}
+        aria-label={en ? 'Basic profile completeness' : 'Kelengkapan profil dasar'}
       />
       <div className="career-tags">
         {sections.map(([key, id, eng, tab]) => {
@@ -39,8 +39,8 @@ export function ProfileMeter({ profile, en, onTab }) {
       </div>
       <small className="lb-muted">
         {en
-          ? 'Choose a section to edit. Save changes to update your dashboard.'
-          : 'Pilih bagian yang ingin diisi. Simpan perubahan untuk memperbarui dashboard.'}
+          ? 'These checks are a guide, not a CV or ATS score. Select a section to edit.'
+          : 'Indikator ini hanya panduan kelengkapan, bukan skor CV atau ATS. Pilih bagian untuk mengedit.'}
       </small>
     </section>
   );
@@ -48,9 +48,9 @@ export function ProfileMeter({ profile, en, onTab }) {
 export function DocumentShortcuts({ catalog, en, open, busy }) {
   if (!catalog) return null;
   const rows = [
-    ['CV', FileText, 'CV & daftar riwayat hidup', 'CV & résumé'],
-    ['COVER_LETTER', Mail, 'Surat lamaran', 'Cover letter'],
-    ['INTERNSHIP', GraduationCap, 'Surat magang', 'Internship letter'],
+    ['CV', FileText, 'Buat CV / daftar riwayat hidup', 'Create CV / résumé'],
+    ['COVER_LETTER', Mail, 'Buat surat lamaran', 'Create cover letter'],
+    ['INTERNSHIP', GraduationCap, 'Buat surat magang', 'Create internship letter'],
   ];
   return (
     <div className="career-templates">
@@ -75,8 +75,8 @@ export function DocumentShortcuts({ catalog, en, open, busy }) {
       <button type="button" disabled={busy} onClick={() => open('')}>
         <FilePlus2 size={22} />
         <span>
-          <strong>{en ? 'All documents' : 'Semua dokumen'}</strong>
-          <small>{en ? 'Browse by category' : 'Cari per kategori'}</small>
+          <strong>{en ? 'Other letters' : 'Surat lainnya'}</strong>
+          <small>{en ? 'Choose a document type' : 'Pilih jenis surat'}</small>
         </span>
         <ArrowRight size={16} />
       </button>

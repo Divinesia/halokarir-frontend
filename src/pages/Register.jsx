@@ -1,3 +1,4 @@
+import {registrationEmail} from '../utils/documentJourneyV5032.mjs';
 import {authRetry,deliverySeconds,retryText} from '../utils/authJourneyV501.mjs';
 import {accountHelp,registrationIntent} from '../utils/journeyV47.mjs';
 import {uiError} from '../utils/portalUiCopy.mjs';
@@ -223,7 +224,7 @@ export default function Register() {
             </label>
 
             <label className="grid gap-2 text-sm font-black">
-              {t.email}
+              {registrationEmail(accountType,lang==='en').label}
               <div className="relative lb-auth-control">
                 <Mail size={18} className={muted} aria-hidden="true" />
                 <input
@@ -233,9 +234,11 @@ export default function Register() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={`w-full pl-11 pr-4 py-3.5 rounded-xl border outline-none ${input}`}
-                  placeholder="nama@email.com"
+                  placeholder={registrationEmail(accountType,lang==='en').placeholder}
+                  aria-describedby={accountType==='COMPANY'?'company-email-hint':undefined}
                 />
               </div>
+              {accountType==='COMPANY'&&<small id="company-email-hint" className="lb-auth-muted font-normal">{registrationEmail(accountType,lang==='en').hint}</small>}
             </label>
 
             <label className="grid gap-2 text-sm font-black">

@@ -57,7 +57,7 @@ export function PackageCompare({ items, en }) {
                 <div className="shop-row" key={p.id}>
                   <div>
                     <strong>{(en && p.nameEn) || p.name}</strong>
-                    {p.audience === "COMPANY" ? <small>{t("Khusus perusahaan","Companies only")}</small> : p.audience === "PERSONAL" ? <small>{t("Khusus akun pencari kerja","Job seeker accounts only")}</small> : null}
+                    {p.audience === "COMPANY" ? <small>{t("Khusus perusahaan","Companies only")}</small> : p.audience === "PERSONAL" ? <small>{t("Khusus akun personal","Personal accounts only")}</small> : null}
                     <small>
                       {p.publicationDays} {t('hari tayang', 'days per job')} ·{' '}
                       {p.kind === 'SINGLE'
@@ -128,8 +128,8 @@ export function CreditSummary({ grants, en }) {
                 year: 'numeric',
               })
             : en
-              ? 'Choose a package when you are ready to post.'
-              : 'Pilih paket saat Anda siap memasang lowongan.'}
+              ? 'Check available credit packages or pay for one approved job.'
+              : 'Lihat paket kuota yang tersedia atau bayar satuan setelah lowongan disetujui.'}
         </p>
       </div>
       {next && (

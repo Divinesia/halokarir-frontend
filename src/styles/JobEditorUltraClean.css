@@ -27,3 +27,14 @@
 /* Intrinsic select widths must not widen the single-column stage on phones. */
 .hk-job-stage,.hk-job-subsection,.hk-job-rich-field,.hk-job-translations>div{grid-template-columns:minmax(0,1fr)}
 .hk-job-form .hk-job-stage label:not(.lb-media-picker):not(.hk-job-checkbox):not(.lb-tiptap-color){grid-template-columns:minmax(0,1fr);max-width:100%}
+
+/* Compact optional writing assistance: do not compete with the actual editor. */
+.hk-job-form .hk-job-writing-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 16px;min-width:0;max-width:100%;margin-block:-8px -12px}
+.hk-job-form .hk-job-writing-tools .hk-job-example-action,.hk-job-form .hk-job-writing-tools .hk-writing-assistant>summary{font:inherit;font-size:13px;font-weight:500;line-height:1.45;color:var(--lb-muted);min-height:44px;cursor:pointer;text-align:start;white-space:normal;overflow-wrap:anywhere;max-width:100%;border:0;background:transparent;padding:12px 2px;margin:0}
+.hk-job-form .hk-job-writing-tools .hk-job-example-action{display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;min-width:0;box-shadow:none}
+.hk-job-form .hk-job-writing-tools .hk-job-example-action:hover:not(:disabled),.hk-job-form .hk-job-writing-tools .hk-writing-assistant>summary:hover{color:var(--lb-ink)}
+.hk-job-form .hk-job-writing-tools .hk-writing-assistant{min-width:0;max-width:100%;width:auto;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.hk-job-form .hk-job-writing-tools .hk-writing-assistant>summary:focus-visible{outline:2px solid var(--lb-action-border,var(--lb-accent));outline-offset:2px;border-radius:4px}
+.hk-job-form .hk-job-writing-tools .hk-writing-assistant[open]{flex:1 1 100%;width:100%;margin-bottom:8px}
+.hk-job-form .hk-job-writing-tools .hk-writing-assistant[open]>div{padding:12px;gap:12px;border:1px solid var(--lb-line);border-radius:10px;background:var(--lb-surface);min-width:0}
+.hk-job-form .hk-job-writing-tools .hk-writing-assistant[open]>div>p{margin:0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}

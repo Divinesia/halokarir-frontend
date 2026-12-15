@@ -53,5 +53,5 @@ test('CV four stages retain all profile fields, career groups, photo, visibility
  assert.match(page,/\['skills','languages','certifications'\]\.map\(cvEntries\)/);
  assert.match(page,/\['organizations','achievements','portfolio'\]\.map\(cvEntries\)/);
  assert.match(page,/onClick=\{usePhoto\}/);assert.match(page,/hiddenSections:e.target.checked/);assert.match(page,/settings=\{cvSettings\} attachments=\{attachmentControl\}/);
- assert.match(layout,/const steps=customSteps\|\|\[/);assert.match(layout,/\{step\+1\}\/\{steps.length\}/);assert.match(css,/\.hk-cv-entry-form/);
+ assert.match(layout,/const baseSteps=customSteps\|\|\[/);assert.match(layout,/\{step\+1\}\/\{steps.length\}/);assert.match(css,/\.hk-cv-entry-form/);
 });

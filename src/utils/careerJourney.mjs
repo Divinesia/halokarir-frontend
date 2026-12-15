@@ -3,13 +3,13 @@ export const sections = [
   ['summary', 'Ringkasan diri', 'Summary', 'personal'],
   ['education', 'Pendidikan', 'Education', 'education'],
   ['skills', 'Keahlian', 'Skills', 'skills'],
-  ['preference', 'Preferensi kerja', 'Work preferences', 'personal'],
+  ['preference', 'Preferensi kerja', 'Work preferences', 'preferences'],
 ];
 export function profileChecks(profile) {
   const p = profile?.personal || {};
   return {
     headline: typeof p.headline === 'string' && !!p.headline.trim(),
-    summary: typeof p.summary === 'string' && !!p.summary.trim(),
+    summary: [p.summary,p.summaryEn].some(s=>typeof s==='string'&&!!s.trim()),
     education: !!profile?.education?.length,
     skills: !!profile?.skills?.length,
     preference: !!(p.preferredPosition || p.preferredCity || p.preferredWorkMode),
