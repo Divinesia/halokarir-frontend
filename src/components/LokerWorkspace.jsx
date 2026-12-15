@@ -22,7 +22,7 @@ export default function LokerWorkspace({children,title}){
  const business=links.filter(([to])=>limited&&!config.universalCommerceEnabled?config.universalJobManagementEnabled===true&&['/dashboard/lowongan','/dashboard/lowongan/baru'].includes(to):['/dashboard/lowongan','/dashboard/lowongan/baru','/dashboard/kuota','/dashboard/pembelian'].includes(to));
  const account=[...(portalAccess?[['/dashboard/portal',en?'Portal workspace':'Ruang Kerja Portal',Shield]]:[]),['/account-settings',en?'Account settings':'Pengaturan Akun',Settings]];
  const renderLink=([to,label,Icon])=><NavLink key={to} title={navigationTitle(to,en,label)} aria-label={navigationTitle(to,en,label)} end={!['/dashboard/dokumen','/dashboard/lamaran'].includes(to)} to={to} onClick={()=>setOpen(false)} className={({isActive})=>'lb-admin-nav '+(isActive?'lb-admin-nav-active':'')}><Icon size={18}/><span>{navigationTitle(to,en,label)}</span></NavLink>;
- const accountLabel=admin?'Administrator':company?(en?'Company account':'Akun Perusahaan'):(en?'Personal account':'Akun Personal');
+ const accountLabel=admin?'Administrator':company?(en?'Company account':'Akun Perusahaan'):(en?'Job seeker account':'Akun pencari kerja');
  return <div className={'lb-workspace pm-admin hk-admin-shell hk-catalyst-shell '+(collapsed?'lb-workspace-collapsed':'')}>
    {!open&&<WorkspaceSkipLink en={en} targetId="hk-workspace-content"/>}
    <aside id="hk-workspace-navigation" ref={catalystDrawer.sidebarRef} role={open?'dialog':undefined} aria-modal={open?true:undefined} tabIndex={open?-1:undefined} aria-label={en?'Workspace navigation':'Navigasi ruang kerja'} className={'lb-workspace-sidebar '+(open?'is-open':'')}>

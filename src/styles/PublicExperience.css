@@ -1,0 +1,120 @@
+/* Public shell and forms only. Brand variables inherit the active portal theme. */
+.hk-public-marketing {--hk-link:var(--lb-action-outline);--hk-soft:var(--hk-tone)}
+.hk-header .hk-desktop-nav a[aria-current=page]{color:var(--hk-link);box-shadow:inset 0 -2px var(--hk-nav-active)}
+.hk-header .hk-desktop-nav {gap:clamp(6px,.75vw,16px)}
+.hk-header .hk-desktop-nav>a,.hk-header .hk-nav-group>button{font-size:14px;white-space:nowrap}
+.hk-header .hk-nav-popover,.hk-header .hk-mobile-panel {border-radius:var(--hk-card)}
+.hk-header .hk-mobile-panel nav>a.active{color:var(--hk-link);background:var(--hk-soft);border-radius:10px}
+.lb-page .hk-home-main>.hk-career-hero {
+  padding:clamp(36px,5vw,72px) 16px clamp(26px,4vw,54px);
+  text-align:center;background:linear-gradient(118deg,var(--hk-tone),var(--lb-surface) 54%,var(--lb-soft));
+  border-bottom:1px solid var(--lb-line)
+}
+.hk-career-hero::before,.hk-career-hero::after{display:none}
+.hk-search-intro {max-width:980px;margin:auto}
+.hk-portal-label {display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--hk-tone-text)}
+.hk-portal-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--hk-accent)}
+.lb-page .hk-search-intro h1 {font-size:clamp(30px,4.3vw,56px);color:var(--lb-ink);line-height:1.1;letter-spacing:-.046em;font-weight:750;text-wrap:balance;overflow-wrap:anywhere;margin:14px auto}
+.hk-search-intro>p {margin:0 auto 26px;color:var(--lb-muted);max-width:65ch;font-size:17px;line-height:1.6;text-wrap:pretty}
+.hk-search-box {display:grid;align-items:center;grid-template-columns:1.35fr 1fr auto;gap:8px;background:var(--lb-surface);padding:9px;border:1px solid var(--lb-line);border-radius:18px;box-shadow:0 8px 24px #11116b0c;max-width:920px;margin:0 auto 14px}
+.hk-search-box label{min-width:0;display:flex;align-items:center;color:var(--lb-muted);padding:0 12px;gap:10px}
+.hk-search-box label+label {border-inline-start:1px solid var(--lb-line)}
+.hk-search-box svg {flex:none}
+.hk-search-box label :is(input,select){width:100%;min-width:0;min-height:48px;color:var(--lb-ink);background:var(--lb-surface);border:0;padding:0 4px;font:inherit;font-size:16px}
+.hk-search-box input::placeholder{color:var(--lb-muted)}
+.lb-page .hk-search-box button.lb-button {min-height:50px;gap:10px;padding:0 24px;font-size:15px}
+.hk-search-shortcuts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:16px;color:var(--lb-muted);font-size:14px}
+.hk-search-shortcuts a {display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 14px;border-radius:24px;color:var(--lb-ink);background:var(--lb-surface);border:1px solid var(--lb-line);font-weight:550;text-decoration:none}
+.hk-search-shortcuts a:hover,.hk-search-shortcuts a:focus-visible{color:var(--hk-link);border-color:currentColor}
+.hk-home-main .lb-section-title h2,.hk-results .lb-section-title h2 {font-size:clamp(20px,2vw,26px);letter-spacing:-.035em}
+.hk-employers{margin-block:28px}
+.hk-employer-grid {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.hk-employer-grid>a{display:flex;align-items:center;gap:14px;text-decoration:none;padding:18px;border:1px solid var(--lb-line);background:var(--lb-surface);color:var(--lb-ink);border-radius:var(--hk-card);overflow-wrap:anywhere}
+.hk-employer-grid small{display:block;margin-top:3px;color:var(--lb-muted)}
+.hk-employer-grid :is(img,svg),.hk-company-monogram{width:44px;height:44px;flex:none;object-fit:contain;background:var(--hk-tone);color:var(--hk-tone-text);border-radius:12px;padding:8px}
+.hk-employer-grid img{padding:0;background:white}
+.hk-company-monogram{display:grid;place-items:center;font-weight:700}
+.lb-public-main .lb-market-company-card {display:flex;flex-direction:column;align-items:flex-start;gap:10px;border-radius:var(--hk-card);padding:20px}
+.lb-public-main .lb-market-company-card :is(h2,p){margin:0;overflow-wrap:anywhere}
+.lb-public-main .lb-market-company-card .lb-market-text-action{margin-top:auto}
+.lb-public-main .lb-job{position:relative;min-width:0}
+.lb-public-main .lb-job .lb-job-title{font-size:18px;line-height:1.35;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.lb-public-main .lb-job .lb-job-title::after{content:'';position:absolute;inset:0;border-radius:var(--hk-card)}
+.lb-public-main .lb-job :is(button,.lb-job-link,.lb-job-media-col a){position:relative;z-index:1}
+.hk-company-line{overflow-wrap:anywhere}
+.hk-company-check{display:inline-grid;place-items:center;vertical-align:middle;width:17px;height:17px;border-radius:50%;margin-left:6px;color:white;background:#067647;font-size:12px;line-height:1;font-weight:700}
+.lb-page .lb-public-main .hk-job-salary{font-size:15px;line-height:1.45;font-weight:700;color:var(--hk-tone-text)}
+.lb-public-main .lb-job :is(.lb-market-deadline,.hk-posted){font-size:13px;color:var(--lb-muted);margin:4px 0}
+.lb-public-main .lb-job .lb-job-link {font-size:14px;font-weight:650;min-height:36px;display:inline-flex;align-items:center}
+.lb-public-main :is(.lb-job,.lb-market-company-card,.hk-ed-card,.hk-employer-grid>a):is(:hover,:focus-within){border-color:var(--hk-focus);box-shadow:0 5px 18px #11116b0c}
+.hk-vacancy-intro {border-bottom:1px solid var(--lb-line);padding-bottom:14px;margin-bottom:14px}
+.lb-page .lb-job-detail .hk-vacancy-intro h1{font-size:var(--hk-title);line-height:1.2;letter-spacing:-.035em;margin:10px 0}
+.lb-page .lb-job-detail .hk-vacancy-intro h2 {font-size:18px;margin:8px 0}
+.hk-vacancy-intro .lb-tags:empty,.hk-vacancy-intro .lb-job-detail-brand:has(>.lb-eyebrow:only-child:empty){display:none}
+.lb-job-detail .lb-job-rich,.hk-ed-story .hk-ed-body{font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.lb-job-detail .lb-market-apply{scroll-margin-top:105px;border:1px solid var(--lb-line);border-radius:var(--hk-card);padding:20px}
+.hk-editorial .hk-ed-card,.hk-home-main .lb-article {border-radius:var(--hk-card);overflow:hidden}
+.hk-editorial .hk-ed-card-copy h3,.hk-home-main .lb-article h3{letter-spacing:-.022em;line-height:1.35;text-wrap:pretty}
+.hk-editorial .hk-ed-story-head h1{letter-spacing:-.035em;text-wrap:balance}
+.hk-ed-card .hk-ed-image img,.hk-home-article-thumb img{object-fit:cover;width:100%;aspect-ratio:16/9}
+.hk-editorial .hk-ed-crumb {flex-wrap:wrap;overflow-wrap:anywhere}
+.lb-page .hk-footer{border-top:1px solid var(--lb-line);padding-block:36px 24px}
+.hk-footer .hk-footer-grid section>a {line-height:1.5;min-height:34px;display:flex;align-items:center}
+.hk-footer .hk-footer-support {border-radius:16px;gap:16px}
+.hk-footer .hk-footer-bottom{row-gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.hk-filter-shade{position:fixed;inset:0;display:flex;align-items:end;justify-content:center;background:#07132c80;z-index:100010}
+.hk-filter-sheet.lb-form{display:flex;flex-direction:column;gap:0;width:min(100%,640px);max-height:92dvh;background:var(--lb-surface);color:var(--lb-ink);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+.hk-filter-sheet header,.hk-filter-sheet .lb-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;position:sticky;top:0;background:var(--lb-surface);z-index:1;border-bottom:1px solid var(--lb-line)}
+.hk-filter-sheet h2{font-weight:700;font-size:20px}
+.hk-filter-sheet header button {display:grid;place-items:center;width:44px;height:44px}
+.hk-filter-sheet .lb-fields{display:grid;grid-template-columns:1fr;gap:15px;padding:16px}
+.hk-filter-sheet .lb-fields label {display:grid;gap:5px;font-size:14px;font-weight:600;min-width:0}
+.hk-filter-sheet select {box-sizing:border-box;width:100%;min-width:0;height:46px;padding-inline:10px;font-size:16px;border-radius:10px;background:var(--lb-surface);color:var(--lb-ink);border:1px solid var(--lb-line)}
+.hk-filter-sheet .lb-actions{top:auto;bottom:0;border-block:1px solid var(--lb-line);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.hk-filter-sheet .lb-actions .lb-button{flex:auto;min-height:44px;font-size:14px;padding-inline:8px;justify-content:center}
+.hk-applied{display:flex;flex-wrap:wrap;gap:6px}
+.hk-applied button{display:flex;align-items:center;gap:6px;border-radius:10px;min-height:38px;font-size:13px;font-weight:600;padding:6px 12px;background:var(--hk-tone);color:var(--hk-tone-text);overflow-wrap:anywhere}
+.lb-auth-card .lb-auth-control input::-ms-reveal{display:none}
+.lb-auth-control:has(.lb-auth-password-toggle) input{padding-right:54px}
+.lb-auth-control .lb-auth-password-toggle{width:44px;height:44px;padding:0;border:0;line-height:1}
+.lb-auth-password-toggle[aria-pressed=true]{color:var(--hk-tone-text);background:var(--hk-tone)}
+.lb-auth-password-toggle:focus-visible{outline:2px solid var(--hk-focus)}
+@media(max-width:850px){
+ .hk-search-box{grid-template-columns:1fr;gap:6px;padding:10px}
+ .hk-search-box label{padding:0 6px}
+ .hk-search-box label+label{border-inline-start:0;border-top:1px solid var(--lb-line)}
+ .hk-search-intro>p{font-size:15px;margin-bottom:18px}
+ .hk-search-shortcuts{display:grid;grid-template-columns:1fr 1fr;font-size:13px}
+ .hk-search-shortcuts span{display:none}
+ .hk-search-shortcuts a{min-height:44px;padding:4px}
+ .lb-public-main .lb-job .lb-job-title{font-size:16px}
+ .hk-public-marketing .hk-footer-grid section>a {min-height:44px}
+ .hk-public-marketing .hk-footer{padding-bottom:calc(24px + var(--hk-bottom-nav-space,64px))}
+}
+@media(max-width:480px){
+ .lb-page .hk-home-main>.hk-career-hero{padding:30px 16px 24px}
+ .hk-home-main .lb-section-title{gap:8px;flex-wrap:wrap}
+ .hk-footer .hk-footer-support{flex-direction:column;align-items:flex-start}
+ .hk-footer .hk-footer-support h2{font-size:19px}
+}
+.hk-public-marketing .hk-search-box>label {flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;margin:0}
+.hk-public-marketing .hk-search-box>label :is(select,input){flex:1 1 0%;font-weight:400;padding-inline:2px}
+.hk-header .lb-brand,.hk-footer .lb-brand {display:flex;align-items:center;max-width:min(180px,58vw)}
+.hk-header .lb-brand .halo-brand-text,.hk-footer .halo-brand-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:21px;letter-spacing:-.04em;color:var(--lb-ink)}
+.hk-recovery-control{position:relative}
+.hk-recovery-control input {width:100%;padding-right:54px}
+.hk-recovery-form .hk-recovery-control button.lb-auth-password-toggle{position:absolute;right:3px;width:44px;min-width:0;max-width:44px;background:transparent;color:var(--lb-ink)}
+@media(min-width:1280px) and (max-width:1399px){
+ .hk-header .hk-desktop-nav{gap:5px}
+ .hk-header .hk-desktop-nav>a,.hk-header .hk-nav-group>button {font-size:13px;padding-inline:4px}
+ .hk-header .lb-brand{max-width:145px}
+}
+.lb-public-main .lb-market-directory-search {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;max-width:740px;margin-inline:auto}
+.lb-public-main .lb-market-directory-search input {min-height:46px;min-width:0;width:100%;font-size:16px;border-radius:10px}
+.lb-public-main .lb-page-intro:has(+.lb-market-directory-search) .lb-eyebrow{border:0;padding:0}
+.lb-public-main .lb-page-intro:has(+.lb-market-directory-search) .lb-eyebrow::before{display:none}
+.lb-page .hk-home-main>.lb-jobs:has(.lb-job){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+@media(max-width:767px){
+ .lb-job-detail:has(.hk-trust-apply-bar):not(:has(.lb-ad,.lb-adsense,.hk-v7-ad-skeleton)) .hk-job-detail-save .hk-job-save{display:none}
+ .lb-job-detail .hk-job-detail-save{margin-block:0}
+}

@@ -2,3 +2,16 @@
 .dark .hk-pwa-offline,[data-theme=dark] .hk-pwa-offline{background:#422006;color:#fde68a;border-color:#92400e}
 .hk-pwa-offline svg{flex:none}.hk-pwa-settings{min-width:0;display:grid;gap:.75rem}.hk-pwa-settings button{max-width:100%;white-space:normal}.hk-pwa-instructions{padding:.75rem;border:1px solid #94a3b855;border-radius:.5rem;font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}.hk-pwa-instructions p{margin:.5rem 0 0}.hk-pwa-notice-options{display:grid;gap:.5rem;padding:.75rem;border:1px solid #94a3b855;border-radius:.5rem}.hk-pwa-notice-options button{white-space:normal}
 .hk-pwa-notice-options strong{display:flex;align-items:center;gap:.4rem}.hk-pwa-notice-options strong svg{flex:none}.hk-pwa-notice-options label{display:flex;gap:.5rem;align-items:flex-start;font-size:.875rem;line-height:1.5}.hk-pwa-notice-options label input{flex:none;margin-top:.2rem}
+
+.hk-pwa-settings .hk-pwa-instructions {display:grid;gap:12px;background:var(--hk-tone);color:var(--hk-tone-text);padding:16px;border:none;border-radius:12px}
+.hk-pwa-settings .hk-pwa-instructions p {margin:0;line-height:1.55;font-size:14px;color:inherit}
+.hk-pwa-settings .lb-button {min-height:44px;gap:8px}
+
+.hk-pwa-update-status{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;text-align:center;background:var(--hk-tone,#eef2ff);color:var(--hk-tone-text,#17213b);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}.hk-pwa-update-status svg{flex:none}
+
+/* Keep update status compact and actionable in installed mode only. */
+.hk-pwa-update-status{flex-wrap:wrap;gap:4px 12px;padding:4px 16px;border-bottom:1px solid var(--lb-line,#dce3ed)}
+.hk-pwa-update-copy{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.hk-pwa-update-action{min-height:44px;max-width:100%;padding:4px 10px;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;background:transparent;border:0;cursor:pointer;white-space:normal}
+.hk-pwa-update-action:focus-visible{outline:2px solid currentColor;outline-offset:-2px;border-radius:6px}
+.hk-pwa-update-label{display:block;font-size:.75rem;font-weight:600;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:inherit}

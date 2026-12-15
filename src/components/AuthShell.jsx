@@ -16,7 +16,7 @@ export default function AuthShell({theme,lang,title,subtitle,children,badge,step
     <p className="lb-auth-story-note"><ShieldCheck size={17} aria-hidden="true"/>{en?'Applying for a job is free.':'Melamar pekerjaan tidak dipungut biaya.'}</p>
    </aside>
    <section className="lb-auth-card" aria-labelledby="lb-auth-title">
-    <Link to="/" className="lb-auth-back"><ArrowLeft size={16} aria-hidden="true"/>{en?'Back to website':'Kembali ke website'}</Link>
+    <Link to="/" className="lb-auth-back"><ArrowLeft size={16} aria-hidden="true"/>{en?'Back to website':'Kembali ke beranda'}</Link>
     <div className="lb-auth-brand-slot"><HaloBrandLogo className="lb-auth-logo" config={config} theme={theme}/></div>
     <div className="lb-auth-step"><span>{badge||(en?'Account access':'Akses akun')}</span>{step!=null&&<span>{en?'Step':'Langkah'} {step} / 2</span>}</div>
     <h1 id="lb-auth-title">{title}</h1>

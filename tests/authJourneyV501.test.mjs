@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {authRetry,deliverySeconds,retryText} from '../src/utils/authJourneyV501.mjs';
+test('V50.1 countdown uses backend response, not fixed 60',()=>{assert.equal(deliverySeconds({resendAfterSeconds:17}),17);assert.equal(authRetry({response:{status:429,data:{retryAfterSeconds:120}}}),120);assert.equal(authRetry({response:{status:429,headers:{'retry-after':'42'}}}),42);assert.equal(authRetry({response:{status:400,data:{retryAfterSeconds:5}}}),0);assert.match(retryText(17),/17 detik/);});

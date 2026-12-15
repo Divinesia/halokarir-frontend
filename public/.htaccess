@@ -4,6 +4,9 @@
   # Never rewrite backend/realtime/upload namespaces to the SPA.
   RewriteRule ^(?:api|uploads|private_uploads|socket\.io|share-image|brand-assets|pilot-brand)(?:/|$) - [L]
 
+  # Dynamic PWA and branding endpoints must be handled by the backend (not SPA fallback).
+  RewriteRule ^(?:halo-sw\.js|halo-app\.webmanifest|site\.webmanifest|favicon\.(?:ico|svg)|favicon-(?:16x16|32x32|48x48)\.png|apple-touch-icon\.png|android-chrome-(?:192x192|512x512|maskable-512x512)\.png)$ - [L]
+
   # Serve real files/directories normally.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
@@ -19,5 +22,5 @@
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://app.midtrans.com https://app.sandbox.midtrans.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https:; font-src 'self' https: data:; connect-src 'self' https: wss: ws:; frame-src https://app.midtrans.com https://app.sandbox.midtrans.com; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com https://app.midtrans.com https://app.sandbox.midtrans.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https:; font-src 'self' https: data:; connect-src 'self' https: wss: ws:; frame-src https://app.midtrans.com https://app.sandbox.midtrans.com; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';"
 </IfModule>

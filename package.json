@@ -13,7 +13,8 @@
     "predev": "node scripts/prepareInter.mjs",
     "prebuild": "node scripts/prepareInter.mjs",
     "prebuild:satellite": "node scripts/prepareInter.mjs",
-    "prebuild:pilot-content": "node scripts/prepareInter.mjs"
+    "prebuild:pilot-content": "node scripts/prepareInter.mjs",
+    "postbuild": "node scripts/sealBuildV50.cjs"
   },
   "dependencies": {
     "@tiptap/core": "3.35.1",

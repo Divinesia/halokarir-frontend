@@ -2,7 +2,7 @@
 export const workspaceLabels = Object.freeze({
  '/dashboard':['Ringkasan','Overview'],
  '/dashboard/portal':['Ruang Kerja Portal','Portal Workspace'],
- '/dashboard/profil-karier':['Biodata','Biodata'],
+ '/dashboard/profil-karier':['Profil Karier','Career Profile'],
  '/dashboard/biodata':['Profil Karier','Career Profile'],
  '/dashboard/berkas':['Berkas Pendukung','Supporting Files'],
  '/dashboard/dokumen':['Dokumen Saya','My Documents'],

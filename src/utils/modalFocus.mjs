@@ -24,3 +24,12 @@ export function tabWrapTarget(stops,active,backward,dialog){
  if(!backward&&index===stops.length-1)return stops[0];
  return null;
 }
+
+// Shared body-portal dialogs only; leave drawer-specific inert management untouched.
+const isolatedRoots=new WeakMap();
+export function isolateModalRoot(root){
+ if(!root||!('inert' in root))return ()=>{};
+ let entry=isolatedRoots.get(root);if(!entry){entry={count:0,previous:root.inert};isolatedRoots.set(root,entry);}
+ entry.count++;root.inert=true;let active=true;
+ return ()=>{if(!active)return;active=false;if(--entry.count===0){root.inert=entry.previous;isolatedRoots.delete(root);}};
+}

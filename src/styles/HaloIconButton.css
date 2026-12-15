@@ -1,6 +1,6 @@
 /* Compact utility actions; retain a full pointer target in both themes. */
-button.hk-icon-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;gap:0;box-sizing:border-box;line-height:1;border-radius:8px}
+button.hk-icon-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;gap:0;box-sizing:border-box;line-height:1;border-radius:var(--hk-radius-small,8px)}
 button.hk-icon-action svg{flex:none;display:block;margin:0;pointer-events:none}
-button.hk-icon-action:focus-visible{outline:2px solid var(--lb-focus,#147d80);outline-offset:2px}
+button.hk-icon-action:focus-visible{outline:2px solid var(--hk-focus,#4141c5);outline-offset:2px}
 button.hk-icon-action:disabled{cursor:not-allowed;opacity:.45}
 @media(forced-colors:active){button.hk-icon-action:focus-visible{outline-color:Highlight}}

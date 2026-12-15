@@ -1,0 +1,4 @@
+'use strict';
+const path=require('node:path'),fs=require('node:fs'),r=require('./releaseIntegrityV50.cjs');
+const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist');
+try{const errors=r.verifySource(root,'FE');if(errors.length){for(const e of errors)console.error('FAIL:',e);throw Error('Source FE berbeda; jangan menyegel build ini.');}for(const rel of ['index.html','satellite/satellite.html','pilot-ui/pilot-content.html']){const html=fs.readFileSync(r.safeFile(dist,rel),'utf8');if(!/<meta\s+name="halo-source-release"\s+content="V50"\s*\/?\s*>/.test(html))throw Error('Marker build V50 hilang: '+rel);}const m=r.writeBuild(dist,r.digest(path.join(root,r.SOURCE)));console.log('V50 build manifest:',Object.keys(m.files).length,'file.');}catch(e){console.error('FAIL:',e.message);process.exitCode=1;}

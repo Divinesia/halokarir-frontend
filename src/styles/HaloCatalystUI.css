@@ -82,11 +82,11 @@ html[data-theme=dark] .hk-catalyst-shell,.dark .hk-catalyst-shell,.hk-catalyst-s
 /* V13: portal job moderation and common workspace form density. Dialog is a
    body portal, so target only its dedicated action/copy classes. */
 .hk-catalyst-shell .hk-cat-job-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;white-space:nowrap}
-.hk-catalyst-shell .hk-cat-job-actions .lb-button{min-height:38px;font-size:13px;padding:7px 10px}
+.hk-catalyst-shell .hk-cat-job-actions .lb-button{min-height:var(--hk-control);font-size:13px;padding:7px 10px}
 .hk-cat-delete-link{color:#b91c1c!important;border-color:#fecaca!important}
 .dark .hk-cat-delete-link{color:#fca5a5!important;border-color:#7f1d1d!important}
-.hk-cat-danger{background:#b91c1c!important;border-color:#b91c1c!important;color:white!important}
-.hk-cat-danger:hover:not(:disabled){background:#991b1b!important}
+.hk-cat-danger{background:var(--hk-danger-bg)!important;border-color:var(--hk-danger-bg)!important;color:white!important}
+.hk-cat-danger:hover:not(:disabled){background:var(--hk-danger-hover)!important}
 .hk-cat-danger:disabled{opacity:.65;cursor:not-allowed}
 .hk-cat-confirm-copy{line-height:1.65;overflow-wrap:anywhere;margin:0 0 20px}
 .hk-cat-confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
@@ -94,5 +94,5 @@ html[data-theme=dark] .hk-catalyst-shell,.dark .hk-catalyst-shell,.hk-catalyst-s
 .hk-cat-notice{margin-block:12px;padding:12px 14px;border:1px solid var(--cat-line);border-radius:8px;color:var(--cat-ink);background:var(--cat-canvas);line-height:1.5}
 .hk-cat-moderation-note{line-height:1.65;margin:12px 0 18px}
 .hk-catalyst-shell .hk-cat-content :is(.lb-form,.lb-fields)>label{font-size:14px;line-height:1.5;font-weight:500}
-.hk-catalyst-shell .hk-cat-content :is(.lb-form,.lb-fields) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:40px;border-radius:7px}
+.hk-catalyst-shell .hk-cat-content :is(.lb-form,.lb-fields) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:var(--hk-control);border-radius:var(--hk-radius)}
 @media(max-width:480px){.hk-cat-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr)}.hk-catalyst-shell .hk-cat-job-actions{min-width:100px}}

@@ -28,8 +28,8 @@
  .hk-catalyst-shell .lb-workspace-header .lb-workspace-tools>button{min-width:44px;min-height:44px}
 }
 @media(max-height:420px) and (orientation:landscape){
- :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay),.lb-editor-dialog-overlay){padding:6px}
- :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay)>.lb-form-dialog,.lb-editor-dialog){max-height:calc(100dvh - 12px)}
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay),.lb-editor-dialog-overlay){padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+ :root :is(.lb-form-dialog-overlay:not(.hk-letter-drawer-overlay):not(.hk-web-drawer-overlay)>.lb-form-dialog,.lb-editor-dialog){max-height:calc(100vh - 12px);max-height:calc(100dvh - max(6px,env(safe-area-inset-top,0px)) - max(6px,env(safe-area-inset-bottom,0px)))}
  :root :is(.lb-form-dialog>header,.lb-editor-dialog-header,.lb-editor-dialog-footer){padding-block:8px}
  :root .lb-editor-dialog-body{padding-block:8px}
 }

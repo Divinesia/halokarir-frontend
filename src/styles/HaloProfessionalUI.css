@@ -9,14 +9,14 @@ body{font-family:var(--halo-ui-font,Inter,ui-sans-serif,system-ui,sans-serif);}
 .lb-page .lb-eyebrow,.lb-market-kicker{font-size:12px;letter-spacing:.06em;font-weight:600;}
 .lb-page .lb-section-title h2,.lb-page .lb-page-intro h1,.lb-page .lb-job-search-heading h1{font-weight:650;letter-spacing:-.028em;}
 .lb-page .lb-job-title,.lb-page .lb-market-service h3,.lb-page .lb-article h3{font-weight:600;letter-spacing:-.012em;}
-.lb-page .lb-button,.lb-header .lb-button,.pm-admin .lb-button,.lb-workspace .lb-button{border-radius:6px;font-weight:600;}
-.lb-page :is(.lb-job,.lb-article,.lb-market-service,.lb-job-search-panel,.lb-market-company-card){border-radius:10px;box-shadow:0 1px 2px #0f172a07;}
+.lb-page .lb-button,.lb-header .lb-button,.pm-admin .lb-button,.lb-workspace .lb-button{border-radius:var(--hk-radius);font-weight:600;}
+.lb-page :is(.lb-job,.lb-article,.lb-market-service,.lb-job-search-panel,.lb-market-company-card){border-radius:var(--hk-card);box-shadow:var(--hk-card-shadow);}
 .lb-page .lb-market-service{padding:24px;}
 .lb-page .lb-market-service p{line-height:1.65;}
 .lb-page .lb-job-title{font-size:16px;}
 .lb-page .lb-job p{font-size:14px;}
 .lb-page .lb-form label{font-weight:550;}
-.lb-page .lb-form :is(input,select,textarea):not([type=checkbox]):not([type=radio]){border-radius:6px;}
+.lb-page .lb-form :is(input,select,textarea):not([type=checkbox]):not([type=radio]){border-radius:var(--hk-radius);}
 .lb-page .lb-form :is(input,textarea)::placeholder{opacity:.85;color:var(--lb-muted);}
 .pm-admin :is(h1,h2,h3).font-black,.pm-admin header .font-black,.pm-admin aside .font-black{font-weight:650;letter-spacing:-.015em;}
 .pm-admin :is(th,label).font-black,.pm-admin th .font-black,.pm-admin button.font-black{font-weight:600;}
@@ -28,7 +28,7 @@ body{font-family:var(--halo-ui-font,Inter,ui-sans-serif,system-ui,sans-serif);}
 @media(max-width:600px){.lb-page .lb-market-service{padding:18px;}.lb-page .lb-market-hero{padding:20px;}.lb-header .lb-brand-row{padding-block:12px;}}
 /* V5 — Tailwind Plus-inspired shared application and marketing surfaces.
    Local tokens/branding remain authoritative; do not style CV paper or rich content. */
-:root{--hk-ui-radius:8px;--hk-ui-shadow:0 1px 2px rgb(15 23 42 / .05)}
+:root{--hk-ui-radius:var(--hk-radius-small);--hk-ui-shadow:var(--hk-card-shadow)}
 .hk-header{position:relative;z-index:40;background:var(--lb-surface);border-bottom:1px solid var(--lb-line)}
 .hk-header-row{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2vw,28px);min-height:76px;padding-block:14px}
 .hk-header .lb-brand{flex:0 1 auto;min-width:0}.hk-header .lb-brand img{width:auto;max-width:min(180px,100%);height:auto;max-height:44px;object-fit:contain}
@@ -37,12 +37,12 @@ body{font-family:var(--halo-ui-font,Inter,ui-sans-serif,system-ui,sans-serif);}
 .hk-announcement{width:100%;min-width:0;box-sizing:border-box;background:#f0f6ff;color:#172c4d;border-bottom:1px solid #d5e2f3;font-size:14px;line-height:1.5}
 .hk-announcement-inner{box-sizing:border-box;width:min(1360px,calc(100% - 32px));margin-inline:auto;padding-block:8px;display:grid;grid-template-columns:32px minmax(0,1fr) 44px;grid-template-areas:"icon copy close";align-items:center;gap:8px 12px;min-width:0}
 .hk-announcement[data-has-link="true"] .hk-announcement-inner{grid-template-columns:32px minmax(0,1fr) auto 44px;grid-template-areas:"icon copy cta close"}
-.hk-announcement-icon{grid-area:icon;display:grid;place-items:center;width:32px;height:32px;align-self:start;margin-top:6px;border-radius:8px;color:#174a8b;background:#e0ecfc}
+.hk-announcement-icon{grid-area:icon;display:grid;place-items:center;width:32px;height:32px;align-self:center;margin-top:0;border-radius:8px;color:#174a8b;background:#e0ecfc}
 .hk-announcement-copy{grid-area:copy;min-width:0;text-align:left;overflow-wrap:anywhere;word-break:normal;white-space:pre-line;padding-block:4px}
 .hk-announcement-title{font-weight:650;margin-inline-end:8px}.hk-announcement-body{font-weight:400}
 .hk-announcement-cta{grid-area:cta;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;padding:8px 12px;border-radius:7px;font-size:13px;font-weight:650;line-height:1.35;color:#174a8b;background:transparent;border:1px solid #afc6e5;text-decoration:none;overflow-wrap:anywhere}
 .hk-announcement-cta svg,.hk-announcement-close svg{flex:none}.hk-announcement-cta:hover{background:#e0ecfc;color:#153b70}
-.hk-announcement-close{grid-area:close;align-self:start;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;padding:0}.hk-announcement-close:hover{background:#dce8f7}
+.hk-announcement-close{grid-area:close;align-self:center;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;padding:0}.hk-announcement-close:hover{background:#dce8f7}
 .hk-announcement :is(a,button):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .dark .hk-announcement,[data-theme="dark"] .hk-announcement{background:#17263d;color:#e5efff;border-color:#344861}
 .dark .hk-announcement-icon,[data-theme="dark"] .hk-announcement-icon{color:#c0d8ff;background:#29415f}
@@ -53,8 +53,9 @@ body{font-family:var(--halo-ui-font,Inter,ui-sans-serif,system-ui,sans-serif);}
  .hk-announcement{font-size:13px}
  .hk-announcement-inner{grid-template-columns:28px minmax(0,1fr) 44px;align-items:start;gap:2px 8px;padding-block:8px}
  .hk-announcement[data-has-link="true"] .hk-announcement-inner{grid-template-columns:28px minmax(0,1fr) 44px;grid-template-areas:"icon copy close" ". cta close"}
- .hk-announcement-icon{width:28px;height:28px;margin-top:3px}.hk-announcement-icon svg{width:17px;height:17px}
+ .hk-announcement-icon{width:28px;height:28px;align-self:start;margin-top:3px}.hk-announcement-icon svg{width:17px;height:17px}
  .hk-announcement-copy{padding-block:4px}.hk-announcement-title{display:block;margin-inline-end:0}.hk-announcement-title+.hk-announcement-body{display:block;margin-top:2px}
+ .hk-announcement-close{align-self:start}
  .hk-announcement-cta{justify-self:start;margin-top:3px;padding:7px 10px;min-height:44px}
 }
 

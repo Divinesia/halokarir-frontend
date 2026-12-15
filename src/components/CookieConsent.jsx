@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppStore } from '../store/appStore';
@@ -54,6 +54,22 @@ export default function CookieConsent() {
     setDetailsOpen(false);
     if (consent) setOpen(false);
   };
+  const bannerRef = useRef(null);
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!open || detailsOpen || !banner) return;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty('--hk-consent-space', Math.ceil(banner.getBoundingClientRect().height) + 'px');
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(banner);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      root.style.removeProperty('--hk-consent-space');
+    };
+  }, [open, detailsOpen]);
   const dialogRef = useModalA11y(open && detailsOpen, detailsClose);
 
   const t = useMemo(() => lang === 'en' ? {
@@ -180,6 +196,7 @@ export default function CookieConsent() {
     <>
       {open && (
         <div
+          ref={bannerRef}
           data-hk-cookie-open="true"
           className={detailsOpen
             ? 'fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/55 p-3 sm:p-5 pointer-events-none'
@@ -198,16 +215,16 @@ export default function CookieConsent() {
           >
             {auditWarning&&<p role="status" className={muted}>{lang==='en'?'A previous audit record could not be registered. Review and save your preferences again.':'Catatan persetujuan sebelumnya tidak dapat direkam. Tinjau dan simpan kembali pilihan Anda.'}</p>}{saveError&&<p role="alert" className="text-red-600 dark:text-red-300 mb-3">{saveError}</p>}
             {!detailsOpen ? (
-              <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
+              <div className="hk-consent-summary p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold tracking-tight">{t.title}</h2>
-                  <p className={`mt-1 text-sm leading-relaxed ${muted}`}>{t.intro}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    <Link to="/cookies" className={`${linkColor} hover:underline focus-visible:underline`}>{t.cookies}</Link>
-                    <Link to="/privacy" className={`${linkColor} hover:underline focus-visible:underline`}>{t.privacy}</Link>
+                  <p className={`mt-1 text-sm leading-relaxed ${muted}`}>{lang==='en'?'Essential cookies keep this site running. You choose whether to allow analytics and ad measurement.':'Cookie penting menjaga situs tetap berfungsi. Anda bebas memilih cookie analitik dan pengukuran iklan.'}</p>
+                  <div className="hk-policy-links mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <Link to={lang==='en'?'/en/cookies':'/cookies'} className={`${linkColor} hover:underline focus-visible:underline`}>{t.cookies}</Link>
+                    <Link to={lang==='en'?'/en/privacy':'/privacy'} className={`${linkColor} hover:underline focus-visible:underline`}>{t.privacy}</Link>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-end gap-2 shrink-0">
+                <div className="hk-choices grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-end gap-2 shrink-0">
                   <button type="button" onClick={reject} disabled={saving} className={`${buttonBase} border ${secondaryButton}`}>{t.reject}</button>
                   <button type="button" onClick={() => { setPreferenceSource('BANNER_PREFERENCES'); setDetailsOpen(true); }} disabled={saving} className={`${buttonBase} border ${secondaryButton}`}>{t.manage}</button>
                   <button type="button" onClick={accept} disabled={saving} className={`${buttonBase} ${primaryButton}`}>{t.accept}</button>
@@ -260,8 +277,8 @@ export default function CookieConsent() {
 
                 <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    <Link to="/cookies" onClick={() => { setDetailsOpen(false); if (consent) setOpen(false); }} className={`${linkColor} hover:underline`}>{t.cookies}</Link>
-                    <Link to="/privacy" onClick={() => { setDetailsOpen(false); if (consent) setOpen(false); }} className={`${linkColor} hover:underline`}>{t.privacy}</Link>
+                    <Link to={lang==='en'?'/en/cookies':'/cookies'} onClick={() => { setDetailsOpen(false); if (consent) setOpen(false); }} className={`${linkColor} hover:underline`}>{t.cookies}</Link>
+                    <Link to={lang==='en'?'/en/privacy':'/privacy'} onClick={() => { setDetailsOpen(false); if (consent) setOpen(false); }} className={`${linkColor} hover:underline`}>{t.privacy}</Link>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={reject} disabled={saving} className={`${buttonBase} border ${secondaryButton}`}>{t.reject}</button>

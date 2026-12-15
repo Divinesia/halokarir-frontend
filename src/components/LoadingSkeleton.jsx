@@ -9,7 +9,7 @@ function Lines({ count = 3 }) {
   return <div className="space-y-3">{Array.from({ length: count }, (_, i) => <Bone key={i} className={`h-3 ${i === count - 1 ? 'w-2/3' : 'w-full'}`} />)}</div>;
 }
 function Tile({ kind = 'cards' }) {
-  return <div className="overflow-hidden rounded-2xl border border-slate-500/20 p-4 space-y-4">
+  return <div className="hk-loading-tile overflow-hidden space-y-4">
     {kind === 'pricing' ? <><Bone className="h-5 w-1/2"/><Bone className="h-10 w-3/4"/><Lines count={6}/><Bone className="h-10 w-full"/></> : kind === 'rows' ? <div className="flex items-center gap-4"><Bone className="h-12 w-12 shrink-0"/><div className="flex-1"><Lines count={2}/></div><Bone className="hidden sm:block h-8 w-24"/></div> : <><Bone className={kind === 'products' ? 'aspect-[4/5] w-full' : 'aspect-video w-full'}/><Lines count={3}/><Bone className="h-8 w-1/3"/></>}
   </div>;
 }

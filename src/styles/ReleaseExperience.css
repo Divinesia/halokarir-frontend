@@ -1,0 +1,78 @@
+/* Keep edge controls usable when the browser keyboard or bottom bar is open. */
+:where(.lb-page,.hk-catalyst-shell,.lb-form-dialog) :is(a,button,input,select,textarea,summary):focus-visible {
+  scroll-margin-block: 88px calc(20px + var(--hk-bottom-nav-space, 0px));
+}
+.hk-register-choices {
+  display:grid;
+  gap:6px;
+  font-size:.875rem;
+  line-height:1.55;
+}
+.hk-register-choices:empty{display:none}
+.lb-auth-form .hk-register-choices label {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  min-height:44px;
+  padding:5px 0;
+  font-weight:400;
+  cursor:pointer;
+}
+.lb-auth-form .hk-register-choices input[type=checkbox] {
+  flex:none;
+  margin:2px 0 0;
+  padding:0;
+  width:19px;
+  min-height:0;
+  height:19px;
+  accent-color:var(--hk-primary);
+}
+.hk-register-choices strong{font-weight:600}
+@media(max-width:900px) {
+  /* Keep document editors and generated previews at their authored sizes. */
+  :is(.lb-auth-form,.hk-search-box,.lb-form,.lb-table-toolbar,.ops-search,.lb-form-dialog,.lb-search-form)
+    :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file]),textarea,select):not(.otp) {
+    font-size: max(16px,1rem);
+  }
+  .lb-page .lb-button,.hk-cat-content .lb-button,.lb-form-dialog .lb-button {
+    min-height:44px;
+    height:auto;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+  }
+  .hk-cat-content :is(.lb-page,.lb-panel,.lb-row,.lb-form,.lb-actions),
+  .lb-form-dialog :is(.lb-row,.lb-form,.lb-actions){min-width:0}
+  .lb-form-dialog :is(label,legend),.lb-panel :is(h1,h2,h3,p,.lb-error,.lb-muted){overflow-wrap:anywhere}
+  .lb-form-dialog :is(input,select,textarea):not([type=checkbox],[type=radio]){max-width:100%}
+  .hk-catalyst-shell .hk-cat-content{scroll-padding-bottom:calc(14px + var(--hk-bottom-nav-space,0px))}
+  .lb-page .lb-form fieldset{min-width:0;max-width:100%}
+}
+@media(max-width:900px) and (hover:none) {
+  body:has(:is(input:not([type=checkbox],[type=radio],[type=file],[type=button],[type=submit]),textarea,[contenteditable=true]):focus)
+    .hk-mobile-navigation-v12 {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.hk-catalyst-shell,.lb-page,.lb-form-dialog,.hk-mobile-navigation-v12) :is(a,button,summary){transition:none!important}
+}
+
+/* The banner can grow at narrow widths or high text zoom. Reserve its measured height. */
+html:has([data-hk-cookie-open][role=region]),
+.hk-cat-content:has(.lb-page) {
+  scroll-padding-bottom:calc(12px + var(--hk-consent-space, var(--hk-bottom-nav-space, 0px)));
+}
+#root:not(:has(.hk-cat-content)):has([data-hk-cookie-open][role=region])::after,
+body:has([data-hk-cookie-open][role=region]) .hk-cat-content::after {
+  content:"";
+  display:block;
+  height:var(--hk-consent-space,0px);
+  flex:none;
+}
+body:has([data-hk-cookie-open][role=region]) .hk-cat-content {
+  scroll-padding-bottom:calc(12px + var(--hk-consent-space,0px));
+}
+.lb-page .lb-form-dialog [role=region][tabindex="0"]:focus-visible,
+.hk-cat-content [role=region][tabindex="0"]:focus-visible{
+  outline:3px solid var(--hk-focus);
+  outline-offset:-3px;
+}

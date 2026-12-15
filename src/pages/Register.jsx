@@ -1,10 +1,14 @@
+import {authRetry,deliverySeconds,retryText} from '../utils/authJourneyV501.mjs';
+import {accountHelp,registrationIntent} from '../utils/journeyV47.mjs';
+import {uiError} from '../utils/portalUiCopy.mjs';
+import PasswordEye from '../components/PasswordEye';
 import HaloOtpField from '../components/HaloOtpField';
 import HaloSsoButton from '../components/HaloSsoButton';
 import {onboardingDestination,accountDestination,suggestedAccount} from '../utils/lokerMarketing.mjs';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Eye, EyeOff, Globe2, KeyRound, Lock, Mail, Phone, UserRound } from 'lucide-react';
+import { Globe2, KeyRound, Lock, Mail, Phone, UserRound } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api from '../api/axios';
 import {useSiteConfigStore} from '../store/siteConfigStore';
@@ -18,23 +22,27 @@ import { trackMarketingEvent } from '../utils/marketingTracking';
 
 const localizedApiError = (error, lang, fallback) => {
   const data = error?.response?.data || {};
-  return lang === 'en' ? (data.messageEn || fallback) : (data.message || fallback);
+  if(data.message==='Terdaftar!')return lang==='en'?'This email is already registered. Sign in or reset your password.':'Email ini sudah terdaftar. Masuk atau atur ulang kata sandi Anda.';
+  return uiError(error,lang==='en',fallback);
 };
 
 export default function Register() {
   const [namaLengkap, setNama] = useState('');
-  const {search}=useLocation();
+  const {search,state}=useLocation();
   const intent=new URLSearchParams(search);
   const next=onboardingDestination(intent.get('next'));
   const [accountType,setAccountType]=useState(()=>intent.get('type')==='company'?'COMPANY':intent.get('type')==='personal'?'PERSONAL':suggestedAccount(next)||'PERSONAL');
-  const [email, setEmail] = useState('');
+  const [email,setEmail]=useState(()=>typeof state?.email==='string'?state.email:'');
   const [noHp, setNoHp] = useState('');
   const [countryCode, setCountryCode] = useState('ID');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const requestLock=useRef(false);
   const [countdown, setCountdown] = useState(0);
+  const [retry,setRetry]=useState(0),[notice,setNotice]=useState('');
+  useEffect(()=>{if(!retry)return;const timer=window.setTimeout(()=>setRetry(v=>Math.max(0,v-1)),1000);return()=>window.clearTimeout(timer);},[retry]);
   const [showPassword, setShowPassword] = useState(false);
   const {config:legalConfig,loaded:legalLoaded}=useSiteConfigStore();
   const [legalAccepted,setLegalAccepted]=useState(false),[marketingConsent,setMarketingConsent]=useState(false),[legalProof,setLegalProof]=useState(null);
@@ -50,28 +58,26 @@ export default function Register() {
 
   const t = useMemo(() => ({
     title: lang === 'id' ? 'Mulai dengan akun gratis' : 'Create a free account',
-    sub: lang === 'id' ? 'Pilih akun personal untuk karier Anda atau akun perusahaan untuk rekrutmen.' : 'Choose a personal account for your career or a company account for recruitment.',
+    sub: lang === 'id' ? 'Pilih jenis akun. Kami akan mengirim kode 6 digit ke email Anda untuk menyelesaikan pendaftaran.' : 'Choose an account type. We’ll email you a six-digit code to complete registration.',
     titleOtp: lang === 'id' ? 'Verifikasi email Anda' : 'Verify your email',
-    otpSub: lang === 'id' ? `Kode verifikasi telah dikirim ke ${email}.` : `A verification code was sent to ${email}.`,
-    name: lang === 'id' ? 'Nama Lengkap' : 'Full Name',
-    email: lang === 'id' ? 'Alamat Email' : 'Email Address',
-    phone: lang === 'id' ? 'No HP / WhatsApp' : 'Phone / WhatsApp',
+    otpSub: lang === 'id' ? `Masukkan kode verifikasi dari email ${email}.` : `Enter the verification code from ${email}.`,
+    name: lang === 'id' ? 'Nama lengkap' : 'Full Name',
+    email: lang === 'id' ? 'Alamat email' : 'Email Address',
+    phone: lang === 'id' ? 'Nomor HP atau WhatsApp' : 'Phone / WhatsApp',
     phoneInvalid: lang === 'id' ? 'Nomor HP/WhatsApp tidak valid.' : 'Phone / WhatsApp number is invalid.',
     country: lang === 'id' ? 'Negara' : 'Country',
-    pass: lang === 'id' ? 'Kata Sandi' : 'Password',
-    otp: lang === 'id' ? 'Kode OTP' : 'OTP Code',
-    send: lang === 'id' ? 'Kirim Kode OTP' : 'Send OTP Code',
-    verify: lang === 'id' ? 'Verifikasi & Masuk' : 'Verify & Continue',
-    wait: lang === 'id' ? 'Memproses...' : 'Processing...',
+    pass: lang === 'id' ? 'Kata sandi' : 'Password',
+    otp: lang === 'id' ? 'Kode verifikasi' : 'Verification code',
+    send: lang === 'id' ? 'Kirim kode verifikasi' : 'Send verification code',
+    verify: lang === 'id' ? 'Verifikasi dan masuk' : 'Verify & Continue',
+    wait: lang === 'id' ? 'Memproses…' : 'Processing...',
     has: lang === 'id' ? 'Sudah memiliki akun?' : 'Already have an account?',
     login: lang === 'id' ? 'Masuk' : 'Sign in',
-    resend: lang === 'id' ? 'Kirim ulang OTP' : 'Resend OTP',
+    resend: lang === 'id' ? 'Kirim ulang kode' : 'Resend code',
     resendWait: lang === 'id' ? 'Kirim ulang dalam' : 'Resend in',
     change: lang === 'id' ? 'Ubah data pendaftaran' : 'Change registration data',
-    meta: lang === 'id' ? 'Daftar | LokerBumiayu' : 'Register | LokerBumiayu',
-    legalPrefix: lang === 'id' ? 'Dengan membuat akun, Anda menyetujui' : 'By creating an account, you agree to the',
+    meta: lang === 'id' ? 'Daftar' : 'Register',
     terms: lang === 'id' ? 'Syarat & Ketentuan' : 'Terms of Service',
-    legalJoin: lang === 'id' ? 'dan mengakui' : 'and acknowledge the',
     privacy: lang === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy',
     cookies: lang === 'id' ? 'Kebijakan Cookie' : 'Cookie Policy'
   }), [lang, email]);
@@ -96,6 +102,7 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if(requestLock.current||retry)return;
     if (!isValidPhone(noHp, countryCode)) {
       await alertError(lang === 'id' ? 'Periksa Nomor HP' : 'Check Phone Number', t.phoneInvalid);
       return;
@@ -103,50 +110,55 @@ export default function Register() {
 
     if(!legalLoaded||(legalRequired&&(!legalAvailable||!legalAccepted)))return;
     const proof=currentProof();
-    setLoading(true);
+    requestLock.current=true;setLoading(true);
     try {
-      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...proof });
+      const response=await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...proof });
       setLegalProof(proof);
       setStep(2);
-      setCountdown(60);
+      setCountdown(deliverySeconds(response.data));
+      setNotice(response.data.delivery==='existing'?(lang==='id'?'Gunakan kode email terakhir yang masih berlaku.':'Use the last valid email code.'):'');
       setOtpCode('');
     } catch (error) {
+      const wait=authRetry(error);if(wait){setRetry(wait);setNotice(lang==='id'?'Tunggu sebelum meminta kode baru.':'Wait before requesting a new code.');return;}
       await alertError(
         lang === 'id' ? 'Gagal Mendaftar' : 'Registration Failed',
         localizedApiError(error, lang, lang === 'id' ? 'Terjadi kesalahan saat mendaftar.' : 'An error occurred during registration.')
       );
     } finally {
-      setLoading(false);
+      requestLock.current=false;setLoading(false);
     }
   };
 
   const handleResendOtp = async () => {
-    if (countdown > 0 || loading) return;
-    setLoading(true);
+    if (countdown > 0 || loading || requestLock.current || retry) return;
+    requestLock.current=true;setLoading(true);
     try {
-      await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...legalProof });
-      setCountdown(60);
+      const response=await api.post('/auth/register', { email, password, namaLengkap, noHp: normalizePhone(noHp, countryCode), countryCode, accountType,...legalProof });
+      setCountdown(deliverySeconds(response.data));
+      setNotice(response.data.delivery==='existing'?(lang==='id'?'Gunakan kode email terakhir yang masih berlaku.':'Use the last valid email code.'):'');
+      if(response.data.delivery==='existing')return;
       Swal.fire({
         toast: true,
         position: 'top-end',
         icon: 'success',
         timer: 1800,
         showConfirmButton: false,
-        title: lang === 'id' ? 'OTP dikirim ulang' : 'OTP resent',
+        title: lang === 'id' ? 'Kode verifikasi dikirim ulang' : 'Code resent',
         background: theme === 'dark' ? '#1f2937' : '#fff',
         color: theme === 'dark' ? '#fff' : '#111827'
       });
     } catch (error) {
-      await alertError(lang === 'id' ? 'Gagal Mengirim Kode' : 'Could Not Resend Code', localizedApiError(error, lang, lang === 'id' ? 'Gagal mengirim ulang OTP.' : 'Failed to resend the OTP.'));
+      const wait=authRetry(error);if(wait){setRetry(wait);setNotice(lang==='id'?'Tunggu sebelum meminta kode baru.':'Wait before requesting a new code.');return;}
+      await alertError(lang === 'id' ? 'Gagal Mengirim Kode' : 'Could Not Resend Code', localizedApiError(error, lang, lang === 'id' ? 'Gagal mengirim ulang kode.' : 'Failed to resend the code.'));
     } finally {
-      setLoading(false);
+      requestLock.current=false;setLoading(false);
     }
   };
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if(loading)return;
-    setLoading(true);
+    if(loading||requestLock.current||retry)return;
+    requestLock.current=true;setLoading(true);
     try {
       const res = await api.post('/auth/verify-register-otp', { email, otpCode,...legalProof });
       login(res.data.user, res.data.token);
@@ -162,19 +174,20 @@ export default function Register() {
       });
       navigate(res.data.user?.role==='ADMIN'?'/admin':accountDestination(next,res.data.user?.accountType),{replace:true});
     } catch (error) {
+      const wait=authRetry(error);if(wait){setRetry(wait);setNotice(lang==='id'?'Permintaan verifikasi dibatasi sementara.':'Verification requests are temporarily limited.');return;}
       await alertError(
         lang === 'id' ? 'Verifikasi Gagal' : 'Verification Failed',
-        localizedApiError(error, lang, lang === 'id' ? 'Kode OTP salah atau telah kedaluwarsa.' : 'Incorrect or expired OTP code.')
+        localizedApiError(error, lang, lang === 'id' ? 'Kode verifikasi salah atau sudah kedaluwarsa.' : 'Incorrect or expired OTP code.')
       );
     } finally {
-      setLoading(false);
+      requestLock.current=false;setLoading(false);
     }
   };
 
   return (
     <div className="lb-auth-page" data-auth-theme={theme}>
       <Helmet>
-        <title>{t.meta}</title>
+        <title>{t.meta} | {legalConfig.brandName || 'HaloKarir'}</title>
         <meta name="robots" content="noindex,nofollow" />
         <meta name="description" content={t.sub} />
       </Helmet>
@@ -189,8 +202,10 @@ export default function Register() {
         subtitle={step === 1 ? t.sub : t.otpSub}
       >
         {step === 1 ? (
-          <form onSubmit={handleRegister} className="lb-auth-form"><HaloSsoButton returnTo={next} mode="register"/>
-            <fieldset className="hk-auth-account-types"><legend>{lang==='en'?'Account type':'Jenis akun'}</legend><div>{[['PERSONAL',lang==='en'?'Job seeker':'Pencari kerja'],['COMPANY',lang==='en'?'Company':'Perusahaan']].map(([value,label])=><label key={value}><input type="radio" name="accountType" value={value} checked={accountType===value} onChange={()=>setAccountType(value)}/><span>{label}</span></label>)}</div><small className="lb-auth-muted font-normal">{accountType==='PERSONAL'?(lang==='en'?'Create documents, apply for jobs and submit vacancies.':'Buat dokumen, lamar pekerjaan, dan ajukan lowongan.'):(lang==='en'?'Post vacancies and manage applicants after company verification.':'Pasang lowongan dan kelola pelamar setelah verifikasi perusahaan.')}</small></fieldset>
+          <form onSubmit={handleRegister} className="lb-auth-form" aria-busy={loading}><fieldset disabled={loading} className="lb-auth-form hk-auth-fields">
+            <fieldset className="hk-auth-account-types"><legend>{lang==='en'?'Account type':'Jenis akun'}</legend><div>{[['PERSONAL',lang==='en'?'Job seeker':'Pencari kerja'],['COMPANY',lang==='en'?'Company':'Perusahaan']].map(([value,label])=><label key={value}><input type="radio" name="accountType" value={value} checked={accountType===value} onChange={()=>setAccountType(value)}/><span>{label}</span></label>)}</div><small className="lb-auth-muted font-normal">{accountHelp(accountType,lang==='en')}</small></fieldset>
+            {registrationIntent(next,accountType,suggestedAccount(next),lang==='en')&&<p role="status" className="lb-auth-warning text-sm">{registrationIntent(next,accountType,suggestedAccount(next),lang==='en')}</p>}
+            <HaloSsoButton returnTo={next} mode="register" accountType={accountType.toLowerCase()}/>
             <label className="grid gap-2 text-sm font-black">
               {t.name}
               <div className="relative lb-auth-control">
@@ -198,6 +213,7 @@ export default function Register() {
                 <input
                   required
                   autoComplete="name"
+                  minLength={2} maxLength={80}
                   value={namaLengkap}
                   onChange={(e) => setNama(e.target.value)}
                   className={`w-full pl-11 pr-4 py-3.5 rounded-xl border outline-none ${input}`}
@@ -281,14 +297,7 @@ export default function Register() {
                   className={`w-full pl-11 pr-12 py-3.5 rounded-xl border outline-none ${input}`}
                   placeholder={lang === 'id' ? 'Minimal 8 karakter' : 'Minimum 8 characters'}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className={`lb-auth-password-toggle ${muted}`}
-                  aria-label={showPassword ? (lang==='id'?'Sembunyikan kata sandi':'Hide password') : (lang==='id'?'Tampilkan kata sandi':'Show password')} aria-pressed={showPassword}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                <PasswordEye visible={showPassword} en={lang==='en'} onToggle={()=>setShowPassword(v=>!v)} />
               </div>
               {password.length > 0 && (
                 <p role="status" className={`text-[11px] ${password.length >= 8 ? muted : 'lb-auth-warning'}`}>
@@ -299,31 +308,32 @@ export default function Register() {
               )}
             </label>
 
-            <div className="grid gap-3 text-sm">
-              <label className="flex items-start gap-2"><input className="mt-1 shrink-0" type="checkbox" checked={legalAccepted} onChange={e=>setLegalAccepted(e.target.checked)} required={legalAvailable} disabled={!legalLoaded}/><span>{lang==='en'?'I agree to the ':'Saya menyetujui '}<Link to={lang==='en'?'/en/terms':'/terms'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.terms}</Link>{lang==='en'?' and acknowledge the ':' dan telah membaca '}<Link to={lang==='en'?'/en/privacy':'/privacy'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.privacy}</Link>.</span></label>
-              <label className="flex items-start gap-2"><input className="mt-1 shrink-0" type="checkbox" checked={marketingConsent} onChange={e=>setMarketingConsent(e.target.checked)} disabled={!legalAvailable}/><span>{lang==='en'?'Send me optional reminder and offer emails from the HaloKarir network.':'Saya ingin menerima email pengingat dan penawaran layanan dari jaringan HaloKarir (opsional).'} <span className={muted}>{lang==='en'?'You can unsubscribe at any time.':'Dapat dinonaktifkan kapan saja.'}</span></span></label>
-              <p className={`text-xs ${muted}`}><Link to={lang==='en'?'/en/cookies':'/cookies'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.cookies}</Link> — {lang==='en'?'Cookie preferences are managed separately.':'Preferensi cookie diatur secara terpisah.'}</p>
-              {!legalAvailable&&legalLoaded&&<p className={muted}>{lang==='en'?'The policy is not available in this language. Contact support for information.':'Kebijakan belum tersedia dalam bahasa ini. Hubungi tim dukungan untuk informasi.'}</p>}
+            <div className="hk-register-choices">
+              {legalAvailable&&<><label><input type="checkbox" checked={legalAccepted} onChange={e=>setLegalAccepted(e.target.checked)} required={legalAvailable} disabled={!legalLoaded}/><span>{lang==='en'?'I agree to the ':'Saya menyetujui '}<Link to={lang==='en'?'/en/terms':'/terms'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.terms}</Link>{lang==='en'?' and acknowledge the ':' dan telah membaca '}<Link to={lang==='en'?'/en/privacy':'/privacy'} target="_blank" rel="noopener noreferrer" className="lb-auth-link underline">{t.privacy}</Link>. <strong>{lang==='en'?'(Required)':'(Wajib)'}</strong></span></label>
+              <label><input type="checkbox" checked={marketingConsent} onChange={e=>setMarketingConsent(e.target.checked)} disabled={!legalAvailable}/><span>{lang==='en'?'Email me reminders and offers from HaloKarir.':'Saya ingin menerima pengingat dan penawaran HaloKarir melalui email.'} <strong>{lang==='en'?'(Optional)':'(Opsional)'}</strong></span></label></>}
+              {legalRequired&&!legalAvailable&&legalLoaded&&<p role="status" className={muted}>{lang==='en'?'Registration policies are not available in this language. Switch languages or contact support.':'Kebijakan pendaftaran belum lengkap dalam bahasa ini. Ganti bahasa atau hubungi tim bantuan.'}</p>}
             </div>
-            <button disabled={loading||!legalLoaded||(legalRequired&&(!legalAvailable||!legalAccepted))} className="lb-auth-primary">{loading ? t.wait : t.send}</button>
+            <button disabled={loading||retry>0||!legalLoaded||(legalRequired&&(!legalAvailable||!legalAccepted))} className="lb-auth-primary">{loading ? t.wait : t.send}</button>
+            <p className="lb-auth-muted text-sm text-center">{lang==='en'?'Your account is activated after email verification. Registration is free.':'Akun Anda aktif setelah verifikasi email. Pendaftaran gratis.'}</p></fieldset>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="lb-auth-form">
             <label className="grid gap-2 text-sm font-black">
               {t.otp}
-              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode} autoSubmit disabled={loading}/>
+              <HaloOtpField label={t.otp} value={otpCode} onChange={setOtpCode} autoSubmit disabled={loading||retry>0}/>
             </label>
 
-            <button disabled={loading || otpCode.length !== 6} className="lb-auth-primary">
+            <button disabled={loading || retry>0 || otpCode.length !== 6} className="lb-auth-primary">
               {loading ? t.wait : t.verify}
             </button>
 
             <div className="text-center space-y-3">
+              <p className={`text-xs ${muted}`}>{lang==='en'?'Check your inbox and spam folder. Use the most recent code if you request another.':'Periksa kotak masuk dan folder spam. Gunakan kode terbaru jika meminta pengiriman ulang.'}</p>
               {countdown > 0
                 ? <p className={`text-xs ${muted}`}>{t.resendWait} <span className="font-black lb-auth-link">{countdown}s</span></p>
-                : <button type="button" onClick={handleResendOtp} className="text-sm font-black lb-auth-link">{t.resend}</button>}
+                : <button type="button" disabled={loading||retry>0} onClick={handleResendOtp} className="text-sm font-black lb-auth-link">{t.resend}</button>}
               <button
-                type="button"
+                type="button" disabled={loading}
                 onClick={() => {
                   setStep(1);
                   setOtpCode('');
@@ -337,10 +347,11 @@ export default function Register() {
           </form>
         )}
 
-        <p className="lb-auth-bottom">
+        {(notice||retry>0)&&<p role="status" className="lb-auth-muted text-sm">{notice} {retry>0&&retryText(retry,lang==='en')}</p>}
+        {step===1&&<p className="lb-auth-bottom">
           {t.has}{' '}
           <Link to={next==='/dashboard'?'/login':'/login?'+new URLSearchParams({next}).toString()} className="font-black lb-auth-link hover:underline">{t.login}</Link>
-        </p>
+        </p>}
       </AuthShell>
 
       <StoreFooter />

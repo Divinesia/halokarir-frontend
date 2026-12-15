@@ -1,6 +1,7 @@
 import {useEffect} from 'react';
-import {palette} from '../utils/haloBranding.mjs';
+import {palette,brandActionPalette} from '../utils/haloBranding.mjs';
 import {brandAssetUrl,NEUTRAL_ICON,manifestModel} from '../utils/brandPresentation.mjs';
+import {manifestIconRevision,refreshBrandIcons} from '../utils/haloPwaBrandV49.mjs';
 import {API_BASE_URL} from '../api/axios';
 import {useSiteConfigStore} from '../store/siteConfigStore';
 import '../styles/HaloBranding.css';
@@ -19,14 +20,17 @@ export default function HaloBrandRuntime(){
    const root=document.documentElement,{primary,accent}=palette(config.siteBranding);
    // Theme override is limited to the existing verified network context; identity works in standalone mode too.
    const themed=config.networkEnabled&&config.siteCode;
-   if(themed){root.dataset.haloBrand='true';root.style.setProperty('--halo-primary',primary);root.style.setProperty('--halo-accent',accent);}
+   if(themed){root.dataset.haloBrand='true';root.style.setProperty('--halo-primary',primary);root.style.setProperty('--halo-accent',accent);const {action,hover}=brandActionPalette(primary);root.style.setProperty('--halo-action',action);root.style.setProperty('--halo-action-hover',hover);}
    // Server HTML owns standard per-host icon/manifest URLs in deployment.
    // Keep runtime master-image fallback for standalone Vite development only.
    if(document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')||!import.meta.env.DEV){
      const meta=document.querySelector('meta[name="theme-color"]'),old=meta?.getAttribute('content');meta?.setAttribute('content',primary);
      // Server-rendered links are authoritative. A raw production entry still uses server-only URLs.
-     if(!document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')){changeLink('icon','/favicon-48x48.png?v=v36.4');changeLink('apple-touch-icon','/apple-touch-icon.png?v=v36.4');changeLink('manifest','/halo-app.webmanifest?v=v36.4');}
-     return()=>{if(themed){delete root.dataset.haloBrand;root.style.removeProperty('--halo-primary');root.style.removeProperty('--halo-accent');}if(old!=null)meta?.setAttribute('content',old);};
+     if(!document.head.querySelector('meta[name="halo-brand-assets"][content="server"]')){changeLink('icon','/favicon-48x48.png');changeLink('apple-touch-icon','/apple-touch-icon.png');changeLink('manifest','/halo-app.webmanifest');}
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),3000);
+     void fetch('/halo-app.webmanifest',{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal}).then(r=>r.ok?r.json():null).then(model=>{if(!controller.signal.aborted)refreshBrandIcons(manifestIconRevision(model));}).catch(()=>{}).finally(()=>clearTimeout(timer));
+     return()=>{controller.abort();clearTimeout(timer);if(themed){delete root.dataset.haloBrand;root.style.removeProperty('--halo-primary');root.style.removeProperty('--halo-accent');root.style.removeProperty('--halo-action');root.style.removeProperty('--halo-action-hover');}if(old!=null)meta?.setAttribute('content',old);};
    }
    const neutral=new URL(NEUTRAL_ICON,window.location.origin).href;
    const requested=brandAssetUrl(config.logoIcon,window.location.origin,API_BASE_URL)||neutral;
@@ -43,6 +47,6 @@ export default function HaloBrandRuntime(){
      try{undoManifest();if(manifestUrl)URL.revokeObjectURL(manifestUrl);manifestUrl=URL.createObjectURL(new Blob([JSON.stringify(model)],{type:'application/manifest+json'}));undoManifest=changeLink('manifest',manifestUrl);}catch{/* Static fallback remains available. */}
    };
    const img=new Image();img.onload=()=>applyIdentity(requested,requested.endsWith('.svg')?undefined:`${img.naturalWidth}x${img.naturalHeight}`);img.onerror=()=>applyIdentity(neutral);img.src=requested;
-   return()=>{live=false;undoManifest();if(manifestUrl)URL.revokeObjectURL(manifestUrl);undoIcon();undoApple();if(themed){delete root.dataset.haloBrand;root.style.removeProperty('--halo-primary');root.style.removeProperty('--halo-accent');}if(old!=null)meta?.setAttribute('content',old);};
+   return()=>{live=false;undoManifest();if(manifestUrl)URL.revokeObjectURL(manifestUrl);undoIcon();undoApple();if(themed){delete root.dataset.haloBrand;root.style.removeProperty('--halo-primary');root.style.removeProperty('--halo-accent');root.style.removeProperty('--halo-action');root.style.removeProperty('--halo-action-hover');}if(old!=null)meta?.setAttribute('content',old);};
  },[config,loaded]);return null;
 }

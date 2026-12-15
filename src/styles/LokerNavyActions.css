@@ -1,16 +1,16 @@
 /* Shared action palette: navy primary in both themes, outlined secondary, danger remains red. */
-:root{--lb-action:#08076d;--lb-action-hover:#24228d;--lb-action-outline:#08076d;--lb-action-border:#08076d;--lb-action-subtle:#eeeffa;}
+:root{--lb-action:var(--hk-primary,#11116b);--lb-action-hover:var(--hk-hover,#09094f);--lb-action-outline:var(--hk-primary,#11116b);--lb-action-border:var(--hk-primary,#11116b);--lb-action-subtle:#eeeffa;}
 html[data-theme=dark]{--lb-action-outline:#dce3ff;--lb-action-border:#6577b3;--lb-action-subtle:#242d53;}
 html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-400,.bg-cyan-500,.bg-cyan-600,.bg-teal-500,.bg-teal-600,.pm-brand-gradient),
 html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover,.hover\:bg-teal-500:hover,.hover\:bg-teal-600:hover),
-html[data-theme] :is(button,a).lb-button:not(.lb-outline),html[data-theme] :is(button,a).lb-auth-primary,
+html[data-theme] :is(button,a).lb-button:not(.lb-outline,.hk-cat-danger,.lb-danger-action),html[data-theme] :is(button,a).lb-auth-primary,
 html[data-theme] :is(button,a).lb-dash-hero-button,html[data-theme] .lb-credit-summary .lb-button:not(.lb-outline),
 html[data-theme] .lb-consent-primary,html[data-theme] .lb-editor-dialog button.lb-editor-dialog-primary,
 html[data-theme] .lb-fm button.lb-fm-primary,html[data-theme] .lb-formula-actions button:last-child,
 html[data-theme] .lb-account-tabs button.is-active,html[data-theme] .swal2-confirm:not([style*="background-color"]){background:var(--lb-action)!important;border-color:var(--lb-action-border)!important;color:#fff!important;background-image:none!important;}
 html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.bg-cyan-400,.bg-cyan-500,.bg-cyan-600,.bg-teal-500,.bg-teal-600,.pm-brand-gradient) :is(span,strong,small,svg),
 html[data-theme] :is(button,a,[role="button"],[role="tab"]):is(.hover\:bg-cyan-400:hover,.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover) :is(span,strong,small,svg){color:inherit!important;}
-html[data-theme] :is(button,a).lb-button:not(.lb-outline):hover:not(:disabled),html[data-theme] :is(button,a).lb-auth-primary:hover:not(:disabled),html[data-theme] .lb-editor-dialog button.lb-editor-dialog-primary:hover:not(:disabled),html[data-theme] .lb-fm button.lb-fm-primary:hover:not(:disabled){background:var(--lb-action-hover)!important;}
+html[data-theme] :is(button,a).lb-button:not(.lb-outline,.hk-cat-danger,.lb-danger-action):hover:not(:disabled),html[data-theme] :is(button,a).lb-auth-primary:hover:not(:disabled),html[data-theme] .lb-editor-dialog button.lb-editor-dialog-primary:hover:not(:disabled),html[data-theme] .lb-fm button.lb-fm-primary:hover:not(:disabled){background:var(--lb-action-hover)!important;}
 html[data-theme] :is(button,a).lb-button.lb-outline,html[data-theme] .lb-auth-secondary{color:var(--lb-action-outline)!important;background:transparent!important;border-color:var(--lb-action-border)!important;}
 html[data-theme] :is(button,a).lb-button.lb-outline:hover:not(:disabled),html[data-theme] .lb-auth-secondary:hover:not(:disabled){background:var(--lb-action-subtle)!important;}
 html[data-theme] :is(button,a).lb-danger-action{color:#b91c1c!important;border-color:var(--lb-line)!important;}
@@ -37,3 +37,4 @@ html[data-theme=dark] .lb-fm button:focus-visible,html[data-theme=dark] .lb-fm :
 .lb-post-steps{border-top:1px solid var(--lb-line);margin:14px 0;padding-top:12px;}.lb-post-steps summary{cursor:pointer;font-weight:650;color:var(--lb-ink);}.lb-post-intro .lb-actions{margin-top:14px;flex-wrap:wrap;}.lb-post-intro .lb-section-title h2{font-size:24px;}
 
 html[data-theme] .lb-dashboard-welcome .lb-dash-hero-button,html[data-theme] .lb-credit-summary .lb-button{border:1px solid #b7c7f0!important;}
+

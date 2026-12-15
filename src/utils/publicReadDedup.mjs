@@ -1,6 +1,6 @@
 // Only known, non-personalized public catalog reads. No fulfilled-response cache.
 export function catalogKey(path){
- if(typeof path!=='string'||path.length>2048||!/^\/loker\/(?:jobs|discovery|master\/(?:provinces|regencies|districts|categories|areas))(?:\?[^#]*)?$/.test(path))return null;
+ if(typeof path!=='string'||path.length>2048||!/^\/loker\/(?:jobs|filters|discovery|master\/(?:provinces|regencies|districts|categories|areas))(?:\?[^#]*)?$/.test(path))return null;
  const [base,query='']=path.split(/\?(.*)/s);const params=new URLSearchParams(query);params.sort();return base+(params.size?'?'+params:'');
 }
 const canceled=()=>Object.assign(new Error('Request canceled'),{code:'ERR_CANCELED'});

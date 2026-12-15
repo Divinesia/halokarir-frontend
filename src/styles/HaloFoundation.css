@@ -1,0 +1,328 @@
+/* Shared primitives. Theme-specific surfaces remain under the portal theme. */
+:root {
+  --hk-primary: #11116b;
+  --hk-hover: #09094f;
+  --hk-accent: #f50057;
+  --hk-nav-active: #ba0051;
+  --hk-space-1: 4px;
+  --hk-space-2: 8px;
+  --hk-space-3: 12px;
+  --hk-space-4: 16px;
+  --hk-space-6: 24px;
+  --hk-control: 44px;
+  --hk-control-large: 48px;
+  --hk-control-border: #8793a6;
+  --hk-radius-small: 8px;
+  --hk-dialog-radius: 16px;
+  --hk-panel-padding: clamp(16px, 2vw, 26px);
+  --hk-dialog-padding: clamp(16px, 3vw, 24px);
+  --hk-card-shadow: 0 1px 2px rgb(15 23 42 / .06);
+  --hk-success-bg: #d5f4e3;
+  --hk-success-text: #146343;
+  --hk-danger-bg: #b91c1c;
+  --hk-danger-hover: #991b1b;
+  --hk-radius: 10px;
+  --hk-card: 12px;
+  --hk-label: 0.875rem;
+  --hk-body: 1rem;
+  --hk-caption: 0.8125rem;
+  --hk-title: clamp(1.5rem, 2vw + 1rem, 2rem);
+  --hk-focus: #4141c5;
+  --hk-error: #b42318;
+  --hk-tone: #eef0ff;
+  --hk-tone-text: #252578;
+}
+html[data-theme='dark'] {
+  --hk-focus: #9fe3ff;
+  --hk-control-border: #8794ac;
+  --hk-card-shadow: 0 1px 2px rgb(0 0 0 / .18);
+  --hk-success-bg: #173d30;
+  --hk-success-text: #bbf7d0;
+  --hk-error: #ffaba7;
+  --hk-tone: #272c56;
+  --hk-tone-text: #dde2ff;
+}
+:where(.lb-page, .lb-form-dialog, .lb-workspace, .hk-cat-main)
+  :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--hk-focus);
+  outline-offset: 3px;
+}
+.lb-page
+  .lb-form
+  :where(
+    input:not([type]),
+    input:is(
+      [type='text'],
+      [type='email'],
+      [type='password'],
+      [type='search'],
+      [type='tel'],
+      [type='url'],
+      [type='number']
+    ),
+    select,
+    textarea
+  ):not([hidden]),
+.lb-form-dialog .lb-form :where(select, textarea, input[type='text']) {
+  min-height: var(--hk-control);
+  border-radius: var(--hk-radius);
+  font-size: var(--hk-body);
+}
+.lb-page .lb-form label,
+.lb-form-dialog .lb-form label {
+  font-size: var(--hk-label);
+  line-height: 1.45;
+}
+.lb-page .lb-form :is(input, textarea, select)[aria-invalid='true'] {
+  border-color: var(--hk-error);
+}
+.lb-page .lb-error {
+  color: var(--hk-error);
+}
+.lb-page :is(a, button).lb-button,
+.lb-form-dialog .lb-button {
+  border-radius: var(--hk-radius);
+  min-height: var(--hk-control);
+  font-size: var(--hk-label);
+  line-height: 1.35;
+}
+.lb-page button.lb-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.lb-page :is(.lb-panel, .lb-job, .lb-article) {
+  border-radius: var(--hk-card);
+}
+.lb-form-dialog-overlay .lb-form-dialog:not(:where(.hk-letter-drawer-overlay *,.hk-web-drawer-overlay *)){
+  border-radius: var(--hk-dialog-radius);
+}
+.lb-page .lb-tags > span {
+  font-size: var(--hk-caption);
+  line-height: 1.45;
+  border-radius: var(--hk-radius-small);
+  padding: 3px 8px;
+}
+.lb-page .lb-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--hk-space-3);
+  padding: var(--hk-space-6);
+  text-align: center;
+}
+.lb-page .lb-empty :is(h2, p) {
+  margin: 0;
+  max-width: 48ch;
+}
+.hk-loading-tile {
+  padding: var(--hk-space-4);
+  border-radius: var(--hk-card);
+  border: 1px solid var(--lb-line, #dce1eb);
+}
+.lb-form-dialog-overlay .lb-form-dialog > header {
+  padding: var(--hk-dialog-padding);
+}
+.lb-form-dialog-overlay .lb-form-dialog-close {
+  min-height: var(--hk-control);
+  min-width: var(--hk-control);
+}
+.hk-results-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.hk-results-tools p {
+  margin: 0;
+  margin-right: auto;
+  font-size: var(--hk-label);
+}
+.hk-results-tools strong {
+  color: var(--lb-ink);
+  font-size: 1rem;
+}
+.hk-results-tools .lb-market-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--hk-label);
+}
+.hk-results-tools select {
+  min-height: var(--hk-control);
+  background: var(--lb-surface);
+  color: var(--lb-ink);
+  border: 1px solid var(--lb-line);
+  border-radius: var(--hk-radius);
+  padding: 6px;
+}
+.hk-results .lb-featured-section {
+  padding: 0 0 16px;
+}
+.hk-results .lb-featured-section > .lb-section-title {
+  margin: 0 0 4px;
+}
+.hk-results .lb-featured-section > .lb-muted {
+  margin: 0 0 10px;
+  font-size: var(--hk-caption);
+}
+.hk-results .hk-regular-title {
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.lb-page .lb-job-search-heading h1 {
+  font-size: var(--hk-title);
+  line-height: 1.2;
+}
+.lb-page .lb-job-search-panel .hk-job-quick {
+  margin: 0;
+  gap: 6px;
+}
+.lb-page .lb-job-search-panel .hk-job-search-location {
+  margin: 0;
+}
+.lb-page .lb-job-search-panel .hk-job-quick button[aria-pressed='true'] {
+  background: var(--hk-tone);
+  color: var(--hk-tone-text);
+}
+@media (min-width: 1000px) {
+  .lb-page .lb-job-search-panel.lb-form {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.45fr);
+    align-items: end;
+    gap: 12px;
+  }
+  .lb-job-search-panel > :not(.hk-job-search-location, .lb-simple-search) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  .lb-page .lb-job-search-heading {
+    margin: 0 0 12px;
+  }
+  .lb-page .lb-job-search-heading h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .lb-job-search-heading :is(.lb-eyebrow, p) {
+    display: none;
+  }
+  .lb-page .lb-public-main .lb-job-search-panel.lb-form {
+    padding: 12px;
+    gap: 10px;
+    margin: 0;
+  }
+  .lb-page .lb-job-search-panel .hk-job-quick button {
+    padding: 6px 8px;
+    font-size: var(--hk-caption);
+  }
+  .lb-page .lb-job-search-panel .lb-search-keyword {
+    gap: 4px;
+  }
+  .lb-page .lb-job-search-panel .lb-simple-search .lb-button {
+    padding-inline: 5px;
+    font-size: var(--hk-caption);
+  }
+  .lb-page .lb-job-editorial-layout {
+    margin-top: 12px;
+  }
+  .hk-results-tools .lb-market-sort span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hk-results-tools {
+    gap: var(--hk-space-2);
+    min-width:0;
+  }
+  .hk-results-tools p {flex:1 1 100%;font-size:var(--hk-caption);line-height:1.4;}
+  .hk-results-tools .lb-market-sort {flex:1 1 132px;min-width:0;}
+  .hk-results-tools .lb-market-sort select {font-size:1rem;width:100%;min-width:0;max-width:100%;}
+  .hk-results-tools :is(.hk-search-save,.hk-reset-jobs) {min-height:var(--hk-control);padding:8px 10px;font-size:var(--hk-caption);white-space:normal;}
+  .hk-results-tools .hk-search-save {flex:1 1 auto;}
+  .hk-results-tools .hk-reset-jobs {min-width:var(--hk-control);}
+
+  .lb-page .hk-results .lb-featured-section h2 {
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  .hk-consent-summary {
+    padding: 12px;
+    gap: 6px;
+  }
+  .hk-consent-summary p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .hk-consent-summary .hk-policy-links {
+    margin-top: 4px;
+    gap: 12px;
+  }
+  .hk-consent-summary .hk-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hk-consent-summary .hk-choices button {
+    flex: 1 1 100px;
+    min-height: 44px;
+    padding: 5px 3px;
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+@media (max-width: 365px) {
+  .lb-page .lb-job-search-panel .hk-job-quick button {
+    flex: 1 1 0;
+    padding-inline: 3px;
+  }
+  .hk-consent-summary .hk-choices button {
+    flex-basis: 70px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-page .lb-button,
+  .lb-page .lb-job,
+  .lb-form-dialog,
+  .hk-consent-summary button {
+    transition: none;
+    animation: none;
+  }
+}
+#lb-document-pricing {
+  scroll-margin-top: 96px;
+}
+
+
+/* Shared field boundaries and focus, excluding document/letter/editor content. */
+:where(.lb-page,.lb-form-dialog,.hk-cat-content) :is(.lb-form,.lb-fields,.lb-table-toolbar,.lb-search-form)
+:is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=color],[type=range],[type=button],[type=submit],[type=reset]),select,textarea):not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *, .lb-rich *, .hk-preview-stack *, .lb-document-paper *, .lb-fm *)) {
+  border-color:var(--hk-control-border);
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+:where(.lb-page,.lb-form-dialog,.hk-cat-content) :is(.lb-form,.lb-fields,.lb-table-toolbar,.lb-search-form)
+:is(input,select,textarea)[aria-invalid=true]:not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *, .lb-rich *, .hk-preview-stack *, .lb-document-paper *, .lb-fm *)) {
+  border-color:var(--hk-error);
+}
+/* Allow headings and action groups to wrap inside narrow dashboard columns. */
+.lb-workspace-heading > .lb-heading-copy {min-width:0;overflow-wrap:anywhere;}
+.lb-workspace-heading > .lb-heading-actions {min-width:0;max-width:100%;flex-wrap:wrap;gap:var(--hk-space-2);}
+.lb-workspace-heading > .lb-heading-actions > :is(a,button){max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:480px){
+  .lb-workspace-heading > .lb-heading-actions > :is(a,button):not(.hk-icon-action){flex:1 1 135px;justify-content:center;}
+}
+@media(forced-colors:active){
+  :where(.lb-page,.lb-form-dialog,.hk-cat-content,.lb-auth-card) :is(a,button,input,select,textarea,summary):focus-visible {outline-color:Highlight;}
+}
+
+/* Application form grouping; prevent native fieldset min-content overflow. */
+.hk-application-fields{display:grid;gap:1rem;min-width:0;border:0;margin:0;padding:0;}
+.hk-application-fields>section{min-width:0;}
+
+.hk-auth-fields{border:0;margin:0;padding:0;min-width:0;max-width:100%;}
+
+.hk-auth-account-types input[type="radio"]{margin:0;}

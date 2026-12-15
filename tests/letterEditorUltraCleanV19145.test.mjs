@@ -41,7 +41,7 @@ test('container width drives responsive split and one shared preview; drawer opt
  assert.equal((layout.match(/\{preview\}/g)||[]).length,1);
  assert.match(layout,/presentation="drawer"/);
  assert.match(dialog,/presentation="dialog"/);
- assert.match(dialog,/useModalA11y\(true,close\)/);
+ assert.match(dialog,/useModalA11y\(true,close,\{isolateRoot:true\}\)/);
  assert.match(dialog,/aria-modal="true"/);
  assert.match(css,/var\(--lb-surface\)/);
  assert.doesNotMatch(css,/\.lb-workspace-sidebar|\.lb-workspace-header/);

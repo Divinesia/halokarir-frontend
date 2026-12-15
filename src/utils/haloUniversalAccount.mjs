@@ -11,7 +11,7 @@ export function portalReturn(value,workspace=false,commerce=false){
  if(workspace&&(workspacePath.test(p)||jobWorkspacePath.test(p)||commerce&&/^\/dashboard\/(?:publikasi|pasang-lowongan|pembelian|checkout|kuota)\/?$/.test(p))){
   const params=new URLSearchParams(q),out=new URLSearchParams();
   if(p==='/dashboard/dokumen'&&["CV","COVER_LETTER","RESIGN","LEAVE","PERMISSION","INTERNSHIP","INTERVIEW_CONFIRM","INTERVIEW_RESCHEDULE","APPLICATION_FOLLOWUP","CAREER_RECOMMEND_REQ","PKL_REQUEST","RESEARCH_REQUEST","OBSERVATION_REQUEST","SCHOLARSHIP_REQUEST","MOTIVATION_LETTER","ACADEMIC_RECOMMEND_REQ","INDUSTRY_VISIT_REQ","SCHOOL_PERMISSION","SALARY_REQUEST","TRANSFER_REQUEST","PROMOTION_REQUEST","PAKLARING_REQUEST","WFH_REQUEST","INTERVIEW_INVITE","MEETING_INVITE","TRAINING_INVITE","RECRUITMENT_UPDATE","BUSINESS_THANKS","INFORMATION_REQUEST"].includes(params.get('create')))out.set('create',params.get('create'));
-  if(p==='/dashboard/dokumen'&&/^[A-Za-z0-9_-]{1,191}$/.test(params.get('apply')||''))out.set('apply',params.get('apply'));
+  if(['/dashboard/dokumen','/dashboard/berkas'].includes(p)&&/^[A-Za-z0-9_-]{1,191}$/.test(params.get('apply')||''))out.set('apply',params.get('apply'));
   if(commerce&&p==='/dashboard/pasang-lowongan'){for(const k of ['package','job'])if(/^[1-9]\d{0,9}$/.test(params.get(k)||''))out.set(k,params.get(k));if(params.get('buy')==='credits')out.set('buy','credits');}
   if(commerce&&p==='/dashboard/checkout'&&/^[1-9]\d{0,9}$/.test(params.get('document')||''))out.set('document',params.get('document'));
   if(p==='/account-settings'&&['profile','security','sessions','notifications'].includes(params.get('tab')))out.set('tab',params.get('tab'));

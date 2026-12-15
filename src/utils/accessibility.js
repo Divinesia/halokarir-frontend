@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import {dialogTabStops,isVisibleFocusTarget,tabWrapTarget} from './modalFocus.mjs';
+import {dialogTabStops,isVisibleFocusTarget,tabWrapTarget,isolateModalRoot} from './modalFocus.mjs';
 
 const dialogStack = [];
 let scrollLockCount = 0;
@@ -26,7 +26,7 @@ const unlockDocumentScroll = () => {
  * Nested dialogs are stack-aware so only the top-most dialog handles
  * Escape/Tab, while body-scroll locking remains balanced.
  */
-export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
+export function useModalA11y(open, onClose, { closeOnEscape = true, isolateRoot = false } = {}) {
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -42,6 +42,8 @@ export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogStack.push(token);
     lockDocumentScroll();
+    const root=document.getElementById('root');
+    const releaseRoot=isolateRoot&&root&&!root.contains(dialog)?isolateModalRoot(root):()=>{};
 
     const focusInitial = () => {
       if (dialogStack.at(-1) !== token) return;
@@ -72,6 +74,7 @@ export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
       const wasTop=dialogStack.at(-1)===token;
       const index = dialogStack.lastIndexOf(token);
       if (index >= 0) dialogStack.splice(index, 1);
+      releaseRoot();
       unlockDocumentScroll();
       const previous = previousFocusRef.current;
       const remainingTop=dialogStack.at(-1);
@@ -79,7 +82,7 @@ export function useModalA11y(open, onClose, { closeOnEscape = true } = {}) {
         if(dialogStack.at(-1)===remainingTop&&isVisibleFocusTarget(previous))previous.focus({preventScroll:true});
       });
     };
-  }, [open, closeOnEscape]);
+  }, [open, closeOnEscape, isolateRoot]);
 
   return dialogRef;
 }

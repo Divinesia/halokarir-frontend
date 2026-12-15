@@ -3,17 +3,17 @@
 .lb-page .hk-home-main{width:100%;max-width:none;padding:0 0 clamp(44px,6vw,90px);}
 .lb-page .hk-home-main>:not(.hk-national-hero){width:min(1280px,calc(100% - 32px));max-width:1280px;margin-inline:auto;}
 /* Full-bleed background, deliberately separated from the max-width content. */
-.lb-page .hk-home-main>.hk-national-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:none;margin:0;padding:64px 16px 54px!important;background:var(--lb-surface);border:0;border-radius:0;box-shadow:none;text-align:center;}
+.lb-page .hk-home-main>.hk-national-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:none;margin:0;padding:64px 16px 54px;background:var(--lb-surface);border:0;border-radius:0;box-shadow:none;text-align:center;}
 .hk-national-hero::before,.hk-national-hero::after{content:"";position:absolute;inset:auto;pointer-events:none;z-index:-1;width:min(960px,100%);height:420px;filter:blur(65px);background:linear-gradient(135deg,var(--halo-accent,var(--lb-turquoise,#08c9ca)),var(--halo-primary,#08076d));opacity:.14;transform:rotate(-18deg);border-radius:50%;}
 .hk-national-hero::before{left:-15%;top:-320px}.hk-national-hero::after{right:-18%;bottom:-350px;opacity:.12}
 .hk-hero-inner{width:100%;max-width:900px;margin-inline:auto;}
 .lb-page .hk-national-hero .lb-eyebrow{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--lb-line);background:var(--lb-surface);padding:5px 12px;border-radius:999px;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.45;font-size:12px;}
-.lb-page .hk-national-hero h1{font-size:clamp(34px,7.6vw,72px)!important;letter-spacing:-.048em;line-height:1.1;font-weight:600;margin:22px auto 18px!important;max-width:940px;text-wrap:balance;color:var(--lb-ink);}
+.lb-page .hk-national-hero:not(.hk-career-hero) h1{font-size:clamp(34px,7.6vw,72px)!important;letter-spacing:-.048em;line-height:1.1;font-weight:600;margin:22px auto 18px!important;max-width:940px;text-wrap:balance;color:var(--lb-ink);}
 .hk-hero-inner>p{font-size:16px;line-height:1.7;max-width:710px;margin:0 auto;color:var(--lb-muted);text-wrap:pretty;}
 .lb-page .hk-hero-inner .hk-hero-search{margin:28px auto 16px;max-width:780px;display:grid;grid-template-columns:minmax(0,1fr);padding:8px;gap:8px;border:1px solid var(--lb-line);border-radius:12px;box-shadow:0 4px 14px #1118270a;background:var(--lb-surface);}
 .hk-hero-search .lb-market-search-input{border:0!important;box-shadow:none!important;background:transparent!important;padding:0 8px;}
 .hk-hero-search .lb-market-search-input input{min-width:0;background:transparent!important;font-size:16px;}
-.lb-page .hk-hero-search .lb-button{min-height:46px;border-radius:7px;}
+.lb-page .hk-hero-search .lb-button{min-height:var(--hk-control-large);border-radius:var(--hk-radius);}
 .hk-hero-inner .lb-market-hero-links{justify-content:center;gap:8px;}
 .hk-hero-inner .lb-market-trust{font-size:13px;margin:16px auto 0;}
 .lb-page .hk-home-main .lb-section-title{margin-top:48px;margin-bottom:20px;}
@@ -27,11 +27,11 @@
 .hk-local-card h3{font-size:18px;font-weight:600;margin:0 0 6px;}.hk-local-card p{color:var(--lb-muted);font-size:14px;line-height:1.65;overflow-wrap:anywhere;}
 .hk-inline-link{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--lb-action-outline);justify-self:start;min-height:40px;}
 /* Job list, content, filters and marketing cards. */
-.lb-page .lb-job{border-radius:10px;padding:16px;gap:12px;min-width:0;align-items:flex-start;background:var(--lb-surface);border:1px solid var(--lb-line);box-shadow:none;transition:border-color .15s ease;}
+.lb-page .lb-job{border-radius:var(--hk-card);padding:16px;gap:12px;min-width:0;align-items:flex-start;background:var(--lb-surface);border:1px solid var(--lb-line);box-shadow:none;transition:border-color .15s ease;}
 .lb-page .lb-job:hover{border-color:var(--lb-action-outline)}.lb-page .lb-job>div:last-child{min-width:0;flex:1;overflow-wrap:anywhere;}
 .lb-page .lb-job-title{font-size:16px;font-weight:600;line-height:1.45;}.lb-page .lb-tags span{border:0;background:var(--lb-soft);color:var(--lb-muted);border-radius:5px;padding:4px 8px;line-height:1.3;}
-.lb-page .lb-job-link{min-height:36px;font-weight:600;}.lb-page .lb-job-search-panel{border-radius:10px;box-shadow:none;}
-.lb-page .lb-market-service,.lb-page .lb-market-company-card{border-radius:10px;box-shadow:none;}.lb-page .lb-section-title h2{font-size:clamp(23px,3vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.03em;}
+.lb-page .lb-job-link{min-height:36px;font-weight:600;}.lb-page .lb-job-search-panel{border-radius:var(--hk-card);box-shadow:none;}
+.lb-page .lb-market-service,.lb-page .lb-market-company-card{border-radius:var(--hk-card);box-shadow:none;}.lb-page .lb-section-title h2{font-size:clamp(23px,3vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.03em;}
 .lb-page .lb-public-main:not(.hk-home-main){width:min(1280px,calc(100% - 32px));padding-block:28px 64px;}
 .lb-page .lb-news-meta{line-height:1.55}.lb-page .lb-article-detail{max-width:820px;}.lb-page .lb-rich{line-height:1.8;}
 /* Application UI: clean table lines, restrained badges, headings and forms. */
@@ -46,8 +46,8 @@
 .lb-checkout-card.hk-checkout-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;border:0;box-shadow:none;padding:0!important;margin:0;}
 .hk-checkout-fields,.hk-checkout-summary{display:grid;gap:14px;align-content:start;min-width:0;}.hk-checkout-summary{border:1px solid var(--lb-line);border-radius:10px;padding:16px;background:var(--lb-surface);}.hk-checkout-summary h3{font-weight:600;font-size:16px;}.hk-checkout-summary .lb-purchase-summary{padding:0;background:none;border:0;box-shadow:none;margin:0;}.hk-checkout-summary .lb-purchase-total{font-size:18px;font-weight:600;}.hk-checkout-summary>.lb-button{width:100%;min-height:44px;}.hk-checkout-feedback{overflow-wrap:anywhere;}
 .hk-admin-shell .lb-purchase-actions{display:flex;flex-wrap:wrap;gap:10px;}.hk-admin-shell .lb-history-title{font-weight:600;letter-spacing:-.02em;}
-@media(min-width:640px){.lb-page .hk-home-main>:not(.hk-national-hero),.lb-page .lb-public-main:not(.hk-home-main){width:min(1280px,calc(100% - 48px));}.lb-page .hk-home-main>.hk-national-hero{padding:96px 24px 82px!important;}.hk-hero-inner>p{font-size:18px;}.lb-page .hk-hero-inner .hk-hero-search{grid-template-columns:minmax(0,1fr) auto;}.hk-local-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.hk-local-card{padding:24px;}.hk-admin-shell .lb-table-toolbar{gap:14px;}}
-@media(min-width:1024px){.lb-page .hk-home-main>.hk-national-hero{padding:114px 32px 104px!important;}.hk-national-hero::before{top:-250px;left:-12%;}.hk-national-hero::after{bottom:-295px;right:-12%;}.hk-local-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.hk-local-section{padding-block:48px;}.lb-page .hk-home-main .lb-section-title{margin-top:62px;}.lb-checkout-card.hk-checkout-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;}}
+@media(min-width:640px){.lb-page .hk-home-main>:not(.hk-national-hero),.lb-page .lb-public-main:not(.hk-home-main){width:min(1280px,calc(100% - 48px));}.lb-page .hk-home-main>.hk-national-hero:not(.hk-career-hero){padding:96px 24px 82px!important;}.hk-hero-inner>p{font-size:18px;}.lb-page .hk-hero-inner .hk-hero-search{grid-template-columns:minmax(0,1fr) auto;}.hk-local-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.hk-local-card{padding:24px;}.hk-admin-shell .lb-table-toolbar{gap:14px;}}
+@media(min-width:1024px){.lb-page .hk-home-main>.hk-national-hero:not(.hk-career-hero){padding:114px 32px 104px!important;}.hk-national-hero::before{top:-250px;left:-12%;}.hk-national-hero::after{bottom:-295px;right:-12%;}.hk-local-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.hk-local-section{padding-block:48px;}.lb-page .hk-home-main .lb-section-title{margin-top:62px;}.lb-checkout-card.hk-checkout-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;}}
 @media(max-width:639px){.hk-admin-shell .lb-table-toolbar>*{min-width:0;max-width:100%;}.hk-admin-shell table tbody td{font-size:13px;}.hk-admin-shell .lb-workspace-content{padding:12px;}.hk-local-section .lb-market-section-heading{display:grid;gap:10px;}.lb-page .hk-hero-inner .lb-market-hero-links a{min-height:36px;display:inline-flex;align-items:center;}}
 @media(prefers-reduced-motion:reduce){.lb-page .lb-job{transition:none;}}
 

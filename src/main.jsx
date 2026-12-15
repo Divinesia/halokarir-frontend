@@ -28,3 +28,6 @@ if(initialPageBootstrap && root?.querySelector(':scope > .halo-initial-page')){
 import './styles/HaloAlertsV16d.css';
 
 import './styles/HaloUatPolish.css';
+import './styles/HaloFoundation.css';
+import './styles/PublicExperience.css';
+import './styles/ReleaseExperience.css';

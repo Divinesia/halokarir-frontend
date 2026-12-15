@@ -1,3 +1,5 @@
+import '../styles/EmployerV40.css';
+import '../styles/PersonalExperience.css';
 import {useEffect,useRef} from 'react';
 import {useLocation} from 'react-router-dom';
 import {useModalA11y} from '../utils/accessibility';

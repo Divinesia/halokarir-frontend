@@ -26,3 +26,8 @@ test('public flow uses existing route destinations, user pricing remains data dr
 test('CTA event goes through existing consent-aware tracker without Ads conversion label',()=>{
  const source=read('src/components/LokerMarketing.jsx'),tracking=read('src/utils/marketingTracking.js');assert.ok(source.includes("trackMarketingEvent('marketing_cta',{source,method:action})"));assert.ok(tracking.includes("'marketing_cta'"));assert.ok(tracking.includes('choice.analytics && trackingDestination.gaEnabled'));assert.ok(tracking.includes("adsType === 'signup'"));assert.ok(tracking.includes("adsType === 'purchase'"));
 });
+test('home renders a single employer callout under the portal feature check',()=>{
+ const home=read('src/pages/LokerHome.jsx');
+ assert.equal(home.match(/<RecruitmentCallout\b/g)?.length,1);
+ assert.match(home.replace(/\s/g,''), /\{\(!config\.universalPublicOnly\|\|\(config\.universalJobManagementEnabled&&config\.universalCommerceEnabled\)\)&&<RecruitmentCallout/);
+});

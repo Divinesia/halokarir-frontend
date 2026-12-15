@@ -14,7 +14,7 @@ export const articleCategory=(post,en)=>post.blogCategory?local(post.blogCategor
 export function NewsCard({post,en,lead=false}) {
  const title=local(post,'title',en),category=articleCategory(post,en),excerpt=local(post,'excerpt',en);
  return <article className={'hk-ed-card'+(lead?' hk-ed-lead':'')}>
-  <Link to={articlePath(post)} className="hk-ed-image" aria-label={(en?'Read article: ':'Baca artikel: ')+title}>{post.coverImage?<img src={lead?mediaSrc(post.coverImage):cardMediaSrc(post.coverImage)} alt="" loading={lead?'eager':'lazy'} fetchPriority={lead?'high':'auto'} decoding="async"/>:<div className="hk-ed-no-image"><FileText size={32} strokeWidth={1.4}/><span>{en?'Career & workplace':'Karier & dunia kerja'}</span></div>}</Link>
+  <Link to={articlePath(post)} className="hk-ed-image" aria-label={(en?'Read article: ':'Baca artikel: ')+title}>{post.coverImage?<img src={lead?mediaSrc(post.coverImage):cardMediaSrc(post.coverImage)} alt="" loading={lead?'eager':'lazy'} fetchPriority={lead?'high':'low'} decoding="async"/>:<div className="hk-ed-no-image"><FileText size={32} strokeWidth={1.4}/><span>{en?'Career & workplace':'Karier & dunia kerja'}</span></div>}</Link>
   <div className="hk-ed-card-copy"><div className="hk-ed-meta">{category&&<span className="hk-ed-category">{category}</span>}<ArticleDate post={post} en={en}/></div><h3><Link to={articlePath(post)}>{title}</Link></h3>{excerpt&&<p>{excerpt}</p>}<Link className="hk-ed-read" to={articlePath(post)} aria-label={(en?'Read article: ':'Baca artikel: ')+title}>{en?'Read article':'Baca artikel'} <ArrowRight size={16} aria-hidden="true"/></Link></div>
  </article>;
 }

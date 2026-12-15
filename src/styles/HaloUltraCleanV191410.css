@@ -1,7 +1,7 @@
 /* V19.14.10 — shared content design, matching the existing CV/letter/job editors.
    Keep navigation, theme, semantic status colors, article typography, rich-text
    toolbar, printable paper and specialist editors outside this refresh. */
-.hk-clean-content,.lb-form-dialog,.lb-auth-page{--hk-clean-space:clamp(16px,2vw,26px);--hk-clean-radius:14px;--hk-clean-control:10px;--hk-clean-touch:44px;--hk-clean-focus:var(--lb-action-border,var(--lb-focus));}
+.hk-clean-content,.lb-form-dialog,.lb-auth-page{--hk-clean-space:var(--hk-panel-padding);--hk-clean-radius:var(--hk-card);--hk-clean-control:var(--hk-radius);--hk-clean-touch:var(--hk-control);--hk-clean-focus:var(--hk-focus);}
 .hk-clean-content{container:hk-clean-content / inline-size;min-width:0;max-width:100%;}
 /* Page hierarchy: consistent rhythm; do not alter public article content. */
 .hk-clean-content .lb-workspace-heading{gap:16px;padding-bottom:20px;margin-bottom:24px;align-items:flex-start;}
@@ -32,7 +32,7 @@
 }
 .hk-clean-content :is(.lb-form,.lb-fields) textarea:not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *, .lb-rich *)),.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) textarea:not(:where(.lb-tiptap *)){resize:vertical;}
 .hk-clean-content :is(.lb-form,.lb-fields,.lb-table-toolbar) :is(input,textarea,select):not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *)):focus-visible,.lb-form-dialog :is(input,textarea,select,button):focus-visible{outline:2px solid var(--hk-clean-focus);outline-offset:2px;}
-.hk-clean-content :is(.lb-form,.lb-fields) :is(input,textarea,select)[aria-invalid=true]:not(:where(.hk-letter-shell *, .hk-job-form *)){outline:2px solid #dc2626;outline-offset:1px;}
+.hk-clean-content :is(.lb-form,.lb-fields) :is(input,textarea,select)[aria-invalid=true]:not(:where(.hk-letter-shell *, .hk-job-form *)){outline:2px solid var(--hk-error);outline-offset:1px;}
 .hk-clean-content :is(.lb-form,.lb-fields) label:has(>input:is([type=checkbox],[type=radio])):not(:where(.hk-letter-shell *, .hk-job-form *)){display:flex;align-items:flex-start;gap:10px;line-height:1.6;}
 .hk-clean-content :is(.lb-form,.lb-fields) label:not(:where(.hk-letter-shell *, .hk-job-form *))>small{line-height:1.6;}
 .hk-clean-content :is(.lb-form,.lb-fields) fieldset{min-width:0;max-width:100%;}
@@ -40,7 +40,7 @@
 .hk-clean-content .lb-career-form .lb-career-actions{padding:16px;gap:12px;border-radius:12px;box-shadow:none;}
 /* Buttons retain existing primary/secondary/danger color rules. */
 .hk-clean-content .lb-button:not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *, .lb-rich *)),
-.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-button{min-height:44px;border-radius:10px;line-height:1.4;white-space:normal;max-width:100%;text-align:center;}
+.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-button{min-height:var(--hk-control);border-radius:var(--hk-radius);line-height:1.4;white-space:normal;max-width:100%;text-align:center;}
 .hk-clean-content .lb-button:disabled,.lb-form-dialog .lb-button:disabled{cursor:not-allowed;}
 /* Table filters, tabs and pagination: restrained, legible, scroll tables only. */
 .hk-clean-content .lb-table-toolbar{gap:12px 16px;align-items:flex-end;margin:18px 0;padding-block:8px;}
@@ -50,7 +50,7 @@
 .hk-clean-content .lb-table-filter{display:grid;gap:7px;flex:1 1 150px;min-width:0;max-width:100%;font-weight:550;}
 .hk-clean-content .lb-table-filter select{width:100%;}
 .hk-clean-content .lb-table-tabs:not(:where(.hk-letter-shell *, .hk-job-form *)){padding:5px;gap:5px;background:var(--lb-bg);border:1px solid var(--lb-line);border-radius:12px;flex-wrap:wrap;max-width:100%;margin:0 0 18px;}
-.hk-clean-content .lb-table-tabs .lb-button{min-height:40px;border-radius:8px;font-size:13px;line-height:1.4;padding:9px 13px;white-space:normal;}
+.hk-clean-content .lb-table-tabs .lb-button{min-height:var(--hk-control);border-radius:var(--hk-radius-small);font-size:13px;line-height:1.4;padding:9px 13px;white-space:normal;}
 .hk-clean-content .lb-table-tabs .lb-button[aria-pressed=false]{border-color:transparent;background:transparent;}
 .hk-clean-content :is(.lb-table-wrap,.pm-admin-table-scroll){max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;}
 .hk-clean-content .lb-table-pager{gap:10px 12px;padding-top:16px;flex-wrap:wrap;}
@@ -63,9 +63,9 @@
 .hk-clean-content .lb-purchase-summary>div,.lb-form-dialog .lb-purchase-summary>div{min-width:0;overflow-wrap:anywhere;}
 .hk-clean-content .lb-purchase-filters{gap:16px;}
 /* Shared dialog chrome, not the letter slide-over or document paper. */
-.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)){border-radius:16px;}
-.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *))>header{padding:20px 24px;gap:16px;}
-.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-form-dialog-body{padding:24px;}
+.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *,.hk-web-drawer-overlay *)){border-radius:var(--hk-dialog-radius);}
+.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *))>header{padding:var(--hk-dialog-padding);gap:var(--hk-space-4);}
+.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-form-dialog-body{padding:var(--hk-dialog-padding);}
 .lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-form>.lb-row:last-child{padding-top:20px;gap:12px;}
 .lb-form-dialog .lb-form-dialog-close{min-height:44px;min-width:44px;}
 /* Admin's older Tailwind forms use the same controls, including authoring modals
@@ -74,16 +74,10 @@
 [data-pm-page=admin] .pm-authoring-card{box-shadow:none;border-radius:14px;}
 [data-pm-page=admin] .pm-authoring-card label{line-height:1.55;margin-bottom:8px;}
 /* Authentication content only. Keep existing OTP and password-icon geometry. */
-.lb-auth-page .lb-auth-card{border-radius:16px;box-shadow:none;}
-.lb-auth-page .lb-auth-card .lb-auth-form{gap:20px;}
-.lb-auth-page .lb-auth-card .lb-auth-form label{gap:8px;font-weight:550;}
-.lb-auth-page .lb-auth-card .lb-auth-input{border-radius:10px;min-height:48px;}
-.lb-auth-page .lb-auth-card :is(.lb-auth-primary,.lb-auth-secondary){border-radius:10px;}
-.lb-auth-page .lb-auth-subtitle{line-height:1.7;margin-bottom:28px;}
 /* Public UI: keep crawlable content, media dimensions, article detail and SEO
    unchanged. Only content cards, search and contact controls get this rhythm. */
-.lb-public-main.hk-clean-content :is(.lb-job,.lb-news-card,.lb-market-service,.hk-local-card,.hk-v7-portal-card,.lb-cv-type-card){border-radius:14px;box-shadow:none;min-width:0;}
-.lb-public-main.hk-clean-content :is(.lb-job-search-panel,.lb-contact-info,.lb-contact-form){border-radius:14px;box-shadow:none;}
+.lb-public-main.hk-clean-content :is(.lb-job,.lb-news-card,.lb-market-service,.hk-local-card,.hk-v7-portal-card,.lb-cv-type-card){border-radius:var(--hk-card);box-shadow:none;min-width:0;}
+.lb-public-main.hk-clean-content :is(.lb-job-search-panel,.lb-contact-info,.lb-contact-form){border-radius:var(--hk-card);box-shadow:none;}
 .lb-public-main.hk-clean-content .lb-job-search-panel{padding:var(--hk-clean-space);}
 .lb-public-main.hk-clean-content .lb-contact-form{padding:var(--hk-clean-space)!important;}
 .lb-public-main.hk-clean-content .lb-advanced-filters{gap:18px;padding-top:20px;}
@@ -106,7 +100,7 @@
  .hk-clean-content .lb-form :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea):not(:where(.hk-letter-shell *, .hk-job-form *, .lb-tiptap *)){font-size:16px;}
 }
 @media(max-width:600px){
- .hk-clean-content,.lb-form-dialog{--hk-clean-space:16px;}
+ .hk-clean-content,.lb-form-dialog{--hk-clean-space:var(--hk-space-4);}
  .hk-clean-content .lb-table-tabs .lb-button{min-height:44px;}
  .hk-clean-content .lb-table-pager .lb-button{min-height:44px;}
  .lb-form-dialog:not(:where(.hk-letter-drawer-overlay *))>header,.lb-form-dialog:not(:where(.hk-letter-drawer-overlay *)) .lb-form-dialog-body{padding:16px;}
@@ -129,7 +123,7 @@
 
 /* V19.14.12: body-portaled FAQ and rich-text field dialogs do not inherit the
    workspace container. Use their own styles, without modifying the editor canvas. */
-.lb-faq-modal,.lb-editor-dialog{border-radius:16px;}
+.lb-faq-modal,.lb-editor-dialog{border-radius:var(--hk-dialog-radius);}
 .lb-faq-modal .lb-faq-modal-body,.lb-editor-dialog .lb-editor-dialog-body{padding:24px;gap:20px;min-width:0;}
 .lb-faq-modal :is(header,footer),.lb-editor-dialog :is(.lb-editor-dialog-header,.lb-editor-dialog-footer){padding:18px 24px;gap:12px;flex-wrap:wrap;}
 .lb-faq-modal header,.lb-editor-dialog .lb-editor-dialog-header{flex-wrap:nowrap;}
@@ -153,7 +147,7 @@
 }
 /* Actual legacy admin dialogs outside the shared content wrapper: categories,
    email detail and role editor. Keep all actions and permissions intact. */
-.hk-clean-admin-dialog{container:hk-clean-admin-dialog / inline-size;border-radius:16px!important;min-width:0;overflow-wrap:anywhere;}
+.hk-clean-admin-dialog{container:hk-clean-admin-dialog / inline-size;border-radius:var(--hk-dialog-radius)!important;min-width:0;overflow-wrap:anywhere;}
 .hk-clean-admin-dialog>div:first-child{padding:20px 24px;gap:16px;flex-shrink:0;}
 .hk-clean-admin-dialog>div:first-child>div{min-width:0;}
 .hk-clean-admin-dialog>div:nth-child(2){padding:24px;min-height:0;min-width:0;}
@@ -161,7 +155,7 @@
 .hk-clean-admin-dialog .hk-clean-admin-form-grid{gap:20px;}
 .hk-clean-admin-dialog :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[type=color],[type=range]),textarea,select){min-height:44px;padding:11px 13px;border-radius:10px!important;min-width:0;max-width:100%;font-size:14px;line-height:1.5;}
 .hk-clean-admin-dialog :is(input,textarea,select,button):focus-visible{outline:2px solid var(--lb-action-border);outline-offset:2px;}
-.hk-clean-admin-dialog .lb-button{min-height:44px;border-radius:10px;margin:0;white-space:normal;}
+.hk-clean-admin-dialog .lb-button{min-height:var(--hk-control);border-radius:var(--hk-radius);margin:0;white-space:normal;}
 .hk-clean-admin-dialog .hk-clean-permission-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));}
 .hk-clean-admin-dialog .hk-clean-permission-grid label{min-width:0;overflow-wrap:anywhere;}
 .hk-clean-admin-dialog .hk-clean-permission-grid input{flex:none;}

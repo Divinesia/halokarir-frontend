@@ -21,7 +21,7 @@ test('layout responds to available space, contains tables locally and retains sp
 });
 test('shared UI uses theme tokens and safe form controls; keeps payment and SEO wiring untouched',()=>{
  assert.match(css,/var\(--lb-surface\)/);assert.match(css,/var\(--lb-line\)/);
- assert.match(css,/--hk-clean-touch:44px/);assert.match(css,/\[type=checkbox\],\[type=radio\],\[type=file\],\[type=range\],\[type=color\],\[type=hidden\]/);
+ assert.match(css,/--hk-clean-touch:var\(--hk-control\)/);assert.match(read('src/styles/HaloFoundation.css'),/--hk-control:\s*44px/);assert.match(css,/\[type=checkbox\],\[type=radio\],\[type=file\],\[type=range\],\[type=color\],\[type=hidden\]/);
  assert.match(css,/\.hk-checkout-summary\{position:sticky;top:84px;/);
  assert.match(read('src/pages/LokerPortal.jsx'),/<LokerPublicSeo\/>/);
  assert.match(read('src/pages/LokerPortal.jsx'),/noindex,nofollow/);

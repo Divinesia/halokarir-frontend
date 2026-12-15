@@ -1,3 +1,7 @@
+import {mailLabel} from '../utils/mailLabels.mjs';
+import {AdminRights} from '../components/AdminQueue';
+import {visibleQueues,menuMatches,moduleCode} from '../utils/adminQueues.mjs';
+import '../styles/AdminV42.css';
 import HaloIconButton from '../components/HaloIconButton';
 import {HaloPwaInstall} from '../components/HaloPwaV21';
 import HaloNotificationCenterV17b from '../components/HaloNotificationCenterV17b';
@@ -19,7 +23,7 @@ import { TableSearch, TableFilter, TablePager } from '../components/LokerAdminTa
 import { LoadingSkeleton, PageSkeleton, SkeletonTableRows } from '../components/LoadingSkeleton';
 import '../styles/ProfessionalPages.css';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { Shield, Users, Search, Edit, ChevronLeft, ChevronRight, FileText, Plus, Trash2, Menu, X, LayoutDashboard, Image as ImageIcon, Layers, Scissors, CheckCircle, Settings, MapPin, ShoppingBag, Moon, Sun, Globe, Info, LogOut, Eye, CreditCard, Wallet, Landmark, UploadCloud, RefreshCw, HelpCircle, Mail, Phone, Link as LinkIcon, Pin, ExternalLink, Maximize2, Minimize2, Music2, Folder, FolderPlus, Briefcase, Building2, Megaphone } from 'lucide-react';
@@ -446,6 +450,9 @@ export default function Admin({children=null,sectionTitle=""}) {
     }
   }, []);
   const [adminAccess, setAdminAccess] = useState(null);
+  const [menuQuery,setMenuQuery]=useState('');
+  useEffect(()=>setMenuQuery(''),[location.key]);
+  const startOps=!children&&location.pathname.replace(/\/$/,'')==='/admin'&&!new URLSearchParams(location.search).has('tab')&&!location.state?.adminTab&&visibleQueues(adminAccess,user?.isDemo).length>0;
   const [adminAccessLoading, setAdminAccessLoading] = useState(true);
   const [adminRoles, setAdminRoles] = useState([]);
   const [adminPermissions, setAdminPermissions] = useState([]);
@@ -680,10 +687,10 @@ export default function Admin({children=null,sectionTitle=""}) {
     // Menu Sidebar
     adminPanel: lang === 'id' ? 'Panel Admin' : 'Admin Panel',
     menuUsers: lang === 'id' ? 'Pengguna' : 'Users',
-    menuBlog: lang === 'id' ? 'Blog & Insight' : 'Blog & Insight',
+    menuBlog: lang === 'id' ? 'Artikel & Berita' : 'Articles & News',
     menuBlogCategories: lang === 'id' ? 'Kategori Blog' : 'Blog Categories',
     menuDemo: lang === 'id' ? 'Akun Demo' : 'Demo Accounts',
-    menuFaq: lang === 'id' ? 'FAQ Website' : 'Website FAQ',
+    menuFaq: lang === 'id' ? 'Pertanyaan Umum' : 'Website FAQ',
     menuSettings: lang === 'id' ? 'Pengaturan Sistem' : 'System Settings',
     menuEmailLogs: lang === 'id' ? 'Log Pengiriman Email' : 'Email Delivery Logs',
     menuRoles: lang === 'id' ? 'Manajemen Role' : 'Role Management',
@@ -695,10 +702,10 @@ export default function Admin({children=null,sectionTitle=""}) {
     logout: lang === 'id' ? 'Keluar' : 'Log Out',
     // Header View
     titleUsers: lang === 'id' ? 'Pengguna' : 'Users',
-    titleBlog: lang === 'id' ? 'Blog & Insight' : 'Blog & Insight',
+    titleBlog: lang === 'id' ? 'Artikel & Berita' : 'Articles & News',
     titleBlogCategories: lang === 'id' ? 'Kategori Blog' : 'Blog Categories',
     titleDemo: lang === 'id' ? 'Akun Demo' : 'Demo Accounts',
-    titleFaq: lang === 'id' ? 'FAQ Website' : 'Website FAQ',
+    titleFaq: lang === 'id' ? 'Pertanyaan Umum' : 'Website FAQ',
     titleSettings: lang === 'id' ? 'Pengaturan Sistem' : 'System Settings',
     titleEmailLogs: lang === 'id' ? 'Log Pengiriman Email' : 'Email Delivery Logs',
     titleRoles: lang === 'id' ? 'Manajemen Role' : 'Role Management',
@@ -746,7 +753,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     emptyBlog: lang === 'id' ? 'Belum ada artikel.' : 'No articles yet.',
     statPublished: lang === 'id' ? 'Published' : 'Published',
     statScheduled: lang === 'id' ? 'Terjadwal' : 'Scheduled',
-    statDraft: lang === 'id' ? 'Draft' : 'Draft',
+    statDraft: lang === 'id' ? 'Draf' : 'Draft',
     // Modal Blog
     blogModalAdd: lang === 'id' ? 'Tulis Artikel Baru' : 'Write New Article',
     blogModalEdit: lang === 'id' ? 'Edit Artikel' : 'Edit Article',
@@ -764,7 +771,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     delBlogCategoryAsk: lang === 'id' ? 'Hapus Kategori Blog?' : 'Delete Blog Category?',
     emptyBlogCategory: lang === 'id' ? 'Belum ada kategori blog.' : 'No blog categories yet.',
     // Settings View
-    setFaqTitle: lang === 'id' ? 'FAQ Website' : 'Website FAQ',
+    setFaqTitle: lang === 'id' ? 'Pertanyaan Umum' : 'Website FAQ',
     setPayConfig: lang === 'id' ? 'Konfigurasi Pembayaran' : 'Payment Configuration',
     setManualTitle: lang === 'id' ? 'Transfer Manual' : 'Manual Transfer',
     setManualActive: lang === 'id' ? 'Aktifkan' : 'Enable',
@@ -853,6 +860,7 @@ export default function Admin({children=null,sectionTitle=""}) {
   const serverTablePageSize = activeTabUsesServerDataTable ? tablePageSize : 20;
 
   const fetchData = useCallback(async () => {
+    if (startOps) return;
     if (isEmbeddedAdmin || adminUserId == null || adminUserRoleValue !== 'ADMIN' || adminAccessLoading || !adminAccess) return;
     if (!canOpenAdminTab(activeTab)) return;
     const requestRevision = ++fetchDataRevision.current;
@@ -1034,7 +1042,7 @@ export default function Admin({children=null,sectionTitle=""}) {
          setSettingsReady(true);
       }
     } catch (err) { console.error(err); if(activeTab==='settings'&&requestRevision===fetchDataRevision.current){setSettingsReady(false);setSettingsFetchError(err.response?.data?.message||err.message||'Gagal memuat pengaturan.');} } finally { if (requestRevision === fetchDataRevision.current) setIsLoading(false); }
-  }, [adminUserId, adminUserRoleValue, activeTab, serverTablePage, serverTableSearch, serverTablePageSize, adminUserRole, adminAccountType, emailLogStatus, emailLogChannel, emailLogSite,emailLogCategory, adminAccessLoading, adminAccess, canOpenAdminTab, canAdmin, isEmbeddedAdmin]);
+  }, [adminUserId, adminUserRoleValue, activeTab, serverTablePage, serverTableSearch, serverTablePageSize, adminUserRole, adminAccountType, emailLogStatus, emailLogChannel, emailLogSite,emailLogCategory, adminAccessLoading, adminAccess, canOpenAdminTab, canAdmin, isEmbeddedAdmin,startOps]);
 
   useEffect(() => {
     void fetchData();
@@ -1584,7 +1592,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     if (blogPicker || blogUploadCountRef.current>0 || Object.values(blogEditorsRef.current).some(editor=>editor&&!editor.isEditable)) {
       return Swal.fire(
         lang === 'id' ? 'Unggahan masih berlangsung' : 'Upload in progress',
-        lang === 'id' ? 'Selesaikan unggahan atau editor rumus dan tutup File Manager sebelum menyimpan artikel.' : 'Finish uploads or equation editing and close File Manager before saving.',
+        lang === 'id' ? 'Selesaikan unggahan atau editor rumus dan tutup Pengelola Berkas sebelum menyimpan artikel.' : 'Finish uploads or equation editing and close File Manager before saving.',
         'info'
       );
     }
@@ -1909,6 +1917,8 @@ export default function Admin({children=null,sectionTitle=""}) {
   if (adminAccessLoading) return <PageSkeleton pathname="/admin" />;
   if (!adminAccess || (!adminAccess.isSuperAdmin && !(adminAccess.permissions || []).length)) return <div data-pm-page="admin" data-pm-theme={theme} className={`min-h-screen flex items-center justify-center p-6 ${bgMain}`}><div className={`max-w-lg w-full rounded-3xl border p-8 text-center ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#24364d]' : 'bg-white border-gray-200'}`}><Shield size={42} className="mx-auto text-amber-500"/><h1 className="mt-4 text-2xl font-black">{lang === 'id' ? 'Akses Admin Belum Ditugaskan' : 'Admin Access Not Assigned'}</h1><p className={`mt-3 text-sm leading-relaxed ${textMuted}`}>{lang === 'id' ? 'Akun administrator ini belum memiliki hak akses pengelolaan. Hubungi administrator utama untuk mendapatkan akses.' : 'This account has the ADMIN role but does not yet have a Management Role or permissions. Ask a Super Admin to assign access.'}</p><a href="/" className="mt-6 inline-flex px-5 py-3 rounded-xl bg-cyan-500 text-gray-950 font-black">{lang==='id'?'Kembali ke beranda':'Return home'}</a></div></div>;
 
+  if(startOps)return <Navigate replace to="/admin/operasional"/>;
+  const restrictedModule=!canAdmin(moduleCode(location.pathname))||user?.isDemo&&moduleCode(location.pathname)==='transactions.view';
   const restrictedCentralPage=['/admin/network','/admin/keamanan','/admin/pertumbuhan-bisnis','/admin/analitik-jaringan','/admin/analitik-seo','/admin/marketing-crm','/admin/invoice-manual'].includes(location.pathname.replace(/\/$/,''))&&adminAccess?.isSuperAdmin!==true;
 
   return (
@@ -2008,7 +2018,8 @@ export default function Admin({children=null,sectionTitle=""}) {
           <Link to="/admin" onClick={()=>setIsMobileMenuOpen(false)} aria-label={`${adminBrand} Admin`} className="hk-cat-admin-brand flex items-center min-w-0 gap-2"><Shield className="hk-cat-admin-mark shrink-0" size={23}/><div className="hk-cat-admin-brand-copy"><HaloBrandLogo config={siteConfig} theme={theme}/><small>{lang==='id'?'Panel administrator':'Administration'}</small></div></Link>
           <button type="button" data-hk-drawer-close data-autofocus="true" aria-label={lang === 'id' ? 'Tutup navigasi' : 'Close navigation'} className="pm-touch-target lb-admin-mobile-toggle md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}><X size={24}/></button>
         </div>
-        <nav className="hk-cat-sidebar-body flex-1 overflow-y-auto custom-scrollbar" aria-label={lang==='id'?'Menu administrator':'Administrator menu'}>{[
+        <nav className="hk-cat-sidebar-body flex-1 overflow-y-auto custom-scrollbar" aria-label={lang==='id'?'Menu administrator':'Administrator menu'}>
+        <div className="ops-search"><input type="search" aria-label={lang==='id'?'Cari menu':'Find a menu'} placeholder={lang==='id'?'Cari menu…':'Find a menu…'} value={menuQuery} onChange={e=>setMenuQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'&&menuQuery){e.stopPropagation();setMenuQuery('')}}}/></div>{[
 {title:lang==='id'?'Operasional':'Operations',items:[
 {path:'/admin/operasional',label:lang==='id'?'Ringkasan Operasional':'Operations overview',icon:Briefcase},
 {path:'/admin/lowongan',permission:'jobs.view',label:lang==='id'?'Kelola Lowongan':'Manage Jobs',icon:Briefcase},
@@ -2043,7 +2054,7 @@ export default function Admin({children=null,sectionTitle=""}) {
 {id:'demo',label:t.menuDemo,icon:Eye},
 {path:'/admin/panduan',label:lang==='id'?'Panduan Administrator':'Administrator Guide',icon:HelpCircle}
 ]},
-] .map(group=>{const visible=group.items.filter(tab=>tab.superOnly?adminAccess?.isSuperAdmin===true:tab.path?canAdmin(tab.permission):canOpenAdminTab(tab.id));return visible.length?<CatalystNavSection key={group.title} title={group.title}>{visible.map(tab=>{const Icon=tab.icon;const label=tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label;if(tab.path){const active=location.pathname===tab.path||location.pathname.startsWith(tab.path+'/');return <Link key={tab.path} title={label} aria-label={label} to={tab.path} aria-current={active?'page':undefined} onClick={()=>setIsMobileMenuOpen(false)} className={'lb-admin-nav '+(active?'lb-admin-nav-active':'')}><Icon size={18} className="shrink-0"/><span>{label}</span>{tab.path==='/admin/transaksi'&&pendingProofs>0&&<span className="hk-proof-badge" aria-label={lang==='id'?`${pendingProofs} bukti menunggu pemeriksaan`:`${pendingProofs} proofs awaiting review`}>{pendingProofs>99?'99+':pendingProofs}</span>}</Link>;}const active=!children&&activeTab===tab.id;return <button key={tab.id} type="button" title={label} aria-label={label} aria-current={active?'page':undefined} onClick={()=>{if(children)navigate('/admin',{state:{adminTab:tab.id}});if(tab.id==='settings')setSettingsSection(null);setActiveTab(tab.id);setIsMobileMenuOpen(false);setCurrentPage(1);setSearchQuery('');}} className={`lb-admin-menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${active?'lb-admin-nav-active':`hover:bg-gray-500/10 ${textMuted}`}`}><Icon size={18}/><span>{label}</span></button>;})}</CatalystNavSection>:null;})}</nav>
+] .map(group=>{const visible=group.items.filter(tab=>tab.superOnly?adminAccess?.isSuperAdmin===true:tab.path?canAdmin(tab.permission):canOpenAdminTab(tab.id)).filter(tab=>!(user?.isDemo&&tab.permission==='transactions.view')).filter(tab=>menuMatches(menuQuery,(tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label)+' '+tab.label,group.title));return visible.length?<CatalystNavSection key={group.title} title={group.title}>{visible.map(tab=>{const Icon=tab.icon;const label=tab.path?navigationTitle(tab.path,lang==='en',tab.label):tab.label;if(tab.path){const active=location.pathname===tab.path||location.pathname.startsWith(tab.path+'/');return <Link key={tab.path} title={label} aria-label={label} to={tab.path} aria-current={active?'page':undefined} onClick={()=>setIsMobileMenuOpen(false)} className={'lb-admin-nav '+(active?'lb-admin-nav-active':'')}><Icon size={18} className="shrink-0"/><span>{label}</span>{tab.path==='/admin/transaksi'&&pendingProofs>0&&<span className="hk-proof-badge" aria-label={lang==='id'?`${pendingProofs} bukti menunggu pemeriksaan`:`${pendingProofs} proofs awaiting review`}>{pendingProofs>99?'99+':pendingProofs}</span>}</Link>;}const active=!children&&activeTab===tab.id;return <button key={tab.id} type="button" title={label} aria-label={label} aria-current={active?'page':undefined} onClick={()=>{navigate('/admin?tab='+tab.id,{state:{adminTab:tab.id}});if(tab.id==='settings')setSettingsSection(null);setActiveTab(tab.id);setIsMobileMenuOpen(false);setCurrentPage(1);setSearchQuery('');}} className={`lb-admin-menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${active?'lb-admin-nav-active':`hover:bg-gray-500/10 ${textMuted}`}`}><Icon size={18}/><span>{label}</span></button>;})}</CatalystNavSection>:null;})}{menuQuery&&<p className="ops-no-match" role="status">{lang==='id'?'Menu tidak ditemukan.':'No matching menus.'}</p>}</nav>
         <div className="hk-cat-sidebar-footer"><HaloPwaInstall en={lang==='en'} sidebar/><Link to="/" reloadDocument={centralHub} onClick={()=>setIsMobileMenuOpen(false)} className="lb-admin-nav" title={lang==='id'?'Lihat Website':'Visit website'} aria-label={lang==='id'?'Lihat Website':'Visit website'}><ExternalLink size={18}/><span>{lang==='id'?'Lihat Website':'Visit website'}</span></Link><div className="hk-cat-profile"><span className="hk-cat-avatar" aria-hidden="true">{(user.namaLengkap||user.email||'A').slice(0,1).toUpperCase()}</span><div className="hk-cat-profile-copy"><strong>{user.namaLengkap||'Administrator'}</strong><small>{adminAccess?.isSuperAdmin?'Super Admin':'Administrator'}</small></div></div></div>
         {/* Pada smartphone, aksi sekunder tetap dapat diakses tanpa memenuhi navbar. */}
         <div className={`sm:hidden shrink-0 border-t px-3 py-3 ${theme === 'dark' ? 'border-[#1e3855]' : 'border-gray-200'}`}>
@@ -2083,16 +2094,16 @@ export default function Admin({children=null,sectionTitle=""}) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
                   [lang==='id'?'Penerima':'Recipient', selectedEmailLog.recipient],
-                  ['From', selectedEmailLog.fromAddress],
+                  [lang==='id'?'Pengirim':'From', selectedEmailLog.fromAddress],
                   ['Reply-To', selectedEmailLog.replyTo || '-'],
-                  ['Channel', selectedEmailLog.channel || 'DEFAULT'],
-                  ['Portal',selectedEmailLog.siteCode||(lang==='en'?'Unassigned':'Tidak teratribusi')],
+                  [lang==='id'?'Saluran':'Channel', mailLabel(selectedEmailLog.channel || 'DEFAULT',lang)],
+                  ['Portal',selectedEmailLog.siteCode||(lang==='en'?'Unassigned':'Tanpa portal')],
                   ['Site ID',selectedEmailLog.siteId??'-'],
                   ['User ID',selectedEmailLog.userId??'-'],
-                  ['Category',selectedEmailLog.emailCategory||'-'],
+                  [lang==='id'?'Kategori':'Category',mailLabel(selectedEmailLog.emailCategory,lang)],
                   ['Template',selectedEmailLog.templateKey||'-'],
                   ['Sender domain',selectedEmailLog.senderDomain||'-'],
-                  ['Status', selectedEmailLog.status || '-'],
+                  ['Status', mailLabel(selectedEmailLog.status,lang)],
                   ['Provider ID', selectedEmailLog.providerMessageId || '-'],
                   ['Idempotency Key', selectedEmailLog.idempotencyKey || '-'],
                   [lang==='id'?'Dibuat':'Created', selectedEmailLog.createdAt ? new Date(selectedEmailLog.createdAt).toLocaleString(lang==='id'?'id-ID':'en-US') : '-']
@@ -2252,7 +2263,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                         <label className="mb-2 block text-sm font-bold">{t.blogCoverLabel}</label>
                         <p className={`mb-3 text-xs ${textMuted}`}>{lang === 'id' ? 'Standar 16:9 · 1600 × 900 px · JPG, PNG, WebP · Maks. 10 MB. Sesuaikan gambar sebelum digunakan.' : 'Standard 16:9 · 1600 × 900 px · JPG, PNG, WebP · Max. 10 MB. Adjust the image before use.'}</p>
                         <input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" disabled={isSavingBlog || Boolean(blogCoverCropFile)} onChange={handleSelectBlogCover} className={`w-full rounded-xl border p-3 text-sm ${inputClass} file:mr-4 file:rounded-lg file:border-0 file:bg-cyan-500/10 file:px-4 file:py-2 file:font-bold file:text-cyan-600`} />
-                        <button type="button" disabled={isSavingBlog||Boolean(blogCoverCropFile)} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-gray-500/40 px-3 py-2 text-sm font-bold" onClick={()=>setBlogPicker({purpose:'cover'})}><Folder size={16}/>{lang==='id'?'Pilih sampul dari File Manager':'Choose cover from File Manager'}</button>
+                        <button type="button" disabled={isSavingBlog||Boolean(blogCoverCropFile)} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-gray-500/40 px-3 py-2 text-sm font-bold" onClick={()=>setBlogPicker({purpose:'cover'})}><Folder size={16}/>{lang==='id'?'Pilih sampul dari Pengelola Berkas':'Choose cover from File Manager'}</button>
                         {blogCoverError && <p role="alert" className="mt-2 text-xs text-red-500">{blogCoverError}</p>}
                         {(blogForm.file || blogForm.coverImage) && <div className="mt-3 max-w-[480px]">
                           <div className={`aspect-[16/9] overflow-hidden rounded-xl border border-gray-500/20 ${theme === 'dark' ? 'bg-[#111f31]' : 'bg-slate-100'}`}>
@@ -2387,9 +2398,9 @@ export default function Admin({children=null,sectionTitle=""}) {
             </button>
             <div className="hk-admin-uat-title flex-1 min-w-0 overflow-hidden" title={adminPageTitle}>
               <p className="block w-full text-sm sm:text-base font-black truncate">{adminPageTitle}</p>
-              <p className={`text-[10px] sm:text-xs truncate ${textMuted}`}>
+              <p className={`ops-caption text-[11px] sm:text-xs truncate ${textMuted}`}>
                 {!children && isAdminDataTableTab
-                  ? (lang === 'id' ? `${effectiveAdminTableTotalItems.toLocaleString('id-ID')} data terfilter` : `${effectiveAdminTableTotalItems.toLocaleString('en-US')} filtered records`)
+                  ? (lang === 'id' ? `${effectiveAdminTableTotalItems.toLocaleString('id-ID')} hasil` : `${effectiveAdminTableTotalItems.toLocaleString('en-US')} filtered records`)
                   : (lang === 'id' ? `Panel administrasi ${adminBrand}` : `${adminBrand} administration`)}
               </p>
             </div>
@@ -2442,7 +2453,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         </header>
 
         <div id="hk-admin-content" tabIndex={-1} className="hk-cat-content hk-clean-content flex-1 overflow-y-auto p-4 md:p-8">
-          {children ? <div className="lb-admin-embedded">{restrictedCentralPage?<section className="lb-panel"><h2>{lang==='id'?'Akses terbatas':'Restricted access'}</h2><p>{lang==='id'?'Menu ini hanya tersedia untuk Super Admin.':'This menu is only available to Super Admins.'}</p><Link to="/admin/panduan" className="lb-button lb-outline">{lang==='id'?'Buka panduan':'Open guide'}</Link></section>:children}</div> : <>
+          {children ? <div className="lb-admin-embedded">{restrictedModule?<section className="lb-panel"><p>{lang==='id'?'Anda tidak memiliki akses ke modul ini.':'You do not have access to this module.'}</p><Link to="/admin/operasional">{lang==='id'?'Kembali ke ringkasan':'Back to overview'}</Link></section>:restrictedCentralPage?<section className="lb-panel"><h2>{lang==='id'?'Akses terbatas':'Restricted access'}</h2><p>{lang==='id'?'Menu ini hanya tersedia untuk Super Admin.':'This menu is only available to Super Admins.'}</p><Link to="/admin/panduan" className="lb-button lb-outline">{lang==='id'?'Buka panduan':'Open guide'}</Link></section>:<AdminRights.Provider value={adminAccess}>{children}</AdminRights.Provider>}</div> : <>
           <div className={`hk-cat-admin-body p-4 md:p-6 rounded-2xl border shadow-sm ${theme === 'dark' ? 'bg-[#0d1a2b] border-[#1e3855]' : 'bg-white border-gray-200'} min-h-full`}>
             
             {/* Header Konten Sesuai Tab */}
@@ -2458,7 +2469,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                  
                  
                  
-                 {activeTab==='blog'&&(canAdmin('blog.create')||canAdmin('blog.update'))&&<><button type="button" className="px-4 py-2 rounded-lg border border-gray-500/40 text-sm font-bold flex items-center gap-2" onClick={()=>setManagerOpen(true)}><Folder size={16}/>File Manager</button>{managerOpen&&<AdminGalleryPicker open lang={lang} theme={theme} purpose="manager" onClose={()=>setManagerOpen(false)}/>}</>}
+                 {activeTab==='blog'&&(canAdmin('blog.create')||canAdmin('blog.update'))&&<><button type="button" className="px-4 py-2 rounded-lg border border-gray-500/40 text-sm font-bold flex items-center gap-2" onClick={()=>setManagerOpen(true)}><Folder size={16}/>{lang==='id'?'Pengelola Berkas':'File Manager'}</button>{managerOpen&&<AdminGalleryPicker open lang={lang} theme={theme} purpose="manager" onClose={()=>setManagerOpen(false)}/>}</>}
                  {activeTab === 'blog' && canAdmin('blog.create') && (<button onClick={async () => { setEditingBlogId(null); blogDraftBaselineRef.current = serializeAdminArticleDraft(getDefaultBlogForm()); setBlogForm(await recoverAdminArticleDraft('new', getDefaultBlogForm())); setShowBlogModal(true); }} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {t.addBlogBtn}</button>)}
                  {activeTab === 'blogCategories' && canAdmin('blog_categories.create') && (<button onClick={openNewBlogCategory} className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-white font-bold rounded-lg text-sm flex items-center gap-2 shadow-lg whitespace-nowrap"><Plus size={16}/> {t.addBlogCategoryBtn}</button>)}
                  
@@ -2478,7 +2489,7 @@ export default function Admin({children=null,sectionTitle=""}) {
               </div>
             )}
             {activeTab==='users'&&<div className="lb-table-toolbar"><TableFilter label={lang==='id'?'Jenis akun':'Account type'} value={adminAccountType} en={lang==='en'} onChange={v=>{setAdminAccountType(v);setCurrentPage(1)}} options={[["PERSONAL",lang==='id'?'Personal':'Personal'],['COMPANY',lang==='id'?'Perusahaan':'Company']]}/></div>}
-            {activeTab==='blog'&&<div className="lb-table-toolbar">{articleSites.length>0&&<TableFilter label="Portal" value={blogSiteFilter} en={lang==='en'} onChange={v=>{setBlogSiteFilter(v);setCurrentPage(1)}} options={articleSites.map(s=>[String(s.id),s.name])}/>}<TableFilter label="Status" value={blogStatus} en={lang==='en'} onChange={v=>{setBlogStatus(v);setCurrentPage(1)}} options={[["published",lang==='id'?'Terbit':'Published'],['draft','Draft'],['pinned',lang==='id'?'Disematkan':'Pinned']]}/></div>}
+            {activeTab==='blog'&&<div className="lb-table-toolbar">{articleSites.length>0&&<TableFilter label="Portal" value={blogSiteFilter} en={lang==='en'} onChange={v=>{setBlogSiteFilter(v);setCurrentPage(1)}} options={articleSites.map(s=>[String(s.id),s.name])}/>}<TableFilter label="Status" value={blogStatus} en={lang==='en'} onChange={v=>{setBlogStatus(v);setCurrentPage(1)}} options={[["published",lang==='id'?'Terbit':'Published'],['draft',lang==='id'?'Draf':'Draft'],['pinned',lang==='id'?'Disematkan':'Pinned']]}/></div>}
             {isAdminDataTableTab && (
               <div className={`mb-5 rounded-2xl border p-3 sm:p-4 ${theme === 'dark' ? 'border-[#24364d] bg-[#07111f]/70' : 'border-gray-200 bg-gray-50/80'}`}>
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -2538,19 +2549,19 @@ export default function Admin({children=null,sectionTitle=""}) {
                   <div>
                     <p className="font-black text-sm flex items-center gap-2"><Mail size={17} className="text-cyan-500" />{lang === 'id' ? 'Status webhook Resend' : 'Resend webhook status'}</p><p className={`text-xs mt-1 ${textMuted}`}>{centralEmailEnabled?'HaloKarir Central Email · AUTH / NOTIFY / NEWS':(lang==='en'?'Standard email sender':'Pengirim email standar')}</p>
                     <p className={`text-xs mt-1 ${textMuted}`}>{emailWebhookConfigured
-                      ? (lang === 'id' ? 'Signing secret aktif. Status delivery disinkronkan melalui webhook terverifikasi.' : 'Signing secret is active. Delivery status is synchronized through verified webhooks.')
-                      : (lang === 'id' ? 'RESEND_WEBHOOK_SECRET belum aktif. Email tetap terkirim, tetapi Delivered/Bounced belum tersinkron.' : 'RESEND_WEBHOOK_SECRET is not active. Emails still send, but Delivered/Bounced will not sync.')}</p>
+                      ? (lang === 'id' ? 'Status pengiriman diperbarui otomatis melalui webhook Resend.' : 'Signing secret is active. Delivery status is synchronized through verified webhooks.')
+                      : (lang === 'id' ? 'Webhook Resend belum aktif. Status penerimaan atau penolakan email belum diperbarui otomatis.' : 'RESEND_WEBHOOK_SECRET is not active. Emails still send, but Delivered/Bounced will not sync.')}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {adminAccess?.isSuperAdmin && <select aria-label="Portal" value={emailLogSite} onChange={e=>{setEmailLogSite(e.target.value);setCurrentPage(1)}} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}><option value="">{lang==='id'?'Semua portal':'All portals'}</option><option value="halokarir">HaloKarir</option><option value="lokerbumiayu">LokerBumiayu</option><option value="legacy">{lang==='en'?'Unassigned':'Tidak teratribusi'}</option></select>}
-                    <select aria-label="Category" value={emailLogCategory} onChange={e=>{setEmailLogCategory(e.target.value);setCurrentPage(1)}} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}><option value="">{lang==='id'?'Semua kategori':'All categories'}</option><option>AUTH</option><option>NOTIFY</option><option>NEWS</option></select>
-                    <select value={emailLogStatus} onChange={e => { setEmailLogStatus(e.target.value); setCurrentPage(1); }} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}>
+                    {adminAccess?.isSuperAdmin && <select aria-label="Portal" value={emailLogSite} onChange={e=>{setEmailLogSite(e.target.value);setCurrentPage(1)}} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}><option value="">{lang==='id'?'Semua portal':'All portals'}</option><option value="halokarir">HaloKarir</option><option value="lokerbumiayu">LokerBumiayu</option><option value="legacy">{lang==='en'?'Unassigned':'Tanpa portal'}</option></select>}
+                    <select aria-label={lang==='id'?'Kategori email':'Email category'} value={emailLogCategory} onChange={e=>{setEmailLogCategory(e.target.value);setCurrentPage(1)}} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}><option value="">{lang==='id'?'Semua kategori':'All categories'}</option>{['AUTH','NOTIFY','NEWS'].map(code=><option key={code} value={code}>{mailLabel(code,lang)}</option>)}</select>
+                    <select aria-label={lang==='id'?'Status pengiriman':'Delivery status'} value={emailLogStatus} onChange={e => { setEmailLogStatus(e.target.value); setCurrentPage(1); }} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}>
                       <option value="">{lang === 'id' ? 'Semua status' : 'All statuses'}</option>
-                      {['ACCEPTED','SENT','DELIVERED','DELIVERY_DELAYED','BOUNCED','COMPLAINED','FAILED','SEND_FAILED','SUPPRESSED'].map(status => <option key={status} value={status}>{status}</option>)}
+                      {['ACCEPTED','SENT','DELIVERED','DELIVERY_DELAYED','BOUNCED','COMPLAINED','FAILED','SEND_FAILED','SUPPRESSED'].map(status => <option key={status} value={status}>{mailLabel(status,lang)}</option>)}
                     </select>
-                    <select value={emailLogChannel} onChange={e => { setEmailLogChannel(e.target.value); setCurrentPage(1); }} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}>
-                      <option value="">{lang === 'id' ? 'Semua channel' : 'All channels'}</option>
-                      {['SECURITY','BILLING','ORDERS','DEFAULT','DAILY_REPORT','APPLICATION_NEW','WEEKLY_JOBS','COMPANY_VERIFY'].map(channel => <option key={channel} value={channel}>{channel}</option>)}
+                    <select aria-label={lang==='id'?'Saluran email':'Email channel'} value={emailLogChannel} onChange={e => { setEmailLogChannel(e.target.value); setCurrentPage(1); }} className={`rounded-xl border px-3 py-2 text-xs font-bold ${inputClass}`}>
+                      <option value="">{lang === 'id' ? 'Semua saluran' : 'All channels'}</option>
+                      {['SECURITY','BILLING','ORDERS','DEFAULT','DAILY_REPORT','APPLICATION_NEW','WEEKLY_JOBS','COMPANY_VERIFY'].map(channel => <option key={channel} value={channel}>{mailLabel(channel,lang)}</option>)}
                     </select>
                     <HaloIconButton icon="refresh" label={lang === 'id' ? 'Segarkan' : 'Refresh'} type="button" onClick={() => fetchData()} className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-black text-white hover:bg-cyan-400" />
                   </div>
@@ -2641,7 +2652,7 @@ export default function Admin({children=null,sectionTitle=""}) {
             {/* TAB: SETTINGS (PENGATURAN) */}
             {activeTab === 'settings' && (
               <div ref={settingsPanelRef} className="w-full max-w-6xl min-w-0 space-y-6 scroll-mt-24">
-                 {isLoading ? <LoadingSkeleton kind="rows" count={4} label={t.loading} /> : settingsFetchError ? <div role="alert" className="space-y-3"><p className="text-red-600 dark:text-red-300">{settingsFetchError}</p><button type="button" className="lb-button lb-outline" onClick={fetchData}>{lang==='id'?'Coba lagi':'Retry'}</button></div> : !settingsReady ? <LoadingSkeleton kind="rows" count={4} label={t.loading}/> : (
+                 {isLoading ? <LoadingSkeleton kind="rows" count={4} label={t.loading} /> : settingsFetchError ? <div role="alert" className="space-y-3"><p className="text-red-800 dark:text-red-200">{settingsFetchError}</p><button type="button" className="lb-button lb-outline" onClick={fetchData}>{lang==='id'?'Coba lagi':'Retry'}</button></div> : !settingsReady ? <LoadingSkeleton kind="rows" count={4} label={t.loading}/> : (
                    <>
                    {!settingsSection ? (
                      <>
@@ -3029,7 +3040,7 @@ export default function Admin({children=null,sectionTitle=""}) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4"><p className={`text-[10px] ${textMuted}`}>{lang==='id'?'Email yang sama dapat dikirim lagi untuk memperbarui password/tanggal kedaluwarsa akun demo tersebut. Jika tanggal kosong, server memberi default 3 bulan.':'Submit the same email again to update that demo account password/expiry. If expiry is blank, the server defaults to 3 months.'}</p>{canAdmin('demo.create') && <button type="button" onClick={handleSaveDemoUser} disabled={isSavingDemo} className="px-5 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-gray-900 font-black rounded-xl text-sm disabled:opacity-50 whitespace-nowrap flex items-center gap-2"><CheckCircle size={16}/>{isSavingDemo?t.saving:t.createDemoBtn}</button>}</div>
                 </div><div className="lb-row" style={{justifyContent:'flex-end',marginTop:12}}><button type="button" className="lb-button lb-outline" disabled={isSavingDemo} onClick={()=>{setDemoDialog(false);setDemoForm(getDefaultDemoForm());setDemoError('')}}>{t.cancelBtn}</button></div></LokerFormDialog>}
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={lang==='id'?'Akun demo':'Demo accounts'}>
                   <table className="w-full text-left min-w-[850px]"><thead><tr className={`border-b text-xs uppercase ${theme==='dark'?'border-gray-700':'border-gray-200'} ${textMuted}`}><th className="p-3">Reviewer</th><th className="p-3">Role</th><th className="p-3">Status</th><th className="p-3">{lang==='id'?'Kedaluwarsa':'Expires'}</th><th className="p-3">{lang==='id'?'Dibuat':'Created'}</th><th className="p-3 text-right">{t.colAction}</th></tr></thead>
                     <tbody>{isLoading ? <SkeletonTableRows columns={6} /> : adminTableRows.length ? adminTableRows.map(u=>{const expired=u.demoExpiresAt&&new Date(u.demoExpiresAt).getTime()<=Date.now();return <tr key={u.id} className={`border-b ${theme==='dark'?'border-gray-700 hover:bg-gray-800':'border-gray-200 hover:bg-gray-50'}`}><td className="p-3"><p className="font-black text-sm">{u.namaLengkap}</p><p className="text-xs text-cyan-500">{u.email}</p></td><td className="p-3"><span className="px-2 py-1 rounded text-[10px] font-black bg-amber-500/10 text-amber-500">{u.role==='ADMIN'?t.roleAdmin:t.roleFree}</span></td><td className="p-3"><span className={`px-2 py-1 rounded text-[10px] font-black ${expired?'bg-red-500/10 text-red-500':'bg-green-500/10 text-green-500'}`}>{expired?(lang==='id'?'KEDALUWARSA':'EXPIRED'):(lang==='id'?'AKTIF':'ACTIVE')}</span></td><td className="p-3 text-xs">{u.demoExpiresAt?new Date(u.demoExpiresAt).toLocaleString(lang==='id'?'id-ID':'en-US'):'-'}</td><td className="p-3 text-xs">{new Date(u.createdAt).toLocaleDateString(lang==='id'?'id-ID':'en-US')}</td><td className="p-3 text-right">{canAdmin('demo.create') && <button onClick={()=>{setDemoForm({namaLengkap:u.namaLengkap,email:u.email,password:'',role:u.role,demoExpiresAt:toLocalDateTimeInput(u.demoExpiresAt)});setDemoError('');setDemoDialog(true);}} className="text-blue-500 font-bold text-xs mr-4"><Edit size={15} className="inline mr-1"/>{t.editBtn}</button>}{canAdmin('demo.delete') && <button onClick={()=>handleDisableDemoUser(u)} className="text-red-500 font-bold text-xs"><Trash2 size={15} className="inline mr-1"/>{lang==='id'?'Nonaktifkan':'Disable'}</button>}</td></tr>}) : <tr><td colSpan="6" className="text-center py-10 text-gray-500">{lang==='id'?'Belum ada akun demo.':'No demo accounts yet.'}</td></tr>}</tbody>
                   </table>
@@ -3090,7 +3101,7 @@ export default function Admin({children=null,sectionTitle=""}) {
               <div className="pm-admin-table-scroll w-full overflow-x-auto" role="region" tabIndex={0} aria-label={`${lang === 'id' ? 'Tabel data' : 'Data table'}: ${activeTab}`}>
                 <p className={`pm-admin-scroll-hint lg:hidden text-xs font-medium mb-2 ${textMuted}`}>{lang === 'id' ? 'Geser tabel ke samping untuk melihat kolom lainnya.' : 'Swipe sideways to view additional table columns.'}</p>
                 <table className="w-full text-left border-collapse min-w-[1280px]">
-                  <thead><tr className={`border-b ${theme==='dark'?'border-[#1e3855]':'border-gray-200'} text-xs uppercase ${textMuted}`}><th className="pb-3 px-4 font-bold">{lang==='id'?'Waktu':'Time'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Penerima':'Recipient'}</th><th className="pb-3 px-4 font-bold">Subject</th><th className="pb-3 px-4 font-bold">Channel</th><th className="pb-3 px-4 font-bold">Status</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Alasan':'Reason'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Provider ID':'Provider ID'}</th><th className="pb-3 px-4 font-bold text-right">{t.colAction}</th></tr></thead>
+                  <thead><tr className={`border-b ${theme==='dark'?'border-[#1e3855]':'border-gray-200'} text-xs uppercase ${textMuted}`}><th className="pb-3 px-4 font-bold">{lang==='id'?'Waktu':'Time'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Penerima':'Recipient'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Subjek':'Subject'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Saluran':'Channel'}</th><th className="pb-3 px-4 font-bold">Status</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Alasan':'Reason'}</th><th className="pb-3 px-4 font-bold">{lang==='id'?'Provider ID':'Provider ID'}</th><th className="pb-3 px-4 font-bold text-right">{t.colAction}</th></tr></thead>
                   <tbody>{isLoading ? <SkeletonTableRows columns={8} /> : adminTableRows.length ? adminTableRows.map((row) => {
                     const status = String(row.status || 'ACCEPTED').toUpperCase();
                     const statusClass = status === 'DELIVERED' ? 'bg-green-500/10 text-green-500' : ['BOUNCED','FAILED','SEND_FAILED','COMPLAINED','SUPPRESSED'].includes(status) ? 'bg-red-500/10 text-red-500' : status === 'DELIVERY_DELAYED' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500';
@@ -3100,8 +3111,8 @@ export default function Admin({children=null,sectionTitle=""}) {
                       <td className="py-3 px-4 whitespace-nowrap"><p className="text-xs font-bold">{eventTime ? new Date(eventTime).toLocaleString(lang==='id'?'id-ID':'en-US') : '-'}</p><p className={`text-[10px] mt-1 ${textMuted}`}>#{row.id} · {Number(row?._count?.events || 0)} event</p></td>
                       <td className="py-3 px-4"><p className="text-sm font-black break-all">{row.recipient}</p><p className={`text-[10px] mt-1 ${textMuted}`}>{row.fromAddress || '-'}</p></td>
                       <td className="py-3 px-4 max-w-[320px]"><p className="text-sm font-bold line-clamp-2">{row.subject || '-'}</p></td>
-                      <td className="py-3 px-4"><span className="px-2 py-1 rounded-lg bg-cyan-500/10 text-cyan-500 text-[10px] font-black">{row.channel || 'DEFAULT'}</span><p className={`text-[10px] mt-1 ${textMuted}`}>{row.siteCode||(lang==='en'?'Unassigned':'Tidak teratribusi')} · {row.emailCategory||'-'}</p></td>
-                      <td className="py-3 px-4"><span className={`px-2.5 py-1 rounded text-[10px] font-black ${statusClass}`}>{status}</span>{row.lastEventType && <p className={`text-[10px] mt-1 ${textMuted}`}>{row.lastEventType}</p>}</td>
+                      <td className="py-3 px-4"><span className="px-2 py-1 rounded-lg bg-cyan-500/10 text-cyan-500 text-[10px] font-black">{mailLabel(row.channel || 'DEFAULT',lang)}</span><p className={`text-[10px] mt-1 ${textMuted}`}>{row.siteCode||(lang==='en'?'Unassigned':'Tanpa portal')} · {mailLabel(row.emailCategory,lang)}</p></td>
+                      <td className="py-3 px-4"><span className={`px-2.5 py-1 rounded text-[10px] font-black ${statusClass}`}>{mailLabel(status,lang)}</span>{row.lastEventType && <p className={`text-[10px] mt-1 ${textMuted}`}>{row.lastEventType}</p>}</td>
                       <td className="py-3 px-4 max-w-[320px]">{diagnostic ? <><p className="text-xs font-black text-red-500">{diagnostic.title}</p>{diagnostic.originLabel && <p className={`text-[10px] mt-1 ${textMuted}`}>Origin: {diagnostic.originLabel}</p>}{diagnostic.providerMessage && <p className={`text-[10px] mt-1 line-clamp-2 ${textMuted}`}>{diagnostic.providerMessage}</p>}</> : <span className={`text-xs ${textMuted}`}>-</span>}</td>
                       <td className="py-3 px-4"><p className="font-mono text-[10px] break-all max-w-[220px]">{row.providerMessageId || '-'}</p></td>
                       <td className="py-3 px-4 text-right"><button type="button" disabled={emailLogDetailLoading} onClick={() => openEmailLogDetail(row)} className="text-cyan-500 hover:text-cyan-400 font-black text-xs disabled:opacity-50"><Eye size={15} className="inline mr-1"/>{t.detailBtn}</button></td>
