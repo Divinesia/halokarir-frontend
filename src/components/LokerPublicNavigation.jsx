@@ -3,7 +3,7 @@ import {hasAdSenseScript} from './LokerAdSense';
 import {Link as RouterLink,NavLink as RouterNavLink,useLocation,useNavigate} from 'react-router-dom';
 import {useEffect} from 'react';
 import {useAppStore} from '../store/appStore';
-export const publicPath=p=>!!newsMatch(p)||/^\/(?:en(?:\/|$))?/.test(p)&&/^(?:\/|\/(?:lowongan-kerja|artikel|perusahaan)(?:\/[^/]+){0,2}\/?|\/(?:cv-builder|harga|kontak|faq|panduan|panduan-perusahaan|jaringan|privacy|cookies|terms)\/?)$/.test(p.replace(/^\/en(?=\/|$)/,'')||'/');
+export const publicPath=p=>!!newsMatch(p)||/^\/(?:en(?:\/|$))?/.test(p)&&/^(?:\/|\/(?:lowongan-kerja|artikel|perusahaan)(?:\/[^/]+){0,2}\/?|\/(?:cv-builder|harga|affiliate|kontak|faq|panduan|panduan-perusahaan|jaringan|privacy|cookies|terms)\/?)$/.test(p.replace(/^\/en(?=\/|$)/,'')||'/');
 export const publicLanguage=p=>/^\/en(?:\/|$)/.test(p)?'en':'id';
 export function localizedPath(to,lang){if(typeof to!=='string'||!to.startsWith('/')||to.startsWith('//'))return to;const p=to.split(/[?#]/)[0];if(!publicPath(p))return to;const suffix=to.slice(p.length);const clean=p.replace(/^\/en(?=\/|$)/,'')||'/';return (lang==='en'?'/en'+(clean==='/'?'':clean):clean)+suffix;}
 export function useRouteLanguage(){const {pathname}=useLocation(),lang=useAppStore(s=>s.lang);return publicPath(pathname)?publicLanguage(pathname):lang;}

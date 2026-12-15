@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Globe,Palette,Eye,ArrowUpRight,RefreshCw,Link2} from 'lucide-react';
-import api from '../api/axios';
+import api, {getApiErrorMessage} from '../api/axios';
 import {LoadingSkeleton} from './LoadingSkeleton';
 import HaloBrandDialog from './HaloBrandDialog';
 import HaloMarketingDialog from './HaloMarketingDialog';
@@ -12,7 +12,7 @@ import AdminPortalDeployment from './AdminPortalDeployment';
 export default function AdminPortalSettings({en=false,superAdmin=false}){
  const t=(id,english)=>en?english:id;
  const [sites,setSites]=useState(null),[selected,setSelected]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0),[dialog,setDialog]=useState(''),[deployment,setDeployment]=useState(null);
- useEffect(()=>{if(!superAdmin)return;let live=true;setError('');api.get('/admin/network/sites').then(({data})=>{if(!live)return;const list=Array.isArray(data.sites)?data.sites:[];setSites(list);setDeployment(data.deployment||null);setSelected(old=>list.some(s=>String(s.id)===old)?old:String(list.find(s=>s.kind==='NETWORK')?.id||list[0]?.id||''));}).catch(e=>{if(live)setError(e.response?.data?.message||t('Gagal memuat portal.','Unable to load portals.'))});return()=>{live=false}},[superAdmin,retry]);
+ useEffect(()=>{if(!superAdmin)return;let live=true;setError('');api.get('/admin/network/sites').then(({data})=>{if(!live)return;const list=Array.isArray(data.sites)?data.sites:[];setSites(list);setDeployment(data.deployment||null);setSelected(old=>list.some(s=>String(s.id)===old)?old:String(list.find(s=>s.kind==='NETWORK')?.id||list[0]?.id||''));}).catch(e=>{if(live)setError(getApiErrorMessage(e,t('Gagal memuat portal.','Unable to load portals.'),en?'en':'id'))});return()=>{live=false}},[superAdmin,retry]);
  const site=sites?.find(s=>String(s.id)===selected);
  return <section className="hk-settings-portal rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 sm:p-6 space-y-4" aria-labelledby="hk-portal-settings-title">
   <div className="flex items-start gap-3"><Globe size={24} className="shrink-0 text-cyan-600"/><div><h3 id="hk-portal-settings-title" className="text-lg font-semibold">{t('Pengaturan per portal','Per-portal settings')}</h3><p className="text-sm opacity-75 mt-1">{t('Identitas, logo, warna, SEO, hero, media sosial, dan marketing tracking mengikuti portal yang dipilih, bukan domain panel admin.','Identity, logos, colors, SEO, hero, social media and marketing tracking follow the selected portal, not the admin domain.')}</p></div></div>

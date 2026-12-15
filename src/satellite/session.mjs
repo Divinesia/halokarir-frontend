@@ -2,7 +2,7 @@ import {SSO_KEY} from '../utils/haloSso.mjs';
 export async function request(path,body,token){
  const response=await fetch('/api/auth/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:{...(body===undefined?{}:{'Content-Type':'application/json','X-Lokerbumiayu-Refresh':'1'}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw Object.assign(new Error(data.message||'Permintaan tidak dapat diproses.'),{status:response.status});
+ if(!response.ok)throw Object.assign(new Error('Permintaan tidak dapat diproses.'),{status:response.status,response:{status:response.status,data}});
  return data;
 }
 export function callbackPayload(search,pending,origin,now=Date.now()){

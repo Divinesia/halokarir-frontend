@@ -1,3 +1,4 @@
+import {uiError} from '../utils/portalUiCopy.mjs';
 import {alertDialog} from '../utils/haloAlertsV16d';
 import {universalPublicDocument,universalAccountDocument} from '../utils/haloUniversalPublic.mjs';
 import { create } from 'zustand';
@@ -129,7 +130,7 @@ export const useAuthStore = create((set, get) => ({
           body:'{}', signal:AbortSignal.timeout(20000)
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok || (all?data.success!==true:data.status !== 'success')) throw new Error(data.message || 'Belum berhasil keluar. Silakan coba lagi.');
+        if (!response.ok || (all?data.success!==true:data.status !== 'success')) throw Object.assign(new Error('Belum berhasil keluar.'),{response:{status:response.status,data}});
         broadcastAuthEvent('logout');
         const central = networkAccountTarget(data.networkAccountUrl,window.location.origin);
         if(central){set({user:null,token:null,status:'anonymous',lastSessionError:''});window.location.replace(central);return true;}
@@ -141,7 +142,7 @@ export const useAuthStore = create((set, get) => ({
         // Do not report success or redirect while the server session might be live.
         set({user:previous.user,token:previous.token,status:previous.user?'authenticated':'error',lastSessionError:'AUTH_LOGOUT_UNAVAILABLE'});
         scheduleRefresh();
-        (await alertDialog(error?.message || 'Belum berhasil keluar. Periksa koneksi dan coba lagi.'));
+        (await alertDialog(uiError(error,document.documentElement?.lang?.toLowerCase().startsWith('en'),document.documentElement?.lang?.toLowerCase().startsWith('en')?'Could not sign out. Check your connection and try again.':'Belum berhasil keluar. Periksa koneksi dan coba lagi.')));
         return false;
       } finally { logoutPromise=null; }
     })();

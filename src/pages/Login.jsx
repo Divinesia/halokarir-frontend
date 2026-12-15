@@ -110,7 +110,7 @@ export default function Login() {
       const wait=authRetry(error);if(wait){setRetry(wait);setNotice(error?.response?.data?.code==='TOTP_ATTEMPT_LIMIT'?(lang==='id'?'Batas percobaan verifikasi tercapai.':'Verification attempt limit reached.'):(lang==='id'?'Permintaan dibatasi sementara.':'Requests are temporarily limited.'));return;}
       await alertError(
         lang === 'id' ? 'Gagal Masuk' : 'Login Failed',
-        error.message==='LOGIN_UI_MISMATCH'?(lang==='id'?'Metode verifikasi tidak cocok. Muat ulang halaman login atau hubungi dukungan.':'Verification method mismatch. Reload the sign-in page or contact support.'):localizedApiError(error, lang, lang === 'id' ? 'Email atau kata sandi tidak sesuai.' : 'The email or password is incorrect.')
+        error.message==='LOGIN_UI_MISMATCH'?(lang==='id'?'Metode verifikasi berubah atau tidak tersedia. Muat ulang halaman masuk atau hubungi dukungan.':'The verification method has changed or is unavailable. Reload the sign-in page or contact support.'):localizedApiError(error, lang, lang === 'id' ? 'Email atau kata sandi tidak sesuai.' : 'The email or password is incorrect.')
       );
     } finally {
       requestLock.current=false;setLoading(false);

@@ -1041,7 +1041,7 @@ export default function Admin({children=null,sectionTitle=""}) {
          });
          setSettingsReady(true);
       }
-    } catch (err) { console.error(err); if(activeTab==='settings'&&requestRevision===fetchDataRevision.current){setSettingsReady(false);setSettingsFetchError(err.response?.data?.message||err.message||'Gagal memuat pengaturan.');} } finally { if (requestRevision === fetchDataRevision.current) setIsLoading(false); }
+    } catch (err) { console.error(err); if(activeTab==='settings'&&requestRevision===fetchDataRevision.current){setSettingsReady(false);setSettingsFetchError(getApiErrorMessage(err,lang==='en'?'Unable to load settings.':'Gagal memuat pengaturan.',lang));} } finally { if (requestRevision === fetchDataRevision.current) setIsLoading(false); }
   }, [adminUserId, adminUserRoleValue, activeTab, serverTablePage, serverTableSearch, serverTablePageSize, adminUserRole, adminAccountType, emailLogStatus, emailLogChannel, emailLogSite,emailLogCategory, adminAccessLoading, adminAccess, canOpenAdminTab, canAdmin, isEmbeddedAdmin,startOps]);
 
   useEffect(() => {
@@ -1094,7 +1094,7 @@ export default function Admin({children=null,sectionTitle=""}) {
   const saveAdminRole = async () => {
     if (isSavingAdminRole) return;
     const name = String(adminRoleForm.name || '').trim();
-    if (!name) return Swal.fire({ icon: 'warning', title: lang === 'id' ? 'Nama role wajib diisi' : 'Role name is required' });
+    if (!name) return Swal.fire({ icon: 'warning', title: lang === 'id' ? 'Nama peran wajib diisi' : 'Role name is required' });
     setIsSavingAdminRole(true);
     try {
       const payload = {
@@ -1107,9 +1107,9 @@ export default function Admin({children=null,sectionTitle=""}) {
       else await api.post('/admin/roles', payload);
       setShowAdminRoleModal(false);
       await fetchData();
-      Swal.fire({ toast: true, position: 'bottom-end', timer: 1800, showConfirmButton: false, icon: 'success', title: lang === 'id' ? 'Management role disimpan.' : 'Management role saved.' });
+      Swal.fire({ toast: true, position: 'bottom-end', timer: 1800, showConfirmButton: false, icon: 'success', title: lang === 'id' ? 'Peran pengguna disimpan.' : 'User role saved.' });
     } catch (error) {
-      Swal.fire({ icon: 'error', title: lang === 'id' ? 'Gagal menyimpan role' : 'Failed to save role', text: getApiErrorMessage(error) });
+      Swal.fire({ icon: 'error', title: lang === 'id' ? 'Gagal menyimpan peran' : 'Failed to save role', text: getApiErrorMessage(error) });
     } finally { setIsSavingAdminRole(false); }
   };
 
@@ -1125,7 +1125,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     });
     if (!result.isConfirmed) return;
     try { await api.delete(`/admin/roles/${role.id}`); await fetchData(); }
-    catch (error) { Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: lang === 'en' ? (error?.response?.data?.messageEn || 'Please try again.') : (error?.response?.data?.message || error.message) }); }
+    catch (error) { Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: getApiErrorMessage(error,'',lang) }); }
   };
 
   const assignManagementRole = async (targetUser) => {
@@ -1136,7 +1136,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         const roleRes = await api.get('/admin/roles');
         latestRoles = Array.isArray(roleRes.data?.roles) ? roleRes.data.roles : [];
         setAdminRoles(latestRoles);
-      } catch (error) { return Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: lang === 'en' ? (error?.response?.data?.messageEn || 'Please try again.') : (error?.response?.data?.message || error.message) }); }
+      } catch (error) { return Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: getApiErrorMessage(error,'',lang) }); }
     }
     const options = Object.fromEntries(latestRoles.map((role) => [String(role.id), `${role.name}${role.isSuperAdmin ? ' • SUPER ADMIN' : ''}`]));
     const result = await Swal.fire({
@@ -1154,7 +1154,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     try {
       await api.put(`/admin/users/${targetUser.id}/admin-role`, { adminRoleId: Number(result.value) });
       await fetchData();
-    } catch (error) { Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: lang === 'en' ? (error?.response?.data?.messageEn || 'Please try again.') : (error?.response?.data?.message || error.message) }); }
+    } catch (error) { Swal.fire({ icon: 'error', title: lang === 'id' ? 'Permintaan Gagal' : 'Request Failed', text: getApiErrorMessage(error,'',lang) }); }
   };
 
 
@@ -1191,7 +1191,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       return Swal.fire(t.warningTitle, lang === 'id' ? 'Lengkapi nama bank, nama pemilik rekening, dan nomor rekening sebelum mengaktifkan transfer manual.' : 'Complete the bank name, account holder, and account number before enabling manual transfer.', 'warning');
     }
     if (isPaymentSection && settingsForm.instantActive && !Object.values(normalizedPaymentFees).some((rule) => rule?.active === true)) {
-      return Swal.fire(t.warningTitle, lang === 'id' ? 'Aktifkan minimal satu metode pembayaran instan beserta aturan fee-nya.' : 'Enable at least one instant payment method and its fee rule.', 'warning');
+      return Swal.fire(t.warningTitle, lang === 'id' ? 'Aktifkan minimal satu metode pembayaran instan beserta aturan biaya layanannya.' : 'Enable at least one instant payment method and its fee rule.', 'warning');
     }
     if (section === 'security' && settingsForm.demoLoginEnabled && settingsForm.demoLoginOtp !== SECRET_MASK && !/^\d{6}$/.test(String(settingsForm.demoLoginOtp || ''))) {
       return Swal.fire(t.warningTitle, lang === 'id' ? 'OTP Reviewer harus tepat 6 digit sebelum login demo diaktifkan.' : 'Reviewer OTP must be exactly 6 digits before demo login is enabled.', 'warning');
@@ -1356,7 +1356,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         ...(section === 'identity' ? { logoLight: finalLogoLight, logoLightFile: null, logoDark: finalLogoDark, logoDarkFile: null, logoIcon: finalLogoIcon, logoIconFile: null } : {})
       }));
       Swal.fire({ title: t.successMsg, text: lang === 'id' ? 'Kategori pengaturan berhasil disimpan.' : 'Settings category saved successfully.', icon: 'success', timer: 1500, showConfirmButton: false });
-    } catch (e) { Swal.fire(t.errorMsg, (lang === 'en' ? e.response?.data?.messageEn : e.response?.data?.message) || e.message || t.setFailSave, 'error'); }
+    } catch (e) { Swal.fire(t.errorMsg, getApiErrorMessage(e,t.setFailSave,lang), 'error'); }
     finally { setIsSavingSettings(false); }
   };
 
@@ -1376,7 +1376,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       if(faq.__new)await api.post('/admin/faqs',payload);else await api.put(`/admin/faqs/${faq.id}`,payload);
       setFaqEditing(null);setFaqTablePage(1);await fetchData();
       Swal.fire({toast:true,position:'bottom-end',icon:'success',title:lang==='id'?'FAQ disimpan':'FAQ saved',showConfirmButton:false,timer:1400});
-    }catch(e){setFaqError((lang==='en'?e.response?.data?.messageEn:e.response?.data?.message)||e.message||t.setFailSave);}
+    }catch(e){setFaqError(getApiErrorMessage(e,t.setFailSave,lang));}
     finally{setSavingFaqId(null);}
   };
   const seedFaqDefaults=async()=>{
@@ -1389,7 +1389,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     if(!canAdmin('faqs.delete'))return;
     const result=await Swal.fire({title:lang==='id'?'Hapus FAQ?':'Delete FAQ?',icon:'warning',showCancelButton:true,confirmButtonColor:'#ef4444'});
     if(!result.isConfirmed)return;
-    try{await api.delete(`/admin/faqs/${faq.id}`);setFaqTablePage(1);await fetchData();}catch(e){Swal.fire(t.errorMsg,e.response?.data?.message||e.message,'error');}
+    try{await api.delete(`/admin/faqs/${faq.id}`);setFaqTablePage(1);await fetchData();}catch(e){Swal.fire(t.errorMsg,getApiErrorMessage(e,lang==='en'?'Unable to delete the FAQ.':'Gagal menghapus FAQ.',lang),'error');}
   };
 
   const handleMidtransFeeChange = (code, field, val) => {
@@ -1437,7 +1437,7 @@ export default function Admin({children=null,sectionTitle=""}) {
           Swal.fire(t.successMsg, t.roleUpdated, 'success');
           fetchData();
         } catch (e) {
-          Swal.fire(t.errorMsg, (lang === 'en' ? e.response?.data?.messageEn : e.response?.data?.message) || t.roleFailed, 'error');
+          Swal.fire(t.errorMsg, getApiErrorMessage(e,t.roleFailed,lang), 'error');
         }
       }
     });
@@ -1468,7 +1468,7 @@ export default function Admin({children=null,sectionTitle=""}) {
       Swal.fire({ title: t.successMsg, text: lang === 'id' ? 'Akun demo siap digunakan reviewer.' : 'Demo account is ready for the reviewer.', icon: 'success', timer: 1600, showConfirmButton: false });
       fetchData();
     } catch (e) {
-      setDemoError((lang === 'en' ? e.response?.data?.messageEn : e.response?.data?.message) || (lang === 'id' ? 'Gagal menyimpan akun demo.' : 'Failed to save demo account.'));
+      setDemoError(getApiErrorMessage(e,(lang === 'id' ? 'Gagal menyimpan akun demo.' : 'Failed to save demo account.'),lang));
     } finally {
       setIsSavingDemo(false);
     }
@@ -1488,7 +1488,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         Swal.fire(t.successMsg, lang === 'id' ? 'Akun demo dinonaktifkan.' : 'Demo account disabled.', 'success');
         fetchData();
       } catch (e) {
-        Swal.fire(t.errorMsg, (lang === 'en' ? e.response?.data?.messageEn : e.response?.data?.message) || 'Gagal', 'error');
+        Swal.fire(t.errorMsg, getApiErrorMessage(e,'',lang), 'error');
       }
     });
   };
@@ -1705,7 +1705,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     } catch (e) {
       Swal.fire(
         t.errorMsg,
-        (lang === 'en' ? e.response?.data?.messageEn : e.response?.data?.message) || (lang === 'id' ? 'Gagal menyimpan artikel.' : 'Failed to save article.'),
+        getApiErrorMessage(e,(lang === 'id' ? 'Gagal menyimpan artikel.' : 'Failed to save article.'),lang),
         'error'
       );
     } finally {
@@ -1725,7 +1725,7 @@ export default function Admin({children=null,sectionTitle=""}) {
         await api.delete(`/admin/blog/${id}`);
         await fetchData();
       } catch (e) {
-        Swal.fire(t.errorMsg, e.response?.data?.message || (lang === 'id' ? 'Gagal menghapus artikel.' : 'Failed to delete article.'), 'error');
+        Swal.fire(t.errorMsg, getApiErrorMessage(e,(lang === 'id' ? 'Gagal menghapus artikel.' : 'Failed to delete article.'),lang), 'error');
       }
     });
   };
@@ -1786,7 +1786,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     } catch (e) {
       Swal.fire(
         t.errorMsg,
-        e.response?.data?.message || (lang === 'id' ? 'Gagal menyimpan kategori blog.' : 'Failed to save blog category.'),
+        getApiErrorMessage(e,(lang === 'id' ? 'Gagal menyimpan kategori blog.' : 'Failed to save blog category.'),lang),
         'error'
       );
     } finally {
@@ -1814,7 +1814,7 @@ export default function Admin({children=null,sectionTitle=""}) {
     } catch (e) {
       Swal.fire(
         t.errorMsg,
-        e.response?.data?.message || (lang === 'id' ? 'Gagal menghapus kategori blog.' : 'Failed to delete blog category.'),
+        getApiErrorMessage(e,(lang === 'id' ? 'Gagal menghapus kategori blog.' : 'Failed to delete blog category.'),lang),
         'error'
       );
     }
@@ -1919,7 +1919,7 @@ export default function Admin({children=null,sectionTitle=""}) {
 
   if(startOps)return <Navigate replace to="/admin/operasional"/>;
   const restrictedModule=!canAdmin(moduleCode(location.pathname))||user?.isDemo&&moduleCode(location.pathname)==='transactions.view';
-  const restrictedCentralPage=['/admin/network','/admin/keamanan','/admin/pertumbuhan-bisnis','/admin/analitik-jaringan','/admin/analitik-seo','/admin/marketing-crm','/admin/invoice-manual'].includes(location.pathname.replace(/\/$/,''))&&adminAccess?.isSuperAdmin!==true;
+  const restrictedCentralPage=['/admin/network','/admin/keamanan','/admin/pertumbuhan-bisnis','/admin/katalog-layanan','/admin/affiliate','/admin/analitik-jaringan','/admin/analitik-seo','/admin/marketing-crm','/admin/invoice-manual'].includes(location.pathname.replace(/\/$/,''))&&adminAccess?.isSuperAdmin!==true;
 
   return (
     <div data-pm-page="admin" data-pm-theme={theme} className={`pm-admin hk-admin-shell hk-catalyst-shell ${lbCollapsed?"lb-admin-collapsed":""} flex h-[100dvh] w-full min-w-0 overflow-hidden ${bgMain} font-sans`}>
@@ -2032,6 +2032,7 @@ export default function Admin({children=null,sectionTitle=""}) {
 {id:'blog',label:t.menuBlog,icon:FileText},
 {id:'blogCategories',label:t.menuBlogCategories,icon:Layers},
 {path:'/admin/paket',permission:'settings.view',label:lang==='id'?'Paket':'Packages',icon:Layers},
+{path:'/admin/katalog-layanan',superOnly:true,label:lang==='id'?'Katalog Layanan Bisnis':'Business Services Catalog',icon:Briefcase},
 {path:'/admin/promo',permission:'settings.view',label:lang==='id'?'Promo':'Promotions',icon:Megaphone},
 {path:'/admin/dokumen',permission:'settings.view',label:lang==='id'?'Template Dokumen':'Document Templates',icon:FileText},
 {id:'faqs',label:t.menuFaq,icon:HelpCircle},
@@ -2042,6 +2043,7 @@ export default function Admin({children=null,sectionTitle=""}) {
 {path:'/admin/marketing-crm',superOnly:true,label:'Marketing & CRM',icon:Globe},
 {path:'/admin/analitik-seo',superOnly:true,label:lang==='id'?'Analitik SEO':'SEO Analytics',icon:Globe},
 {path:'/admin/analitik-jaringan',superOnly:true,label:lang==='id'?'Analitik Jaringan':'Network Intelligence',icon:Globe},
+{path:'/admin/affiliate',superOnly:true,label:lang==='id'?'Program Affiliate':'Affiliate Program',icon:Users},
 {path:'/admin/pertumbuhan-bisnis',superOnly:true,label:lang==='id'?'Pertumbuhan Bisnis':'Business Growth',icon:Briefcase}
 ]},
 {title:lang==='id'?'Sistem & akses':'System & access',items:[

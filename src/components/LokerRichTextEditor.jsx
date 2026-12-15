@@ -1,3 +1,4 @@
+import {uiError} from '../utils/portalUiCopy.mjs';
 import {promptDialog} from '../utils/haloAlertsV16d';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {EditorContent,useEditor} from '@tiptap/react';
@@ -121,7 +122,7 @@ export default function LokerRichTextEditor({mode='job',language='id',data='',di
         const asset=await callbacks.current.onUploadMedia(file,controller.signal);
         const url=safeRichUrl(asset?.url,{media:true});if(!url||asset.kind!==mediaUploadType(file))throw Error(t('Media tidak valid.','Invalid media.'));
         items.push(asset.kind==='image'?{type:'image',attrs:{src:url,alt:''}}:{type:'paragraph',content:[{type:'text',text:asset.name||file.name,marks:[{type:'link',attrs:{href:url}}]}]});
-      }catch(err){if(!controller.signal.aborted)failures.push(`${file.name}: ${err.message||t('Unggah gagal.','Upload failed.')}`);}}
+      }catch(err){if(!controller.signal.aborted)failures.push(`${file.name}: ${uiError(err,en,t('Unggah gagal.','Upload failed.'))}`);}}
       if(live.current&&!controller.signal.aborted&&!e.isDestroyed&&items.length){
         if(e.state.doc!==original||!e.commands.insertContentAt({from:selection.from,to:selection.to},items))failures.push(t('File telah masuk galeri, tetapi tidak bisa disisipkan pada posisi awal. Gunakan Sisipkan Media.','Files were saved to the gallery, but could not be inserted at the original position. Use Insert media.'));
       }

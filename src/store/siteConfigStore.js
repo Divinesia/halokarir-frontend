@@ -1,6 +1,6 @@
 import {initialPageBootstrap} from '../utils/haloPageBootstrap.mjs';
 import { create } from 'zustand';
-import api,{API_BASE_URL} from '../api/axios';
+import api,{API_BASE_URL,getApiErrorMessage} from '../api/axios';
 import {fallbackIdentity,publicAssetPath} from '../utils/brandPresentation.mjs';
 
 const identity = fallbackIdentity(typeof window !== 'undefined' ? window.location.hostname : '');
@@ -108,7 +108,7 @@ export const useSiteConfigStore = create((set, get) => ({
           config,
           loaded: background && get().loaded,
           loading: false,
-          error: error?.message || 'Gagal memuat konfigurasi website.',
+          error: getApiErrorMessage(error,typeof document!=='undefined'&&document.documentElement.lang?.toLowerCase().startsWith('en')?'Unable to load site settings.':'Gagal memuat pengaturan website.'),
         });
         return config;
       })

@@ -1,12 +1,13 @@
 import {useEffect,useState} from 'react';
-import api from '../api/axios';
+import api, {getApiErrorMessage} from '../api/axios';
 import {useAuthStore} from '../store/authStore';
 import {confirmDialog} from '../utils/haloAlertsV16d';
 const kinds={ACCESS:['Akses data','Access personal data'],CORRECTION:['Koreksi data','Correct personal data'],ERASURE:['Penghapusan data','Erase personal data'],RESTRICTION:['Pembatasan pemrosesan','Restrict processing'],OBJECTION:['Keberatan pemrosesan','Object to processing'],OTHER:['Permintaan lainnya','Other request']};
 const states={OPEN:['Diterima','Open'],IN_REVIEW:['Sedang ditinjau','In review'],RESOLVED:['Selesai','Resolved'],DECLINED:['Ditolak','Declined']};
 const input='w-full rounded-lg border border-slate-400/50 bg-transparent p-2.5 text-sm';
-const err=e=>e.response?.data?.message||'Permintaan tidak dapat diproses.';
+
 export default function PrivacyRequests({en=false,admin=false}){
+ const err=e=>getApiErrorMessage(e,en?'Unable to process the request.':'Permintaan tidak dapat diproses.',en?'en':'id');
  const user=useAuthStore(s=>s.user),t=(a,b)=>en?b:a,endpoint=admin?'/admin/network/legal/requests':'/loker/account/legal/requests';
  const [items,setItems]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1),[filter,setFilter]=useState('OPEN'),[kind,setKind]=useState('ACCESS'),[description,setDescription]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0),[selected,setSelected]=useState(null),[next,setNext]=useState('IN_REVIEW'),[response,setResponse]=useState('');
  useEffect(()=>{if(!admin&&(!user?.id||user.isDemo))return;let live=true;setBusy(true);setError('');api.get(endpoint,{params:admin?{page,...(filter?{state:filter}:{})}:{}}).then(r=>{if(live){setItems(r.data.items||[]);setTotal(r.data.total||0)}}).catch(e=>live&&setError(err(e))).finally(()=>live&&setBusy(false));return()=>{live=false}},[admin,user?.id,user?.isDemo,endpoint,page,filter,reload]);

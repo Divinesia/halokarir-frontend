@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import api from '../api/axios';
+import api, {getApiErrorMessage} from '../api/axios';
 import PrivacyRequests from './PrivacyRequests';
 import LokerRichTextEditor from './LokerRichTextEditorLazy';
 import {legalHtml} from '../utils/lokerLegal';
@@ -7,10 +7,10 @@ import {refreshSiteConfig} from '../store/siteConfigStore';
 import {confirmDialog} from '../utils/haloAlertsV16d';
 const titles={privacy:['Kebijakan Privasi','Privacy Policy'],cookies:['Kebijakan Cookie','Cookie Policy'],terms:['Syarat & Ketentuan','Terms & Conditions']};
 const variableLabels={portal_name:'Nama portal',portal_domain:'Domain portal',portal_url:'URL portal',company_name:'Nama badan hukum',network_name:'Nama jaringan',contact_email:'Email kontak',contact_url:'Halaman kontak',effective_date:'Tanggal berlaku',last_updated:'Tanggal pembaruan',policy_version:'ID revisi'};
-const msg=e=>e?.response?.data?.message||e.message||'Gagal memproses permintaan.';
+
 const path='/admin/network/legal';
 export default function AdminLegalPolicy({lang='id',superAdmin=false}){
- const en=lang==='en',t=(a,b)=>en?b:a;
+ const en=lang==='en',t=(a,b)=>en?b:a;const msg=e=>getApiErrorMessage(e,t('Gagal memproses permintaan.','Unable to process the request.'),lang);
  const [tab,setTab]=useState('policy'),[scope,setScope]=useState('global'),[previewSite,setPreviewSite]=useState(''),[kind,setKind]=useState('privacy'),[language,setLanguage]=useState('id');
  const [data,setData]=useState(null),[body,setBody]=useState(''),[mode,setMode]=useState('replace'),[date,setDate]=useState(''),[preview,setPreview]=useState(null),[version,setVersion]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[dirty,setDirty]=useState(false),[reload,setReload]=useState(0),[audit,setAudit]=useState(null),[page,setPage]=useState(1),[auditSite,setAuditSite]=useState('');
  const [literal,setLiteral]=useState(''),[replacement,setReplacement]=useState('portal_name');

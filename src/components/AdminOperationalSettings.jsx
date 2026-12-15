@@ -5,7 +5,7 @@ import { LoadingSkeleton } from './LoadingSkeleton';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Save, AlertCircle, Users, ArrowUpRight } from 'lucide-react';
 import AdminHeroSliderEditor from './AdminHeroSliderEditor';
-import api from '../api/axios';
+import api, {getApiErrorMessage} from '../api/axios';
 import { useSiteConfigStore } from '../store/siteConfigStore';
 
 // Settings are stored in the existing AppSetting table; no Prisma migration.
@@ -105,7 +105,7 @@ export default function AdminOperationalSettings({ networkEnabled=false, section
         return [field.key, field.type==='richtext'?legalHtml(value ?? field.def):(value ?? field.def)];
       })));
       setReady(true);
-    }).catch(err => { if (alive) setError(err.response?.data?.message || err.message || 'Error'); })
+    }).catch(err => { if (alive) setError(getApiErrorMessage(err,lang==='en'?'Unable to load settings.':'Gagal memuat pengaturan.',lang)); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [section, fields]);
@@ -127,7 +127,7 @@ export default function AdminOperationalSettings({ networkEnabled=false, section
       await useSiteConfigStore.getState().load({force:true});
       setNotice(lang === 'en' ? 'Settings saved successfully.' : 'Pengaturan berhasil disimpan.');
     } catch (err) {
-      setError(err.response?.data?.message || err.message || (lang === 'en' ? 'Could not save settings.' : 'Gagal menyimpan pengaturan.'));
+      setError(getApiErrorMessage(err,lang==='en'?'Could not save settings.':'Gagal menyimpan pengaturan.',lang));
     } finally { setSaving(false); }
   };
   const inputStyle = `w-full min-w-0 rounded-xl border px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-cyan-500/40 ${dark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-900'}`;

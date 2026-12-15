@@ -1,7 +1,7 @@
 import {confirmDialog} from '../utils/haloAlertsV16d';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { useCallback, useEffect, useState } from 'react';
-import api from '../api/axios';
+import api, {getApiErrorMessage} from '../api/axios';
 
 const displayDate = (value) => value ? new Date(value).toLocaleString('id-ID', { dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Jakarta' }) : '-';
 const money = value => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
@@ -38,7 +38,7 @@ export default function AdminDailyReportPanel({ lang = 'id', theme = 'light', ca
         setLogs(Array.isArray(response.data?.logs) ? response.data.logs : []);
         setLoaded(true);
       })
-      .catch(err => { if(active){setLoaded(true);setError(err?.response?.data?.message||err?.message||'Gagal memuat laporan.');} });
+      .catch(err => { if(active){setLoaded(true);setError(getApiErrorMessage(err,english?'Unable to load the report.':'Gagal memuat laporan.',lang));} });
     return () => {active = false;};
   }, []);
 
@@ -50,7 +50,7 @@ export default function AdminDailyReportPanel({ lang = 'id', theme = 'light', ca
       setRecipients((response.data?.settings?.recipients || []).join(', '));
       setMessage(english ? 'Daily report settings saved.' : 'Pengaturan laporan harian berhasil disimpan.');
       await refresh();
-    } catch(err) {setError(err?.response?.data?.message||err?.message||'Gagal menyimpan.');}
+    } catch(err) {setError(getApiErrorMessage(err,english?'Unable to save the settings.':'Gagal menyimpan pengaturan.',lang));}
     finally {setBusy('');}
   };
   const showPreview = async () => {
@@ -59,7 +59,7 @@ export default function AdminDailyReportPanel({ lang = 'id', theme = 'light', ca
       const response = await api.post('/admin/daily-report/preview', {date}, {timeout:90000});
       setPreview(response.data?.report || null);
       setMessage(english?'Preview generated. No email was sent.':'Pratinjau berhasil dibuat. Belum ada email yang dikirim.');
-    } catch(err) {setError(err?.response?.data?.message||err?.message||'Gagal membuat pratinjau.');}
+    } catch(err) {setError(getApiErrorMessage(err,english?'Unable to create the preview.':'Gagal membuat pratinjau.',lang));}
     finally {setBusy('');}
   };
   const send = async () => {
@@ -73,15 +73,14 @@ export default function AdminDailyReportPanel({ lang = 'id', theme = 'light', ca
       const response = await api.post('/admin/daily-report/send', {date}, {timeout:120000});
       const sent = response.data?.result?.sent?.length || 0;
       const skipped = response.data?.result?.skipped?.length || 0;
-      setMessage(english ? `Sent to ${sent} recipients; ${skipped} already sent/in progress.` : `Berhasil dikirim ke ${sent} penerima; ${skipped} dilewati (sudah terkirim/sedang diproses).`);
+      setMessage(sent ? (english ? `Sent to ${sent} recipients; ${skipped} already sent/in progress.` : `Berhasil dikirim ke ${sent} penerima; ${skipped} dilewati (sudah terkirim/sedang diproses).`) : (english ? 'No new emails were sent. Review the delivery log.' : 'Tidak ada email baru yang dikirim. Periksa log pengiriman.'));
       await refresh();
     } catch(err) {
       const body = err?.response?.data || {};
       const failures = Array.isArray(body?.results?.failed) ? body.results.failed : [];
-      const detail = failures.map(item => [item.recipient, item.error].filter(Boolean).join(': ')).join('\n');
-      // Existing backend versions already return results.failed, even when
-      // the human-readable message contains only the recipient address.
-      const summary = body.message || err?.message || (english ? 'Failed to send report.' : 'Gagal mengirim laporan.');
+      const detail = failures.length ? (english ? `${failures.length} recipient(s) could not be reached. Review the email log for details.` : `${failures.length} penerima belum berhasil menerima laporan. Periksa log email untuk rincian.`) : '';
+      // Provider details remain in the restricted delivery log, not the alert.
+      const summary = getApiErrorMessage(err,english?'Failed to send report.':'Gagal mengirim laporan.',lang);
       setError(detail && !summary.includes(detail) ? `${summary}\n${detail}` : summary);
       // Allow admins to inspect SEND_FAILED and its provider error immediately
       // instead of keeping the prior (successful) fetch's stale log entries.

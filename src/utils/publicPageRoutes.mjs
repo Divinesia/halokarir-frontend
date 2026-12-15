@@ -14,6 +14,7 @@ export function publicPageKey(pathname,search=''){
  if(lower==='/faq')return 'faq';
  if(['/privacy','/cookies','/terms'].includes(lower))return 'legal';
  if(lower==='/harga')return 'pricing';
+ if(lower==='/affiliate')return 'affiliate';
  return null;
 }
 

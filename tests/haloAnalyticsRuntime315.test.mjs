@@ -1,3 +1,4 @@
+import {uiError} from '../src/utils/portalUiCopy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ test('runtime refresh is independent of route, ignores hidden tabs, and keeps se
 function storeFixture(){
  const requests=[];const api={get:(url,options)=>new Promise((resolve,reject)=>requests.push({url,options,resolve,reject}))};
  const create=init=>{let state;const get=()=>state,set=patch=>{state={...state,...patch}};state=init(set,get);return {getState:get};};
- const context=vm.createContext({api,API_BASE_URL:'/api',create,initialPageBootstrap:null,fallbackIdentity:()=>({name:'HaloKarir'}),publicAssetPath:v=>v,window:{location:{hostname:'halokarir.com',origin:'https://halokarir.com'}}});
+ const context=vm.createContext({api,getApiErrorMessage:(e,f)=>uiError(e,false,f),API_BASE_URL:'/api',create,initialPageBootstrap:null,fallbackIdentity:()=>({name:'HaloKarir'}),publicAssetPath:v=>v,window:{location:{hostname:'halokarir.com',origin:'https://halokarir.com'}}});
  const source=read('src/store/siteConfigStore.js').replace(/import\.meta\.env/g,'({})').replace(/^import .*;\s*$/gm,'').replace(/export (const|function) /g,'$1 ')+'\nObject.assign(globalThis,{store:useSiteConfigStore,refreshSiteConfig});';vm.runInContext(source,context);return {store:context.store,refresh:context.refreshSiteConfig,requests};
 }
 const reply=(req,id)=>req.resolve({data:{config:{brandName:'HaloKarir',googleAnalyticsEnabled:true,googleAnalyticsId:id,siteCode:'halokarir'}}});
